@@ -56,6 +56,12 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 - 💡 **À venir**
   - 💡 **Carte interactive des quartiers** : un tap sur un quartier zoome dessus et montre ses rues faites et pas faites
   - 💡 **Parcs** : avec plus de 50 % des chemins d'un parc parcourus, le parc entier est validé, avec une couleur dédiée
+  - 💡 **Animation « Voir sur la carte » après une marche** : zoom centré sur toute la marche, puis les rues changent de couleur **une par une, en « pop »**, dans cet ordre :
+    - les rues vides passent au **rose** ;
+    - une demi-seconde de pause, puis les rues vides passent au **doré** ;
+    - enfin, les rues roses passent au **doré**.
+
+    On voit ainsi exactement ce que la marche a apporté. À définir ensemble
   - 💡 **Dernière marche, marche la plus longue** : mises en valeur sur la carte
   - ⏳ **Carte hors ligne** (Phase 3) : fond PMTiles de Toulouse embarqué
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté
