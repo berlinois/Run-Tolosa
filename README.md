@@ -69,7 +69,6 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - 💡 **Carte interactive des quartiers** : un tap sur un quartier zoome dessus et montre ses rues faites et pas faites
   - 💡 **Parcs** : avec plus de 50 % des chemins d'un parc parcourus, le parc entier est validé, avec une couleur dédiée
   - 💡 **Dernière marche, marche la plus longue** : mises en valeur sur la carte
-  - ⏳ **Carte hors ligne** (Phase 3) : fond PMTiles de Toulouse embarqué
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté
 
 ## Stack retenue
@@ -79,7 +78,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 | Interface | **Angular** | Techno déjà maîtrisée |
 | Emballage Android | **Capacitor** | Transforme l'appli Angular en vrai APK et donne accès au natif |
 | Carte | **MapLibre GL JS** | Open source, sans clé, coloriage des rues selon les données (*data-driven styling*) |
-| Fond de carte | **OpenFreeMap** (maintenant) puis **PMTiles Protomaps** embarqué | Gratuit, puis 100 % hors ligne |
+| Fond de carte | **OpenFreeMap** et **IGN Géoplateforme**, en ligne | Gratuit, sans clé. Pas de carte hors ligne : il y a toujours du réseau à Toulouse, et elle alourdirait l'appli de 20 à 50 Mo |
 | Rues | Extrait **OpenStreetMap** de Toulouse | Gratuit, découpé en tronçons d'une intersection à l'autre |
 | GPS écran éteint | **Plugin Capacitor maison en Java** (*foreground service*) | Le web peut être mis en pause par Android, le service Java non : les points sont écrits dans un fichier |
 | Stockage | Fichiers JSON locaux (puis SQLite si besoin) | Simple et lisible |

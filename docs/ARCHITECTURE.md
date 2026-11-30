@@ -18,10 +18,10 @@
 │                                           │            ▼                │  │
 │  Assets embarqués (lecture seule)         │ CoverageStore               │  │
 │   streets/toulouse.geojson ──────────────▶│   coverage.json             │  │
-│   tiles/toulouse.pmtiles ──┐              │   {segmentId: passages,…}   │  │
-│                            │              │            │                │  │
-│                            └─────────────▶│ MapView (MapLibre GL JS)    │  │
-│                                           │   fond PMTiles + calque     │  │
+│                                           │   {segmentId: passages,…}   │  │
+│  Fond de carte en ligne (OpenFreeMap,     │            │                │  │
+│   IGN) ──────────────────────────────────▶│ MapView (MapLibre GL JS)    │  │
+│                                           │   fond en ligne + calque    │  │
 │                                           │   rues colorié              │  │
 │                                           └─────────────────────────────┘  │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -261,7 +261,7 @@ Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'a
 | **0. Pipeline** ✅ | Squelette Angular + Capacitor + MapLibre, 3 rues de démo coloriées, bouton « me localiser », CI qui produit l'APK et la Release | L'APK de la Release s'installe sur le téléphone, la carte s'affiche, le point GPS apparaît |
 | **1. Enregistrer** ✅ | Plugin Java : démarrer/arrêter une marche, foreground service, écriture `.jsonl`, liste des marches, tracé brut sur la carte | Une marche de 30 min poche, écran éteint, donne une trace complète sans trou |
 | **2. Rues** 🧪 | Script d'extraction OSM, association des points aux rues, `coverage.json`, coloriage réel | Les rues réellement parcourues sont vertes, les autres grises |
-| **3. Hors ligne** | Fond de carte PMTiles embarqué | L'appli marche en mode avion |
+| **3. Hors ligne** ❌ abandonnée | Fond de carte embarqué | Inutile : il y a toujours du réseau à Toulouse, et l'appli prendrait 20 à 50 Mo de plus |
 | **4. Plaisir** | Stats (% de Toulouse, km), couleurs par ancienneté, filtres par quartier, export et sauvegarde | — |
 
 ## Points d'attention Android
