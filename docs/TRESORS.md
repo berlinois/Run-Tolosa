@@ -60,13 +60,20 @@ Script `scripts/probe-street-art.mjs`, résultat brut dans `docs/street-art-sond
 
 **Plan proposé** : OSM (25) + saisie des fresques connues (~40) dès maintenant, soit environ 60 œuvres. On passe à ~345 si Street Art Cities donne son accord, et la famille grossit avec tes propres spots.
 
-## Street Art Cities : données récupérées (30/11/2026)
+## Street Art Cities : données récupérées (export du 30/11/2026)
 
-Leur accord est obtenu pour un usage personnel non commercial. L'extraction est dans `docs/street-art-cities-toulouse.json`. Chaque œuvre a sa position, son statut, son titre, son adresse, son grand quartier et le lien vers sa fiche.
+Leur accord écrit couvre un usage personnel non commercial, **vignettes comprises**. L'import se fait avec `node scripts/import-street-art-cities.mjs <export.json> <date>`. Le script garde les entrées situées dans la commune (contours des grands quartiers) et écrit `docs/street-art-cities-toulouse.json` : identifiant, type, statut, titre, position, adresse, grand quartier, vignette (`thumb`) et lien vers la fiche (`href`).
 
-- **354 entrées dans la commune** : 351 œuvres et 3 lieux (le mur Rue Gramat, le mur libre des Ponts-Jumeaux, le pont de l'Oncopole).
-- **237 œuvres encore visibles**. Les 114 autres sont marquées « retirées » (effacées ou recouvertes) : on les écarte.
-- **195 lieux physiques distincts** : les œuvres à moins de 25 m l'une de l'autre sont regroupées, par exemple les murs de l'avenue des États-Unis, de la rue de Fenouillet ou de la rue Gramat.
-- **Séries** : 28 « Petits clowns », 14 mosaïques Quetzalcoatl / Alien, 9 de la série numérotée « N°3xx », 4 « TLS_ / DEAF », 3 « Moot Moot ».
-- **Répartition** : 101 dans le grand quartier Capitole / Arnaud-Bernard / Carmes, 28 aux Minimes / Ponts-Jumeaux, et toutes les autres zones en ont au moins une.
-- **Recoupement avec OSM** : 9 des 25 œuvres OSM sont déjà dans Street Art Cities. Les 16 autres, dont 4 nommées, s'ajoutent.
+- **L'export complet** contient 2 659 entrées, dont tout le Sud de la France. **356 sont dans la commune** : 353 œuvres et 3 lieux (le mur de la rue Gramat, le mur libre des Ponts-Jumeaux, le pont de l'Oncopole).
+- **239 œuvres sont visibles**, toutes avec une vignette. Environ 185 ont un vrai titre (pas « Untitled », « Unknown » ni « Portrait »). Les 114 autres sont « retirées » (effacées ou recouvertes) : on les écarte.
+- **195 lieux physiques distincts** : les œuvres à moins de 25 m l'une de l'autre sont regroupées.
+- **Sous-collections possibles** (affichage seulement : le street art reste une seule famille, au même niveau que les autres) :
+  - séries d'artistes : 28 « Petits clowns », 14 mosaïques Quetzalcoatl / Alien, 9 de la série numérotée « N°3xx », 4 « TLS_ / DEAF », 3 « Moot Moot » ;
+  - grands murs : avenue des États-Unis, rue de Fenouillet, rue Gramat, pont de l'Oncopole, place du Peyrou.
+- **Recoupement avec OSM** : 9 des 25 œuvres OSM sont déjà dans Street Art Cities. Les 16 autres s'ajoutent.
+
+**Mises à jour** : Street Art Cities enverra régulièrement de nouveaux exports. Relancer le script avec le nouveau fichier affiche trois listes : les œuvres ajoutées, celles disparues de l'export et les changements de statut (active ↔ retirée). Le fichier est ensuite remplacé. La règle pour une œuvre déjà débloquée qui disparaît reste à décider.
+
+**Sur la fiche d'un trésor street art** : la vignette, un titre de remplacement pour les œuvres sans titre (par exemple « Fresque du 9 rue du Canard »), un bouton « Voir sur Street Art Cities » et la mention « Source : Street Art Cities ».
+
+**Version** : la feature Trésors ouvrira la **version 1.0** de l'appli.

@@ -73,7 +73,8 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Logo** : le clocher de Saint-Sernin au bout d'une marche dorée, sur fond rose brique. Icône adaptative et ronde, et écran de démarrage. Source : `design/icon.svg`, régénération : `node scripts/generate-icons.mjs`
   - **Mises à jour en un tap** via Obtainium, à chaque Release produite par la CI
 - 💡 **À venir** (détail des idées validées : [docs/IDEES.md](docs/IDEES.md))
-  - ⏳ **Trésors de Toulouse** : des lieux à débloquer en passant à moins de 30 m pendant une marche, rangés en **familles** (hôtels particuliers, monuments historiques, street art, sculptures, fontaines, ponts sur la Garonne, grandes places…). Chaque trésor a sa description (Wikipédia / Wikidata). Album par famille avec sa progression, trésors pas encore trouvés en silhouette sur la carte
+  - ⏳ **Trésors de Toulouse** : des lieux à débloquer en passant à moins de 30 m pendant une marche, rangés en **familles** (hôtels particuliers, monuments historiques, street art, sculptures, fontaines, ponts sur la Garonne, grandes places…). Chaque trésor a sa description (Wikipédia / Wikidata). Album par famille avec sa progression, trésors pas encore trouvés en silhouette sur la carte. Ouvrira la **version 1.0**
+    - **Street art** : 239 œuvres visibles fournies par Street Art Cities (avec leur accord, vignettes comprises), plus les œuvres d'OpenStreetMap. Sous-collections par série (Petits clowns, Quetzalcoatl…) et par grand mur. Chaque fiche a un lien « Voir sur Street Art Cities ». Les nouveaux exports seront comparés à l'ancien : ajouts, œuvres disparues, statuts
   - ⏳ **Partir à la chasse** : une idée de marche propose **5 trésors mystères** (cartes floutées), chacun avec sa **distance à pied** depuis ta position. On en choisit un, l'appli propose 2 trajets :
     - un trajet **direct** ;
     - un trajet par des **rues nouvelles** autour ;
