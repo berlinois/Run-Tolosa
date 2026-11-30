@@ -107,6 +107,18 @@ export class ReplayOverlay implements OnDestroy {
     const lastStyle: Record<PopKind, string> = { np: '', pg: '', ng: '' };
 
     const drawStreet = (ctx: CanvasRenderingContext2D, p: (typeof pops)[number], local: number) => {
+      if (!p.kind) {
+        // Rue déjà de cette couleur, reparcourue : elle s'épaissit en douceur, sans pop.
+        const grow = 1 + (HIGHLIGHT_SCALE - 1) * easeOut(local / 0.35);
+        const [color, casing] = COLORS[p.status];
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const line of p.lines) {
+          stroke(ctx, line, dark ? '#000000' : casing, wc * grow, dark ? 0.6 : 0.5);
+          stroke(ctx, line, color, w * grow, 1);
+        }
+        return;
+      }
       const reveal = easeOut(local / 0.3);
       if (reveal < 0.02) return;
       // Ressort qui se pose à HIGHLIGHT_SCALE : les rues gagnées restent un peu plus épaisses.
@@ -137,8 +149,10 @@ export class ReplayOverlay implements OnDestroy {
       for (const p of pops) {
         const local = t - p.t0;
         if (local < 0) continue;
-        counts[p.kind]++;
-        bump[p.kind] = Math.max(bump[p.kind], 1 - local / 0.35);
+        if (p.kind) {
+          counts[p.kind]++;
+          bump[p.kind] = Math.max(bump[p.kind], 1 - local / 0.35);
+        }
         if (p.done) continue;
         if (local > 1) {
           drawStreet(gs, p, 10); // état final, une fois pour toutes
