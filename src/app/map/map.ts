@@ -28,7 +28,7 @@ import { districtStats, type DistrictKind, type DistrictStats } from '../streets
 import { StreetCard } from '../streets/street-card';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { TrackingStore } from '../tracking/tracking.store';
-import { ReplayOverlay } from '../replay/replay-overlay';
+import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
 import { HIGHLIGHT_SCALE, buildReplayPlan, highlightLines, type ReplayPlan } from '../replay/replay-plan';
 
 const TOULOUSE_CENTER: [number, number] = [1.4442, 43.6045];
@@ -360,6 +360,10 @@ export class MapView implements OnDestroy {
     });
     void this.loadDistricts(map);
     map.on('click', (e) => this.onMapClick(e.point.x, e.point.y));
+    // Déplacer ou zoomer la carte (au doigt) remet les rues de la marche revécue à la normale.
+    map.on('movestart', (e) => {
+      if ((e as { originalEvent?: Event }).originalEvent) this.walkHighlight.set(null);
+    });
     // À l'ouverture : centrer sur ma position (sans message ; Toulouse par défaut si échec),
     // puis faire glisser l'écran d'accueil une fois la carte arrivée à destination.
     map.once('load', async () => {
@@ -441,6 +445,23 @@ export class MapView implements OnDestroy {
 
     // Rues gagnées par la marche revécue : mêmes couleurs, un peu plus épaisses.
     map.addSource('walk-highlight', { type: 'geojson', data: empty });
+    // Ombre légère et floue, décalée vers le bas, sous les rues gagnées.
+    map.addLayer(
+      {
+        id: 'walk-highlight-shadow',
+        type: 'line',
+        source: 'walk-highlight',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#000000',
+          'line-opacity': dark ? 0.4 : 0.2,
+          'line-width': width(8 * HIGHLIGHT_SCALE + 4),
+          'line-blur': width(3),
+          'line-translate': [0, SHADOW_DY],
+        },
+      },
+      beforeLabels,
+    );
     map.addLayer(
       {
         id: 'walk-highlight-casing',

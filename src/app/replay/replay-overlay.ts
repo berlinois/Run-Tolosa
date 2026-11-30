@@ -123,6 +123,8 @@ export class ReplayOverlay implements OnDestroy {
           stroke(ctx, line, color, w + 6 + 22 * (1 - glow), 0.18 * glow);
           stroke(ctx, line, color, w + 3 + 10 * (1 - glow), 0.3 * glow);
         }
+        // Ombre légère, décalée vers le bas, qui apparaît en même temps que la rue.
+        if (reveal >= 1) shadow(ctx, line, wc * spring, Math.min(1, local / 0.4), dark);
         stroke(ctx, line, dark ? '#000000' : casing, wc * spring, dark ? 0.6 : 0.5);
         stroke(ctx, line, color, w * spring, 1);
       });
@@ -240,6 +242,21 @@ function cometSprite(): HTMLCanvasElement {
   g.fillRect(0, 0, c.width, c.height);
   return c;
 }
+
+/** Ombre douce sous une rue gagnée (traits transparents superposés, sans filtre de flou). */
+function shadow(g: CanvasRenderingContext2D, line: Px[], width: number, alpha: number, dark: boolean): void {
+  if (alpha <= 0) return;
+  g.save();
+  g.translate(0, SHADOW_DY);
+  const a = (dark ? 0.35 : 0.16) * alpha;
+  stroke(g, line, '#000000', width + 10, a * 0.35);
+  stroke(g, line, '#000000', width + 5, a * 0.5);
+  stroke(g, line, '#000000', width + 1, a);
+  g.restore();
+}
+
+/** Décalage de l'ombre vers le bas (px). */
+export const SHADOW_DY = 2.5;
 
 function stroke(g: CanvasRenderingContext2D, line: Px[], color: string, width: number, alpha: number): void {
   if (line.length < 2 || alpha <= 0) return;

@@ -56,7 +56,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - La carte se **cadre sur toute la marche**, avec les rues dans leur état **d'avant** la marche
   - Une **comète** (tête blanche, halo et queue violets) parcourt la trace
   - Chaque rue gagnée **s'allume quand la comète y passe**, directement dans sa couleur finale : effet ressort et halo lumineux. Une rue rose qui passe à l'or se transforme sur place
-  - Chaque rue gagnée se pose **70 % plus épaisse**, et **le reste à la fin** de l'animation pour mettre la marche en valeur, jusqu'au prochain tap sur la carte. Seules les rues qui **changent de statut** grossissent : une rue déjà rose ou dorée, reparcourue, ne bouge pas
+  - Chaque rue gagnée se pose **50 % plus épaisse**, avec une **ombre légère** (sombre, floue, un peu décalée vers le bas), et **le reste à la fin** de l'animation pour mettre la marche en valeur. Un tap, un déplacement ou un zoom de la carte la remet à la normale. Seules les rues qui **changent de statut** grossissent : une rue déjà rose ou dorée, reparcourue, ne bouge pas
   - **3 compteurs** côte à côte (gris › rose « parcourues », rose › or « passées à l'or », gris › or « validées d'un coup ») avancent au fil de la marche, avec un petit bond à chaque rue
   - Durée de 3 à 8 s selon le nombre de rues. Aucune vibration, et **rien ne l'interrompt** : un tap fortuit est ignoré
 - ✅ **Mes données**
