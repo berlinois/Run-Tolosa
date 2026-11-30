@@ -8,7 +8,7 @@ on:
       what:
         description: "Quoi extraire : tout, rues ou quartiers"
         type: choice
-        options: [tout, rues, quartiers, iris, eau, parcs, tresors, sonde]
+        options: [tout, rues, quartiers, iris, eau, parcs, tresors, streetart, sonde]
         default: tout
   push:
     paths:
@@ -63,15 +63,20 @@ jobs:
         if: ${{ inputs.what == 'tresors' }}
         run: node scripts/probe-treasures.mjs
 
+      - name: Inventaire du street art (sonde, sources ouvertes)
+        if: ${{ inputs.what == 'streetart' }}
+        run: node scripts/probe-street-art.mjs
+
       - name: Commit du référentiel
         run: |
-          if [ -z "$(git status --porcelain public/streets docs/tresors-sonde.json)" ]; then
+          if [ -z "$(git status --porcelain public/streets docs/tresors-sonde.json docs/street-art-sonde.json)" ]; then
             echo "Aucun changement"; exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/streets
           [ -f docs/tresors-sonde.json ] && git add docs/tresors-sonde.json
+          [ -f docs/street-art-sonde.json ] && git add docs/street-art-sonde.json
           git commit -m "Référentiel OSM de Toulouse régénéré [skip ci]"
           git pull --rebase --quiet
           git push
