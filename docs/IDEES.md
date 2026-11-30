@@ -41,7 +41,10 @@ Des lieux à **débloquer** en passant à moins de ~30 m pendant une marche.
 
 ## 4. Balade générée vers des rues nouvelles
 
-- On choisit une durée ou une distance. L'appli trace une **boucle** depuis la position actuelle qui maximise les rues jamais faites, éventuellement via un parc, un spot ou un trésor.
+- On choisit une durée ou une distance. L'appli trace une **boucle** depuis la position actuelle, éventuellement via un parc, un spot ou un trésor.
+- Deux modes :
+  - **maximum de rues nouvelles** : le plus de rues jamais faites ;
+  - **avancer ou finir un quartier** : on choisit un quartier (petit ou grand), et la boucle y passe par le plus de rues non validées.
 - Le calcul se fait dans l'appli, sur le graphe des ~37 000 tronçons du référentiel, sans service extérieur.
 
 ## Petites idées

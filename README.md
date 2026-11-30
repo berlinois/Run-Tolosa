@@ -79,7 +79,9 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - un trajet par des **rues nouvelles** autour ;
     - plus tard, un 3e trajet qui passe par tes **spots**
   - ⏳ **Carnet de spots** : un bouton ＋ pendant la marche pour noter un endroit stylé (catégorie, note, photo, sur le téléphone), avec son calque sur la carte, pour pouvoir y repasser
-  - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position qui passe par un maximum de rues jamais faites (en option par un parc, un spot ou un trésor)
+  - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position (en option par un parc, un spot ou un trésor), selon 2 modes :
+    - un **maximum de rues jamais faites** ;
+    - **avancer ou finir un quartier** choisi
   - 💡 **Petites idées** :
     - **carte de chaleur**, ou « brouillard » sur les zones jamais vues, à activer depuis le menu « ⋯ » (pas besoin de l'avoir sous la main) ;
     - bilan « Ton année à Toulouse » (gardé, pas prioritaire)

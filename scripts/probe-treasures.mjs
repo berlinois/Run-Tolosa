@@ -44,7 +44,7 @@ async function overpass(query) {
     } catch (e) {
       console.warn(`Overpass injoignable (${e.cause?.code ?? e.message}), tentative ${attempt}/4`);
     }
-    await new Promise((r) => setTimeout(r, 20_000 * attempt));
+    await new Promise((r) => setTimeout(r, 30_000 * attempt));
   }
   throw new Error('Overpass indisponible');
 }
@@ -52,7 +52,14 @@ async function overpass(query) {
 const report = [];
 const all = {};
 for (const [family, body] of FAMILIES) {
-  const osm = await overpass(`[out:json][timeout:120];${AREA}(${body});out tags center;`);
+  let osm;
+  try {
+    osm = await overpass(`[out:json][timeout:180];${AREA}(${body});out tags center;`);
+  } catch {
+    console.log(`${family} : ÉCHEC (Overpass indisponible)`);
+    report.push(`## ${family} : échec de la requête`, '');
+    continue;
+  }
   // Un même lieu peut être découpé en plusieurs objets (ex. un pont en plusieurs tronçons) : on regroupe par nom.
   const byName = new Map();
   let unnamed = 0;
@@ -74,7 +81,7 @@ for (const [family, body] of FAMILIES) {
   report.push(names.map(([n, v]) => `${v.wikidata || v.wikipedia ? '📖 ' : ''}${n}`).join(' · '));
   report.push('');
   console.log(`${family} : ${names.length} nommés, ${unnamed} sans nom, ${wd} avec fiche`);
-  await new Promise((r) => setTimeout(r, 3000));
+  await new Promise((r) => setTimeout(r, 8000)); // laisser souffler Overpass
 }
 mkdirSync('public/streets', { recursive: true });
 writeFileSync('public/streets/tresors-sonde.json', JSON.stringify(all));
