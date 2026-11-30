@@ -25,6 +25,7 @@ import { WalksUiService } from '../walks/walks-ui.service';
 import { RecapStore } from '../recap/recap.store';
 import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
+import { districtMask, orientedRings } from '../streets/district-mask';
 import { districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
@@ -49,6 +50,8 @@ const PARK_TODO = '#66BB6A';
 const FILTER_SCALE = 1.6;
 const TODO_COLOR = '#B0BEC5';
 const TODO_CASING = '#37474F';
+const MASK_COLOR = '#37474F';
+const MASK_OPACITY = 0.45;
 const PARK_PATH_DONE = '#43A047';
 /** Vue d'ensemble : seuls les parcs avec au moins 2 km d'allées sont nommés (sinon chevauchements). */
 const PARK_LABEL_MIN_PATH_M = 2000;
@@ -410,7 +413,11 @@ export class MapView implements OnDestroy {
       const ctx = this.coverage.context();
       const filter = d ? this.districtFilter() : 'all';
       const map = this.map;
-      map.setLayoutProperty('district-veil', 'visibility', filter === 'all' ? 'none' : 'visible');
+      const on = filter === 'all' ? 'none' : 'visible';
+      for (const id of ['district-veil', 'district-mask', 'district-mask-edge']) map.setLayoutProperty(id, 'visibility', on);
+      const lines = filter !== 'all' && d ? d.outline.geometry.coordinates : [];
+      this.source('district-mask')?.setData(lines.length ? districtMask(lines) : { type: 'FeatureCollection', features: [] });
+      this.source('district-mask-edge')?.setData({ type: 'MultiLineString', coordinates: orientedRings(lines) });
       this.source('district-todo')?.setData(filter === 'todo' && d && ctx ? districtTodoLines(d.ids, ctx) : { type: 'FeatureCollection', features: [] });
       // Seules les rues colorées DU QUARTIER grossissent.
       const inDistrict = filter === 'done' && d ? d.ids : null;
@@ -652,6 +659,24 @@ export class MapView implements OnDestroy {
     };
     dashed('districts', 'districts', !mode, 2.2);
     dashed('districts-big', 'districts-big-lines', mode, 2.8);
+    // Quartier filtré : tout ce qui l'entoure est assombri, bord adouci par un trait flou
+    // décalé vers l'extérieur (les anneaux du quartier tournent en sens horaire).
+    map.addSource('district-mask', { type: 'geojson', data: empty });
+    map.addLayer(
+      { id: 'district-mask', type: 'fill', source: 'district-mask', layout: { visibility: 'none' }, paint: { 'fill-color': MASK_COLOR, 'fill-opacity': MASK_OPACITY } },
+      beforeLabels,
+    );
+    map.addSource('district-mask-edge', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'district-mask-edge',
+        type: 'line',
+        source: 'district-mask-edge',
+        layout: { visibility: 'none', 'line-join': 'round' },
+        paint: { 'line-color': MASK_COLOR, 'line-opacity': MASK_OPACITY * 0.8, 'line-width': 40, 'line-blur': 30, 'line-offset': -14 },
+      },
+      beforeLabels,
+    );
     map.addSource('district-selection', { type: 'geojson', data: empty });
     map.addLayer(
       {

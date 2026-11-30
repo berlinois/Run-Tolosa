@@ -184,6 +184,7 @@ src/app/
     street-card.ts         carte « détail d'une rue »            ✅
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
+    district-mask.ts       voile autour du quartier filtré       ✅
     big-district-names.ts  nom court des 20 grands quartiers     ✅
   parks/
     park-progress.ts       avancement d'un parc (cumul), allées  ✅
@@ -241,6 +242,7 @@ Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées 
 
 La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
 
+- calques `district-mask` (le monde moins le quartier, gris `#37474F` à 45 %) et `district-mask-edge` (trait large et flou, décalé vers l'extérieur, pour adoucir le bord), sous le contour bleu : ils assombrissent tout autour du quartier en Faites / À faire. `district-mask.ts` recolle les morceaux de contour des petits quartiers en anneaux fermés et les oriente : le quartier en sens horaire (trou du voile), une enclave en sens anti-horaire (voilée) ;
 - calque `district-veil` (type `background`, gris semi-opaque) juste sous `streets-casing` : il grise le fond et les parcs, pas nos rues ni les frontières ;
 - **Faites** : dans `streets` et `streets-casing`, les tronçons du quartier passent à 1,6 fois leur épaisseur (`FILTER_SCALE`, expression `case` sur l'id du tronçon) ; les autres ne bougent pas ;
 - **À faire** : `districtTodoLines()` (`district-stats.ts`) donne les tronçons du quartier dont la rue n'est ni dorée ni rose, même règle que le compteur « non faits ». Ils vont dans les calques `district-todo-casing` / `district-todo`, juste au-dessus des rues colorées : gris clair `#B0BEC5`, liseré `#37474F`, épaisseur ×1,6.
