@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   Injector,
+  computed,
   signal,
   viewChild,
 } from '@angular/core';
@@ -30,6 +31,8 @@ import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
+import { ParkCard } from '../parks/park-card';
+import { parkPaths, parkProgress, type ParkFeature, type ParkProgress } from '../parks/park-progress';
 import { HIGHLIGHT_SCALE, buildReplayPlan, highlightLines, type ReplayPlan } from '../replay/replay-plan';
 
 const TOULOUSE_CENTER: [number, number] = [1.4442, 43.6045];
@@ -39,10 +42,16 @@ const STREET_CASING = '#9A6B00';
 const PINK_COLOR = '#EC6A9C';
 const PINK_CASING = '#8E2450';
 const LIVE_COLOR = '#1E88E5';
+/** Parcs : vert sapin = validé (≥ 50 % des allées), vert clair = à faire ; allées faites en vert vif. */
+const PARK_DONE = '#095228';
+const PARK_TODO = '#66BB6A';
+const PARK_PATH_DONE = '#43A047';
+/** Vue d'ensemble : seuls les parcs avec au moins 2 km d'allées sont nommés (sinon chevauchements). */
+const PARK_LABEL_MIN_PATH_M = 2000;
 
 @Component({
   selector: 'app-map',
-  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay],
+  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay, ParkCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #mapEl class="map"></div>
@@ -67,6 +76,10 @@ const LIVE_COLOR = '#1E88E5';
     <button class="districts-pill" type="button" [class.active]="districtMode()" (click)="toggleDistrictMode()"
       [attr.aria-pressed]="districtMode()">
       🗺 Quartiers
+    </button>
+    <button class="parks-pill" type="button" [class.active]="parkMode()" (click)="toggleParkMode()"
+      [attr.aria-pressed]="parkMode()">
+      🌳 Parcs
     </button>
 
     <button class="fab layers" type="button" (click)="layersOpen.set(true)" aria-label="Fonds de carte">
@@ -102,6 +115,9 @@ const LIVE_COLOR = '#1E88E5';
       @if (!tracking.shortWalk()) {
         <app-recap-card [recap]="r" (closed)="closeRecap(r)" (showOnMap)="showRecapOnMap(r)" />
       }
+    }
+    @if (selectedPark(); as p) {
+      <app-park-card [park]="p" (closed)="parkSelection.set(null)" />
     }
     @if (districtSelection(); as d) {
       <app-district-card [stats]="d.stats" (closed)="districtSelection.set(null)" />
@@ -142,7 +158,7 @@ const LIVE_COLOR = '#1E88E5';
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
     .layers {
-      top: calc(env(safe-area-inset-top) + 56px); right: 8px;
+      top: calc(env(safe-area-inset-top) + 104px); right: 8px;
       width: 44px; height: 44px;
     }
     .districts-pill {
@@ -151,6 +167,12 @@ const LIVE_COLOR = '#1E88E5';
       background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
     }
     .districts-pill.active { background: #B8505E; color: #fff; }
+    .parks-pill {
+      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 56px);
+      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
+      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
+    }
+    .parks-pill.active { background: #095228; color: #fff; }
     .backdrop { position: fixed; inset: 0; z-index: 20; background: #0006; }
     .replay-block { position: absolute; inset: 0; z-index: 30; touch-action: none; }
     .sheet {
@@ -199,6 +221,24 @@ export class MapView implements OnDestroy {
   /** Mini-barres des étiquettes de quartiers, mises à jour quand la couverture change. */
   private labelBars: { name: string; kind: DistrictKind; feature: Feature; gold: HTMLElement; pink: HTMLElement }[] = [];
   private readonly labelsReady = signal(false);
+  /** Mode « Parcs » : tous les parcs en évidence, avec leur nom. */
+  protected readonly parkMode = signal(false);
+  /** Parcs (parcs.geojson) et parc sélectionné (id). */
+  private readonly parks = signal<ParkFeature[]>([]);
+  protected readonly parkSelection = signal<string | null>(null);
+  /** Avancement de chaque parc, toutes marches cumulées. */
+  private readonly parkProgress = computed(() => {
+    const ctx = this.coverage.context();
+    const out = new Map<string, ParkProgress>();
+    if (!ctx) return out;
+    for (const f of this.parks()) out.set(f.properties.id, parkProgress(f.properties, ctx.raw, ctx.streets));
+    return out;
+  });
+  protected readonly selectedPark = computed(() => {
+    const id = this.parkSelection();
+    return id ? this.parkProgress().get(id) ?? null : null;
+  });
+  private parkMarkers: Marker[] = [];
   /** Mode « grands quartiers » (interrupteur en haut à droite). */
   protected readonly districtMode = signal(false);
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
@@ -325,6 +365,31 @@ export class MapView implements OnDestroy {
       this.walksUi.replay.set(null);
       this.startReplay(r.walkId, r.trace);
     });
+    // Parcs : couleur selon l'avancement (vert sapin = validé).
+    effect(() => {
+      if (!this.styleReady()) return;
+      const progress = this.parkProgress();
+      this.source('parks')?.setData({
+        type: 'FeatureCollection',
+        features: this.parks().map((f) => ({ ...f, properties: { ...f.properties, validated: progress.get(f.properties.id)?.validated ?? false } })),
+      } as never);
+    });
+    // Mode Parcs : tous les parcs (sinon seulement les validés, discrets), noms des parcs.
+    effect(() => {
+      if (!this.styleReady()) return;
+      const on = this.parkMode();
+      const progress = this.parkProgress();
+      this.applyParkModeStyle(on);
+      this.renderParkLabels(on, progress);
+    });
+    // Parc sélectionné : ses allées, tronçons faits en vert, à faire en gris.
+    effect(() => {
+      if (!this.styleReady()) return;
+      const id = this.parkSelection();
+      const ctx = this.coverage.context();
+      const park = id ? this.parks().find((f) => f.properties.id === id) : undefined;
+      this.source('park-paths')?.setData(park && ctx ? parkPaths(park.properties, ctx.raw, ctx.streets) : { type: 'FeatureCollection', features: [] });
+    });
     // Quartier sélectionné : contour en halo bleu.
     effect(() => {
       if (!this.styleReady()) return;
@@ -361,6 +426,10 @@ export class MapView implements OnDestroy {
       this.styleReady.update((n) => n + 1);
     });
     void this.loadDistricts(map);
+    void fetch('streets/parcs.geojson')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((fc: { features: ParkFeature[] } | null) => this.parks.set(fc?.features ?? []))
+      .catch(() => undefined);
     map.on('click', (e) => this.onMapClick(e.point.x, e.point.y));
     // Déplacer ou zoomer la carte (au doigt) remet les rues de la marche revécue à la normale.
     // Sans toucher aux données pendant le geste (ce qui saccadait) : on masque les calques
@@ -417,6 +486,26 @@ export class MapView implements OnDestroy {
         source: 'districts-big',
         layout: { visibility: vis(mode) },
         paint: { 'fill-color': ['get', 'color'], 'fill-opacity': dark ? 0.28 : 0.22 },
+      },
+      beforeLabels,
+    );
+    // Parcs : sous les rues. Hors mode Parcs, seuls les parcs validés, discrets.
+    map.addSource('parks', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'parks-fill',
+        type: 'fill',
+        source: 'parks',
+        paint: { 'fill-color': ['case', ['get', 'validated'], PARK_DONE, PARK_TODO], 'fill-opacity': 0.3 },
+      },
+      beforeLabels,
+    );
+    map.addLayer(
+      {
+        id: 'parks-outline',
+        type: 'line',
+        source: 'parks',
+        paint: { 'line-color': ['case', ['get', 'validated'], PARK_DONE, '#2E7D32'], 'line-width': 1.2, 'line-opacity': 0.6 },
       },
       beforeLabels,
     );
@@ -580,6 +669,24 @@ export class MapView implements OnDestroy {
       }
     }
 
+    // Allées du parc sélectionné : à faire en gris (liseré blanc), faites en vert.
+    map.addSource('park-paths', { type: 'geojson', data: empty });
+    map.addLayer({
+      id: 'park-paths-casing', type: 'line', source: 'park-paths', filter: ['==', ['get', 'done'], false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': width(7) },
+    });
+    map.addLayer({
+      id: 'park-paths-todo', type: 'line', source: 'park-paths', filter: ['==', ['get', 'done'], false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#90A4AE', 'line-width': width(4) },
+    });
+    map.addLayer({
+      id: 'park-paths-done', type: 'line', source: 'park-paths', filter: ['==', ['get', 'done'], true],
+      layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': PARK_PATH_DONE, 'line-width': width(5) },
+    });
+
     map.addSource('focus', { type: 'geojson', data: empty });
     map.addLayer({
       id: 'focus-casing', type: 'line', source: 'focus',
@@ -679,8 +786,12 @@ export class MapView implements OnDestroy {
     const map = this.map;
     if (!map) return;
     const mode = this.districtMode();
-    map.getContainer().classList.toggle('district-mode', mode);
-    map.getContainer().classList.toggle('district-labels-hidden', !mode && map.getZoom() < 13.5);
+    const el = map.getContainer();
+    el.classList.toggle('district-mode', mode);
+    el.classList.toggle('district-labels-hidden', !mode && map.getZoom() < 13.5);
+    // Mode Parcs : pas de noms de quartiers ; petits parcs nommés seulement en zoomant.
+    el.classList.toggle('park-mode', this.parkMode());
+    el.classList.toggle('park-minor-hidden', map.getZoom() < 14);
   }
 
   private applyDistrictModeStyle(mode: boolean): void {
@@ -702,6 +813,26 @@ export class MapView implements OnDestroy {
     const on = !this.districtMode();
     this.districtMode.set(on);
     if (!on) return;
+    this.parkMode.set(false);
+    this.parkSelection.set(null);
+    this.fitToulouse();
+  }
+
+  /** Bouton « Parcs » : dézoom sur Toulouse, tous les parcs en évidence avec leur nom. */
+  protected toggleParkMode(): void {
+    const on = !this.parkMode();
+    this.parkMode.set(on);
+    this.parkSelection.set(null);
+    if (!on) return;
+    this.districtMode.set(false);
+    this.selection.set(null);
+    this.districtSelection.set(null);
+    this.fitToulouse();
+  }
+
+  private fitToulouse(): void {
+    const map = this.map;
+    if (!map) return;
     const bounds = new LngLatBounds();
     for (const f of this.bigDistricts()?.features ?? []) {
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
@@ -709,6 +840,55 @@ export class MapView implements OnDestroy {
     }
     if (bounds.isEmpty()) bounds.extend([1.35, 43.53]).extend([1.52, 43.67]); // commune de Toulouse, à défaut
     map.fitBounds(bounds, { padding: { top: 64, bottom: 96, left: 8, right: 8 }, bearing: 0, pitch: 0, duration: 900 });
+  }
+
+  private applyParkModeStyle(on: boolean): void {
+    const map = this.map;
+    if (!map?.getLayer('parks-fill')) return;
+    const filter = on ? null : (['==', ['get', 'validated'], true] as never);
+    for (const id of ['parks-fill', 'parks-outline']) map.setFilter(id, filter);
+    map.setPaintProperty('parks-fill', 'fill-opacity', on ? ['case', ['get', 'validated'], 0.8, 0.55] : 0.3);
+    map.setPaintProperty('parks-outline', 'line-opacity', on ? 1 : 0.6);
+    // Vue d'ensemble : contour épais pour que même les petits parcs se voient ; plus fin en zoomant.
+    map.setPaintProperty('parks-outline', 'line-width', on ? (['interpolate', ['linear'], ['zoom'], 11, 3.5, 14, 2, 16, 1.5] as never) : 1.2);
+    this.updateDistrictLabels();
+  }
+
+  /** Noms des parcs (mode Parcs), au-dessus de chaque parc : « ✓ » si validé, sinon le % fait. */
+  private renderParkLabels(on: boolean, progress: Map<string, ParkProgress>): void {
+    this.parkMarkers.forEach((m) => m.remove());
+    this.parkMarkers = [];
+    const map = this.map;
+    if (!on || !map) return;
+    for (const f of this.parks()) {
+      const { id, name, pathM } = f.properties;
+      if (!name) continue;
+      const p = progress.get(id);
+      const el = document.createElement('div');
+      el.className = `park-label${p?.validated ? ' ok' : ''}${pathM < PARK_LABEL_MIN_PATH_M ? ' minor' : ''}`;
+      el.textContent = p?.validated ? `✓ ${name}` : name;
+      const pct = p ? Math.round(p.ratio * 100) : 0;
+      if (!p?.validated && pct > 0) {
+        const small = document.createElement('small');
+        small.textContent = ` ${pct} %`;
+        el.append(small);
+      }
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this.selectPark(id);
+      });
+      this.parkMarkers.push(new Marker({ element: el, anchor: 'bottom', offset: [0, -2] }).setLngLat(parkTop(f)).addTo(map));
+    }
+  }
+
+  /** Tap sur un parc : zoom dessus, ses allées faites et à faire, et sa carte d'avancement. */
+  private selectPark(id: string): void {
+    const park = this.parks().find((f) => f.properties.id === id);
+    if (!park) return;
+    this.selection.set(null);
+    this.districtSelection.set(null);
+    this.parkSelection.set(id);
+    this.fitToSelection(park.geometry.coordinates.map((poly) => poly[0]), 'app-park-card', 17.5);
   }
 
   private selectDistrict(name: string, kind: DistrictKind, feature: Feature): void {
@@ -767,6 +947,16 @@ export class MapView implements OnDestroy {
     this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
     const ctx = this.coverage.context();
     if (!map || !ctx || !map.getLayer('streets')) return;
+    // Mode Parcs : un tap dans un parc le sélectionne ; ailleurs, on le désélectionne.
+    if (this.parkMode()) {
+      const park = map.queryRenderedFeatures([x, y], { layers: ['parks-fill'] })[0];
+      const id = park?.properties?.['id'] as string | undefined;
+      if (id) {
+        this.selectPark(id);
+        return;
+      }
+    }
+    this.parkSelection.set(null);
     const r = 14; // zone de tap élargie autour du trait
     const box: [[number, number], [number, number]] = [[x - r, y - r], [x + r, y + r]];
     // Tap sur la rue déjà sélectionnée : on la garde.
@@ -866,6 +1056,7 @@ export class MapView implements OnDestroy {
   ngOnDestroy(): void {
     clearTimeout(this.statusTimer);
     this.districtMarkers.forEach((m) => m.remove());
+    this.parkMarkers.forEach((m) => m.remove());
     this.map?.remove();
   }
 }
@@ -884,4 +1075,17 @@ function withColors(fc: FeatureCollection<Polygon | MultiPolygon>): FeatureColle
     ...fc,
     features: fc.features.map((f) => ({ ...f, properties: { ...f.properties, color: color(String(f.properties?.['name'] ?? '')) } })),
   };
+}
+
+/** Point d'ancrage du nom d'un parc : au-dessus de son contour (point le plus au nord, centré). */
+function parkTop(f: ParkFeature): [number, number] {
+  let maxLat = -Infinity, sumLon = 0, n = 0;
+  for (const poly of f.geometry.coordinates) {
+    for (const [lon, lat] of poly[0]) {
+      sumLon += lon;
+      n++;
+      if (lat > maxLat) maxLat = lat;
+    }
+  }
+  return [n ? sumLon / n : 0, maxLat];
 }

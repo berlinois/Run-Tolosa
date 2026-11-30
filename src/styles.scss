@@ -33,3 +33,22 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
 /* Mode Quartiers : seuls les 20 grands quartiers sont nommés. */
 .district-mode .district-label.small { display: none; }
 .district-mode .district-label.big { display: block; }
+
+/* Mode Parcs : noms des quartiers masqués (frontières gardées), noms des parcs au-dessus de chacun. */
+.park-mode .district-label { display: none !important; }
+.park-label {
+  white-space: nowrap;
+  padding: 2px 7px 3px;
+  border-radius: 9px;
+  background: #fffffff2;
+  color: #095228;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: 0 1px 3px #0004;
+  cursor: pointer; /* tap sur le nom → zoom sur le parc */
+}
+.park-label small { font-size: 10px; font-weight: 600; color: #558B2F; }
+.park-label.ok { background: #095228; color: #fff; }
+/* Vue d'ensemble : seuls les grands parcs sont nommés ; tous à partir du zoom 14. */
+.park-minor-hidden .park-label.minor { display: none; }

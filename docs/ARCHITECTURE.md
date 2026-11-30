@@ -185,6 +185,9 @@ src/app/
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
     big-district-names.ts  nom court des 20 grands quartiers     ✅
+  parks/
+    park-progress.ts       avancement d'un parc (cumul), allées  ✅
+    park-card.ts           carte « avancement d'un parc »        ✅
   map/map.ts               carte MapLibre + calques de l'appli   ✅
   map/basemaps.ts          fonds : OpenFreeMap + IGN (WMTS)      ✅
   tracking/
@@ -218,6 +221,18 @@ scripts/
   build-splash.mjs         données → écran d'accueil (splash.svg) ✅
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
 ```
+
+### Parcs
+
+`scripts/extract-parks.mjs` (workflow d'extraction, option `parcs`) récupère les `leisure=park` de la commune. Il garde ceux qui contiennent au moins 150 m de tronçons du référentiel : un tronçon appartient au parc si son milieu est dans le contour. Le fichier produit, `public/streets/parcs.geojson`, contient le contour, la longueur des allées (`pathM`) et la liste `segmentIds`.
+
+`parks/park-progress.ts` calcule l'avancement d'un parc :
+
+- masque cumulé de chaque tronçon (OU des masques de toutes les marches) ;
+- somme des mètres faits, divisée par `pathM` ;
+- validé à partir de 50 %.
+
+Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées aux Argoulets) se fait en plusieurs sorties.
 
 ### Dénivelé
 
