@@ -4,7 +4,7 @@ android {
     namespace = "fr.runtolosa.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "fr.runtolosa.app"
+        applicationId "fr.runtolosa.run" // déclaré à Google (vérification des développeurs) ; le namespace du code reste fr.runtolosa.app
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Injectés par la CI (numéro de run GitHub Actions), valeurs par défaut en local

@@ -296,7 +296,10 @@ Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'a
   `RUN_TOLOSA_KEYSTORE_PASSWORD`, puis vérifie l'empreinte de l'APK
   (SHA-256 `C5:DB:18:F9:…:D0:E7`). Tous les APK publiés ont la même signature, donc les
   mises à jour s'installent par-dessus. Cette empreinte est celle déclarée à Google pour
-  la vérification des développeurs (compte gratuit « distribution limitée »). L'ancienne
+  la vérification des développeurs (compte gratuit « distribution limitée »),
+  avec le nom d'appli `fr.runtolosa.run`. Ce compte n'accepte que des noms jamais vus sur
+  Android, d'où l'abandon de `fr.runtolosa.app`. Le namespace du code Java reste
+  `fr.runtolosa.app`. L'ancienne
   clé de debug, publique, a été retirée. Changer de clé impose une désinstallation, donc
   une perte de données sans export préalable : la clé et son mot de passe sont sauvegardés
   hors du dépôt. En local sans la clé, Gradle signe avec la clé de debug par défaut
