@@ -136,7 +136,7 @@ export interface ReplayTimeline {
 
 export const POP_S = 0.55;
 /** Épaisseur des rues gagnées une fois posées (et sur la carte après l'animation). */
-export const HIGHLIGHT_SCALE = 1.1;
+export const HIGHLIGHT_SCALE = 1.4;
 
 /** Rues gagnées par la marche, à garder en valeur sur la carte après l'animation. */
 export function highlightLines(plan: ReplayPlan): FeatureCollection<LineString> {
