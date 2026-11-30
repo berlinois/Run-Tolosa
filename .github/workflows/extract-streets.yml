@@ -55,7 +55,7 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.what == 'tout' || inputs.what == 'eau' }}
         run: node scripts/extract-water.mjs
 
-      - name: Extraction des parcs (après les rues : chemins contenus dans chaque parc)
+      - name: Extraction des parcs et de leurs chemins (après les rues)
         if: ${{ inputs.what == 'tout' || inputs.what == 'parcs' }}
         run: node scripts/extract-parks.mjs
 
