@@ -59,3 +59,14 @@ Script `scripts/probe-street-art.mjs`, résultat brut dans `docs/street-art-sond
 | Carnet de spots (feature à venir) | Celles que tu trouves | À toi | Un spot de catégorie « street art » devient un trésor perso. Possibilité de l'ajouter à OSM |
 
 **Plan proposé** : OSM (25) + saisie des fresques connues (~40) dès maintenant, soit environ 60 œuvres. On passe à ~345 si Street Art Cities donne son accord, et la famille grossit avec tes propres spots.
+
+## Street Art Cities : données récupérées (30/11/2026)
+
+Leur accord est obtenu pour un usage personnel non commercial. L'extraction est dans `docs/street-art-cities-toulouse.json`. Chaque œuvre a sa position, son statut, son titre, son adresse, son grand quartier et le lien vers sa fiche.
+
+- **354 entrées dans la commune** : 351 œuvres et 3 lieux (le mur Rue Gramat, le mur libre des Ponts-Jumeaux, le pont de l'Oncopole).
+- **237 œuvres encore visibles**. Les 114 autres sont marquées « retirées » (effacées ou recouvertes) : on les écarte.
+- **195 lieux physiques distincts** : les œuvres à moins de 25 m l'une de l'autre sont regroupées, par exemple les murs de l'avenue des États-Unis, de la rue de Fenouillet ou de la rue Gramat.
+- **Séries** : 28 « Petits clowns », 14 mosaïques Quetzalcoatl / Alien, 9 de la série numérotée « N°3xx », 4 « TLS_ / DEAF », 3 « Moot Moot ».
+- **Répartition** : 101 dans le grand quartier Capitole / Arnaud-Bernard / Carmes, 28 aux Minimes / Ponts-Jumeaux, et toutes les autres zones en ont au moins une.
+- **Recoupement avec OSM** : 9 des 25 œuvres OSM sont déjà dans Street Art Cities. Les 16 autres, dont 4 nommées, s'ajoutent.
