@@ -83,6 +83,7 @@ for (const [family, body] of FAMILIES) {
   console.log(`${family} : ${names.length} nommés, ${unnamed} sans nom, ${wd} avec fiche`);
   await new Promise((r) => setTimeout(r, 8000)); // laisser souffler Overpass
 }
-mkdirSync('public/streets', { recursive: true });
-writeFileSync('public/streets/tresors-sonde.json', JSON.stringify(all));
+// Inventaire brut, pour travailler les familles (pas embarqué dans l'appli).
+mkdirSync('docs', { recursive: true });
+writeFileSync('docs/tresors-sonde.json', JSON.stringify(all, null, 1));
 console.log('\n' + report.join('\n'));
