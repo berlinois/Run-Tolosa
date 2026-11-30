@@ -44,14 +44,13 @@ Des lieux à **débloquer** en passant à moins de ~30 m pendant une marche.
 - On choisit une durée ou une distance. L'appli trace une **boucle** depuis la position actuelle qui maximise les rues jamais faites, éventuellement via un parc, un spot ou un trésor.
 - Le calcul se fait dans l'appli, sur le graphe des ~37 000 tronçons du référentiel, sans service extérieur.
 
-## Petites idées (non validées en détail)
+## Petites idées
 
-- Carte de chaleur, ou « brouillard » sur les zones jamais vues.
-- Fontaines à boire (open data de la Mairie).
-- Affiche de mes rues, à partager ou imprimer.
-- Bilan « Ton année à Toulouse ».
+- **Carte de chaleur**, ou « brouillard » sur les zones jamais vues. À activer depuis le menu « ⋯ » : pas besoin de l'avoir sous la main.
+- Bilan « Ton année à Toulouse » : gardé, pas prioritaire.
 
 ## Non retenu
 
 - Histoire des noms de rues dans la carte d'une rue (jamais regardée en marchant). Son principe est repris pour la description des trésors.
 - Notifications de tout genre.
+- Fontaines à boire, affiche de mes rues.

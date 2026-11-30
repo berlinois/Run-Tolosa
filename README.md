@@ -81,10 +81,8 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - ⏳ **Carnet de spots** : un bouton ＋ pendant la marche pour noter un endroit stylé (catégorie, note, photo, sur le téléphone), avec son calque sur la carte, pour pouvoir y repasser
   - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position qui passe par un maximum de rues jamais faites (en option par un parc, un spot ou un trésor)
   - 💡 **Petites idées** :
-    - carte de chaleur, ou « brouillard » sur les zones jamais vues ;
-    - fontaines à boire (open data de la Mairie) ;
-    - affiche de mes rues, à partager ou imprimer ;
-    - bilan « Ton année à Toulouse »
+    - **carte de chaleur**, ou « brouillard » sur les zones jamais vues, à activer depuis le menu « ⋯ » (pas besoin de l'avoir sous la main) ;
+    - bilan « Ton année à Toulouse » (gardé, pas prioritaire)
   - 💡 **Carte interactive des quartiers** : un tap sur un quartier zoome dessus et montre ses rues faites et pas faites
   - 💡 **Dernière marche, marche la plus longue** : mises en valeur sur la carte
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté
