@@ -48,9 +48,27 @@ jobs:
       - name: Capacitor sync
         run: npx cap sync android
 
+      - name: Clé de signature (secret du dépôt)
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_B64: ${{ secrets.RUN_TOLOSA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret RUN_TOLOSA_KEYSTORE_BASE64 absent"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/run-tolosa.p12"
+          echo "RUN_TOLOSA_KEYSTORE=$RUNNER_TEMP/run-tolosa.p12" >> "$GITHUB_ENV"
+
       - name: Build APK
         working-directory: android
+        env:
+          RUN_TOLOSA_KEYSTORE_PASSWORD: ${{ secrets.RUN_TOLOSA_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Vérifier la signature
+        if: github.event_name != 'pull_request'
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee certs.txt
+          grep -qi "c5db18f94b452c2cf12cdce2370072d9e06d374581a1a50134672f38f416d0e7" certs.txt
 
       - name: Renommer l'APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk run-tolosa.apk

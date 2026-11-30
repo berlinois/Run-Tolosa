@@ -287,6 +287,14 @@ Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'a
 - **Économie de batterie** : certains constructeurs (Xiaomi, Samsung, Huawei…)
   tuent les services. Il faudra peut-être exclure l'appli de l'optimisation de
   batterie, dans les réglages du téléphone.
-- **Signature** : `android/app/debug.keystore` est versionné volontairement.
-  Tous les APK de la CI ont la même signature, donc les mises à jour s'installent
-  par-dessus. C'est sans risque pour une appli perso hors Play Store.
+- **Signature** : depuis le 30/11/2026, une clé privée (PKCS12, alias `runtolosa`,
+  valable 100 ans) qui n'est pas dans le dépôt, car celui-ci est public. La CI la décode
+  depuis le secret `RUN_TOLOSA_KEYSTORE_BASE64`, avec le mot de passe
+  `RUN_TOLOSA_KEYSTORE_PASSWORD`, puis vérifie l'empreinte de l'APK
+  (SHA-256 `C5:DB:18:F9:…:D0:E7`). Tous les APK publiés ont la même signature, donc les
+  mises à jour s'installent par-dessus. Cette empreinte est celle déclarée à Google pour
+  la vérification des développeurs (compte gratuit « distribution limitée »). L'ancienne
+  clé de debug, publique, a été retirée. Changer de clé impose une désinstallation, donc
+  une perte de données sans export préalable : la clé et son mot de passe sont sauvegardés
+  hors du dépôt. En local sans la clé, Gradle signe avec la clé de debug par défaut
+  d'Android (APK de test uniquement).
