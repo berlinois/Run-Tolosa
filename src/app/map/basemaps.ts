@@ -14,6 +14,19 @@ export interface Basemap {
 }
 
 const OPENFREEMAP = 'https://tiles.openfreemap.org/styles';
+const FONTS = 'https://tiles.openfreemap.org/fonts';
+/** Police des noms de rues que l'appli écrit elle-même (disponible sur tous les fonds). */
+export const LABEL_FONT = ['Noto Sans Bold'];
+
+/**
+ * Calques du fond qui écrivent les noms de rues le long des voies
+ * (OpenMapTiles : source-layer « transportation_name »).
+ */
+export function streetNameLayers(layers: readonly { id: string; type: string; layout?: object; 'source-layer'?: string }[]): string[] {
+  return layers
+    .filter((l) => l.type === 'symbol' && l['source-layer'] === 'transportation_name' && (l.layout as Record<string, unknown> | undefined)?.['symbol-placement'] === 'line')
+    .map((l) => l.id);
+}
 
 /** Tuiles raster de la Géoplateforme IGN (WMTS, sans clé, Licence Ouverte Etalab). */
 function ignRaster(layer: string, format: 'image/png' | 'image/jpeg', maxzoom: number): StyleSpecification {
@@ -23,6 +36,8 @@ function ignRaster(layer: string, format: 'image/png' | 'image/jpeg', maxzoom: n
     '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
   return {
     version: 8,
+    // Polices d'OpenFreeMap : nos noms de rues s'écrivent aussi sur les fonds IGN.
+    glyphs: `${FONTS}/{fontstack}/{range}.pbf`,
     sources: {
       ign: {
         type: 'raster',

@@ -1,4 +1,4 @@
-import { BASEMAPS, basemapById, overlayInsertionPoint } from './basemaps';
+import { BASEMAPS, basemapById, overlayInsertionPoint, streetNameLayers } from './basemaps';
 
 describe('basemaps', () => {
   it('propose les 5 fonds, avec des identifiants uniques', () => {
@@ -32,5 +32,21 @@ describe('basemaps', () => {
     ];
     expect(overlayInsertionPoint(layers)).toBe('road_label');
     expect(overlayInsertionPoint([{ id: 'ign', type: 'raster' }])).toBeUndefined();
+  });
+});
+
+describe('streetNameLayers', () => {
+  it('trouve les noms écrits le long des rues, pas les autres textes', () => {
+    const layers = [
+      { id: 'road', type: 'line', 'source-layer': 'transportation' },
+      { id: 'highway-name-minor', type: 'symbol', 'source-layer': 'transportation_name', layout: { 'symbol-placement': 'line' } },
+      { id: 'highway-shield', type: 'symbol', 'source-layer': 'transportation_name', layout: { 'symbol-placement': 'point' } },
+      { id: 'place-city', type: 'symbol', 'source-layer': 'place', layout: {} },
+    ];
+    expect(streetNameLayers(layers)).toEqual(['highway-name-minor']);
+  });
+
+  it('les fonds IGN chargent les polices (pour nos noms de rues)', () => {
+    for (const b of BASEMAPS) if (typeof b.style !== 'string') expect(b.style.glyphs).toContain('{fontstack}');
   });
 });

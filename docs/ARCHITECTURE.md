@@ -214,6 +214,14 @@ scripts/
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
 ```
 
+### Noms des rues colorées
+
+Les noms du fond de carte sont dessinés au-dessus de nos traits et deviennent illisibles sur le rose et le doré. Pour ces rues, l'appli écrit elle-même le nom :
+
+- calque `street-names` alimenté par `CoverageStore.namedLines` : un trait par rue (tronçons recollés), avec son nom et son statut ;
+- police `Noto Sans Bold` d'OpenFreeMap, ajoutée aussi (`glyphs`) aux styles IGN ;
+- sur le fond, les calques `transportation_name` (placement le long de la ligne) reçoivent une `text-opacity` à 0 pour ces noms. Le masquage se fait par nom : une rue homonyme non parcourue ailleurs perd aussi son nom du fond.
+
 ### Revivre la marche
 
 `replay-plan.ts` calcule, sans toucher à `coverage.json` :

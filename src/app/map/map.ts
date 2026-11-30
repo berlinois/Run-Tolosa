@@ -17,7 +17,7 @@ import type { Feature, FeatureCollection, MultiLineString, MultiPolygon, Point, 
 import { LocationService } from '../core/location.service';
 import type { Position } from '@capacitor/geolocation';
 import { SplashService } from '../core/splash.service';
-import { BASEMAPS, basemapById, overlayInsertionPoint, loadBasemapChoice, saveBasemapChoice, type Basemap, type BasemapId } from './basemaps';
+import { BASEMAPS, LABEL_FONT, basemapById, overlayInsertionPoint, streetNameLayers, loadBasemapChoice, saveBasemapChoice, type Basemap, type BasemapId } from './basemaps';
 import { CoverageStore } from '../streets/coverage.store';
 import { RecapCard } from '../recap/recap-card';
 import { WalksUiService } from '../walks/walks-ui.service';
@@ -190,6 +190,8 @@ export class MapView implements OnDestroy {
   private readonly smallBorders = signal<FeatureCollection<MultiLineString> | null>(null);
   private readonly bigBorders = signal<FeatureCollection<MultiLineString> | null>(null);
   private districtMarkers: Marker[] = [];
+  /** Calques du fond de carte qui écrivent les noms de rues. */
+  private baseStreetNames: string[] = [];
   /** Mini-barres des étiquettes de quartiers, mises à jour quand la couverture change. */
   private labelBars: { name: string; kind: DistrictKind; feature: Feature; gold: HTMLElement; pink: HTMLElement }[] = [];
   private readonly labelsReady = signal(false);
@@ -238,6 +240,17 @@ export class MapView implements OnDestroy {
       // Pendant « Revivre la marche », les rues partent de leur état d'avant la marche.
       const rp = this.replay();
       this.source('streets')?.setData(rp ? rp.plan.before : this.coverage.coveredLines());
+      // Les noms des rues colorées reviennent une fois l'animation finie.
+      if (this.map?.getLayer('street-names')) this.map.setLayoutProperty('street-names', 'visibility', rp ? 'none' : 'visible');
+    });
+    // Noms des rues colorées : écrits par l'appli (blanc, liseré de la couleur foncée de la rue),
+    // et masqués sur le fond de carte pour ne pas apparaître deux fois.
+    effect(() => {
+      if (!this.styleReady() || !this.map) return;
+      const { lines, names } = this.coverage.namedLines();
+      this.source('street-names')?.setData(lines);
+      const hidden = ['case', ['in', ['get', 'name'], ['literal', names]], 0, 1] as never;
+      for (const id of this.baseStreetNames) this.map.setPaintProperty(id, 'text-opacity', hidden);
     });
     effect(() => {
       if (!this.styleReady()) return;
@@ -470,6 +483,37 @@ export class MapView implements OnDestroy {
       },
       beforeLabels,
     );
+
+    // Noms des rues colorées, au-dessus des noms du fond de carte.
+    map.addSource('street-names', { type: 'geojson', data: empty });
+    map.addLayer({
+      id: 'street-names',
+      type: 'symbol',
+      source: 'street-names',
+      minzoom: 14,
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 260,
+        'text-field': ['get', 'name'],
+        'text-font': LABEL_FONT,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 14, 11, 17, 14, 19, 16] as never,
+        'text-max-angle': 30,
+        'text-padding': 2,
+      },
+      paint: {
+        'text-color': '#ffffff',
+        'text-halo-color': ['match', ['get', 'status'], 'gold', STREET_CASING, PINK_CASING] as never,
+        'text-halo-width': 2,
+      },
+    });
+    // Noms du fond sur les rues non parcourues : liseré blanc plus large (lisibles partout).
+    this.baseStreetNames = streetNameLayers(map.getStyle().layers as never);
+    if (!dark) {
+      for (const id of this.baseStreetNames) {
+        map.setPaintProperty(id, 'text-halo-color', '#ffffff');
+        map.setPaintProperty(id, 'text-halo-width', 2);
+      }
+    }
 
     map.addSource('focus', { type: 'geojson', data: empty });
     map.addLayer({
