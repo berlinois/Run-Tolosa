@@ -83,8 +83,8 @@ for (const e of osm.elements) {
     const r = g(e.geometry);
     if (key(r[0]) === key(r.at(-1))) polys = [[r]];
   } else if (e.type === 'relation') {
-    const outers = rings(e.members.filter((m) => m.role !== 'inner' && m.geometry).map((m) => g(m.geometry)));
-    const inners = rings(e.members.filter((m) => m.role === 'inner' && m.geometry).map((m) => g(m.geometry)));
+    const outers = rings((e.members ?? []).filter((m) => m.role !== 'inner' && m.geometry).map((m) => g(m.geometry)));
+    const inners = rings((e.members ?? []).filter((m) => m.role === 'inner' && m.geometry).map((m) => g(m.geometry)));
     polys = outers.map((o) => [o, ...inners.filter((i) => inRing(i[0], o))]);
   }
   if (polys.length) parks.push({ id: `${e.type[0]}${e.id}`, name: e.tags?.name ?? '', polys });
