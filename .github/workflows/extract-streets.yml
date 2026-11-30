@@ -8,7 +8,7 @@ on:
       what:
         description: "Quoi extraire : tout, rues ou quartiers"
         type: choice
-        options: [tout, rues, quartiers, iris, eau, sonde]
+        options: [tout, rues, quartiers, iris, eau, parcs, sonde]
         default: tout
   push:
     paths:
@@ -17,7 +17,6 @@ on:
       - scripts/extract-iris.mjs
       - scripts/build-neighbourhoods.mjs
       - scripts/extract-water.mjs
-      - .github/workflows/extract-streets.yml
 
 concurrency:
   group: extract-streets-${{ github.ref }}
@@ -55,6 +54,10 @@ jobs:
       - name: Extraction de la Garonne et des canaux
         if: ${{ github.event_name == 'push' || inputs.what == 'tout' || inputs.what == 'eau' }}
         run: node scripts/extract-water.mjs
+
+      - name: Extraction des parcs (après les rues : chemins contenus dans chaque parc)
+        if: ${{ inputs.what == 'tout' || inputs.what == 'parcs' }}
+        run: node scripts/extract-parks.mjs
 
       - name: Commit du référentiel
         run: |
