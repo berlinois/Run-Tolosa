@@ -1,5 +1,5 @@
 import type { FeatureCollection, LineString } from 'geojson';
-import { PINK_MIN_METERS, PINK_MIN_RATIO, coveredParts, type StreetStatus } from '../streets/matcher';
+import { coveredParts, type StreetStatus } from '../streets/matcher';
 import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from '../streets/street-coverage';
 import type { StreetIndex } from '../streets/street-index';
 import { mergeLines } from '../streets/street-selection';
@@ -12,8 +12,7 @@ export type PopKind = 'np' | 'pg' | 'ng';
 
 export interface ReplayPop {
   name: string;
-  /** Changement de couleur, ou null pour une rue déjà de cette couleur, reparcourue (elle s'épaissit seulement). */
-  kind: PopKind | null;
+  kind: PopKind;
   /** Couleur finale de la rue. */
   status: StreetStatus;
   /** Tracé de la rue entière (tronçons recollés), [lon, lat]. */
@@ -27,7 +26,7 @@ export interface ReplayPlan {
   trace: LngLat[];
   /** Rues colorées AVANT la marche (état de départ de l'animation). */
   before: FeatureCollection<LineString>;
-  /** Rues colorées parcourues par la marche (gagnées ou reparcourues), dans l'ordre de la marche. */
+  /** Rues qui changent de couleur, dans l'ordre de la marche. */
   pops: ReplayPop[];
   counts: Record<PopKind, number>;
 }
@@ -68,14 +67,6 @@ const NEAR_M = 20;
 const DONE_SHARE = 0.8;
 
 /**
- * Une rue déjà colorée compte comme reparcourue (et s'épaissit) si la marche y fait un
- * « passage », même règle que partout ailleurs : au moins 30 % de la rue ou au moins 300 m.
- */
-export function walkedEnough(walkedM: number, lengthM: number): boolean {
-  return walkedM > 0 && (walkedM / lengthM >= PINK_MIN_RATIO - 1e-9 || walkedM >= PINK_MIN_METERS);
-}
-
-/**
  * Prépare le « Revivre la marche » : état des rues avant la marche, et rues qui
  * changent de couleur grâce à elle, avec le moment de la marche où elles s'allument.
  * Avant / après se décident sur les marches antérieures (dates), pour pouvoir
@@ -108,11 +99,10 @@ export function buildReplayPlan(walkId: string, trace: LngLat[], ctx: ReplayInpu
   const pops: ReplayPop[] = [];
   for (const [street, cov] of afterCov) {
     const was = beforeCov.get(street)?.status ?? null;
-    if (!cov.status) continue;
     const kind: PopKind | null = !was && cov.status === 'pink' ? 'np' : !was && cov.status === 'gold' ? 'ng' : was === 'pink' && cov.status === 'gold' ? 'pg' : null;
+    if (!kind || !cov.status) continue;
+    counts[kind]++;
     const info = index.streets[street];
-    if (kind) counts[kind]++;
-    else if (!walkedEnough(cov.perWalkM.get(walkId) ?? 0, info.lengthM)) continue; // simplement croisée
     const segs = info.segmentIds.map((id) => streets.byId.get(id)).filter((s) => !!s);
     // Moment : quand on a parcouru l'essentiel des morceaux de la rue faits pendant cette marche.
     const times: number[] = [];
@@ -146,7 +136,7 @@ export interface ReplayTimeline {
 
 export const POP_S = 0.55;
 /** Épaisseur des rues gagnées une fois posées (et sur la carte après l'animation). */
-export const HIGHLIGHT_SCALE = 1.4;
+export const HIGHLIGHT_SCALE = 1.7;
 
 /** Rues gagnées par la marche, à garder en valeur sur la carte après l'animation. */
 export function highlightLines(plan: ReplayPlan): FeatureCollection<LineString> {
@@ -161,7 +151,7 @@ const MIN_GAP_S = 0.14;
 const MAX_TRAVEL_S = 8;
 
 export function replayTimeline(plan: ReplayPlan): ReplayTimeline {
-  const n = plan.pops.filter((p) => p.kind).length;
+  const n = plan.pops.length;
   const start = 0.4;
   const travel = Math.min(MAX_TRAVEL_S, Math.max(3, n * 0.45));
   // Écart minimal entre deux pops, réduit s'il y a beaucoup de rues : une rafale
@@ -170,10 +160,6 @@ export function replayTimeline(plan: ReplayPlan): ReplayTimeline {
   const popAt: number[] = [];
   let last = -Infinity;
   for (const p of plan.pops) {
-    if (!p.kind) {
-      popAt.push(start + p.at * travel); // rue reparcourue : pas de pop, pas d'écart imposé
-      continue;
-    }
     last = Math.max(start + p.at * travel, last + gap);
     popAt.push(last);
   }

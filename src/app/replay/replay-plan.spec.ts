@@ -1,7 +1,7 @@
 import { buildStreetIndex } from '../streets/street-index';
 import type { RawCoverage } from '../streets/street-coverage';
 import type { StreetSegment, Streets } from '../streets/streets';
-import { buildReplayPlan, replayTimeline, walkedEnough } from './replay-plan';
+import { buildReplayPlan, replayTimeline } from './replay-plan';
 
 const LAT0 = 43.6, LON0 = 1.44;
 const DLAT = 1 / 110_574, DLON = 1 / (111_320 * Math.cos((LAT0 * Math.PI) / 180));
@@ -58,24 +58,12 @@ describe('buildReplayPlan', () => {
     for (let i = 1; i < tl.popAt.length; i++) expect(tl.popAt[i]).toBeGreaterThan(tl.popAt[i - 1]);
   });
 
-  it("une rue déjà de sa couleur, reparcourue, s'épaissit sans compter ; une rue juste croisée est ignorée", () => {
+  it('une rue déjà dorée, reparcourue, ne pop pas et ne grossit pas', () => {
     const raw2: RawCoverage = {
       walkDates: { w1: 1, w2: 2 },
-      segments: {
-        A: { w1: [1, full], w2: [1, full] }, // dorée avant, refaite en entier
-        B: { w1: [1, full], w2: [0.12, '111' + '0'.repeat(22)] }, // dorée, juste croisée
-      },
+      segments: { A: { w1: [1, full], w2: [0.4, '1'.repeat(10) + '0'.repeat(15)] } },
     };
     const p2 = buildReplayPlan('w2', [pt(0, 0), pt(100, 0)], { streets, index, raw: raw2 });
-    expect(p2.pops.map((p) => [p.name, p.kind, p.status])).toEqual([['Rue A', null, 'gold']]);
-    expect(p2.counts).toEqual({ np: 0, pg: 0, ng: 0 });
-    expect(replayTimeline(p2).end).toBeLessThan(6);
-  });
-
-  it('reparcourue = un passage : au moins 30 % de la rue ou au moins 300 m', () => {
-    expect(walkedEnough(24, 100)).toBe(false); // traversée d'un carrefour
-    expect(walkedEnough(30, 100)).toBe(true);
-    expect(walkedEnough(299, 2000)).toBe(false);
-    expect(walkedEnough(300, 2000)).toBe(true);
+    expect(p2.pops).toEqual([]);
   });
 });
