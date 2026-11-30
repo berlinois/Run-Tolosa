@@ -72,7 +72,19 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Écran d'accueil animé** pendant la localisation. Sur un fond bordeaux, cadré sur le cœur de Toulouse, s'affichent le réseau des rues, la Garonne, le canal du Midi et le canal de Brienne (**tracés réels** OSM), et 8 monuments **dessinés au trait doré** : Saint-Sernin, Capitole, Matabiau, Pont-Neuf, la Grave, Stadium, Ernest-Wallon et Cité de l'espace. Une **marche dorée se dessine sur les vraies rues**, de Guilheméry au Grand Rond puis à Saint-Sernin, et un point lumineux s'allume à l'arrivée. Pendant l'animation, l'appli ne fait aucun travail lourd, pour qu'elle reste fluide : seul le GPS cherche ta position. La carte et tes données se chargent ensuite, derrière l'écran, qui **glisse vers le haut** une fois la carte prête et centrée sur toi (au plus tard après 9 s). Source : `scripts/build-splash.mjs` → `public/splash.svg`, avec les tracés de l'eau extraits par `scripts/extract-water.mjs`
   - **Logo** : le clocher de Saint-Sernin au bout d'une marche dorée, sur fond rose brique. Icône adaptative et ronde, et écran de démarrage. Source : `design/icon.svg`, régénération : `node scripts/generate-icons.mjs`
   - **Mises à jour en un tap** via Obtainium, à chaque Release produite par la CI
-- 💡 **À venir**
+- 💡 **À venir** (détail des idées validées : [docs/IDEES.md](docs/IDEES.md))
+  - ⏳ **Trésors de Toulouse** : des lieux à débloquer en passant à moins de 30 m pendant une marche, rangés en **familles** (hôtels particuliers, monuments historiques, street art, sculptures, fontaines, ponts sur la Garonne, grandes places…). Chaque trésor a sa description (Wikipédia / Wikidata). Album par famille avec sa progression, trésors pas encore trouvés en silhouette sur la carte
+  - ⏳ **Partir à la chasse** : une idée de marche propose **5 trésors mystères** (cartes floutées), chacun avec sa **distance à pied** depuis ta position. On en choisit un, l'appli propose 2 trajets :
+    - un trajet **direct** ;
+    - un trajet par des **rues nouvelles** autour ;
+    - plus tard, un 3e trajet qui passe par tes **spots**
+  - ⏳ **Carnet de spots** : un bouton ＋ pendant la marche pour noter un endroit stylé (catégorie, note, photo, sur le téléphone), avec son calque sur la carte, pour pouvoir y repasser
+  - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position qui passe par un maximum de rues jamais faites (en option par un parc, un spot ou un trésor)
+  - 💡 **Petites idées** :
+    - carte de chaleur, ou « brouillard » sur les zones jamais vues ;
+    - fontaines à boire (open data de la Mairie) ;
+    - affiche de mes rues, à partager ou imprimer ;
+    - bilan « Ton année à Toulouse »
   - 💡 **Carte interactive des quartiers** : un tap sur un quartier zoome dessus et montre ses rues faites et pas faites
   - 💡 **Dernière marche, marche la plus longue** : mises en valeur sur la carte
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté

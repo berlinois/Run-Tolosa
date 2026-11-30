@@ -1,0 +1,57 @@
+# Idées de features validées (à faire plus tard)
+
+Issues d'une recherche du 30/11/2026 : applis du même genre (CityStrides, Wandrer,
+TRACE Walks, Daily Wander), balades de la Mairie, office de tourisme, open data de
+Toulouse Métropole et d'OpenStreetMap. Contraintes de l'appli : tout en local, 0 €,
+**pas de notifications**. Chaque feature visuelle passe par des maquettes avant le code.
+
+## 1. Trésors de Toulouse (grosse feature centrale)
+
+Des lieux à **débloquer** en passant à moins de ~30 m pendant une marche.
+
+- **Familles** de trésors, chacune avec un album et sa progression (« Ponts : 3 / 9 ») :
+  - hôtels particuliers (142 recensés dans le Site Patrimonial Remarquable, balades patrimoniales de la Mairie) ;
+  - monuments historiques (base Mérimée) ;
+  - street art et fresques (Arnaud-Bernard, rue Gramat…) ;
+  - sculptures (portail UrbanHist+), fontaines, portes remarquables ;
+  - ponts sur la Garonne et le canal, grandes places…
+
+  Les anciennes « quêtes » (les ponts, les places) deviennent des familles.
+- **Description** de chaque trésor, tirée de Wikipédia et Wikidata. Elle reprend l'intérêt de l'idée « histoire des noms » (non retenue pour les rues), mais appliquée aux trésors : on découvre l'histoire du lieu qu'on vient de trouver.
+- **Carte** : les trésors pas encore trouvés apparaissent en silhouette. Ligne dans le récap de fin de marche : « 2 trésors débloqués ».
+- **Données** à vérifier et à extraire en CI, comme les rues :
+  - OSM : `historic=*`, `tourism=artwork`, `amenity=fountain`, ponts, places ;
+  - liens `wikidata` / `wikipedia` pour les descriptions ;
+  - open data de Toulouse Métropole.
+
+## 2. Partir à la chasse (s'appuie sur les Trésors)
+
+- Une **popup « idée de marche »** propose **5 trésors mystères** : cartes floutées, sans dévoiler ce que c'est.
+- Sous chaque carte, la **distance à pied** depuis ta position, calculée sur le réseau des rues et pas à vol d'oiseau, pour savoir si c'est faisable.
+- On en choisit un. L'appli propose des trajets :
+  1. **direct** ;
+  2. par des **rues nouvelles** autour ;
+  3. plus tard, par des **spots** du carnet (feature 3).
+
+## 3. Carnet de spots
+
+- Un bouton **＋** pendant la marche pour noter un endroit stylé : catégorie (vue, café, street art, architecture, banc, cour cachée…), note courte, photo. Le tout reste stocké sur le téléphone.
+- Un **calque des spots** sur la carte, pour y repasser.
+- **Pas** d'encart « 3 spots à moins de 800 m » à l'ouverture : avec un départ toujours depuis chez soi, ce seraient toujours les mêmes.
+
+## 4. Balade générée vers des rues nouvelles
+
+- On choisit une durée ou une distance. L'appli trace une **boucle** depuis la position actuelle qui maximise les rues jamais faites, éventuellement via un parc, un spot ou un trésor.
+- Le calcul se fait dans l'appli, sur le graphe des ~37 000 tronçons du référentiel, sans service extérieur.
+
+## Petites idées (non validées en détail)
+
+- Carte de chaleur, ou « brouillard » sur les zones jamais vues.
+- Fontaines à boire (open data de la Mairie).
+- Affiche de mes rues, à partager ou imprimer.
+- Bilan « Ton année à Toulouse ».
+
+## Non retenu
+
+- Histoire des noms de rues dans la carte d'une rue (jamais regardée en marchant). Son principe est repris pour la description des trésors.
+- Notifications de tout genre.
