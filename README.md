@@ -10,7 +10,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 
 - ✅ **Carte de Toulouse**
   - Fond de carte OpenFreeMap affiché avec MapLibre, sans clé d'API
-  - **Fonds de carte** : bouton rond « calques », puis un panneau avec **Clair** (par défaut), **Plan**, **Sombre** (OpenFreeMap), **Plan IGN** et **Photo aérienne** (IGN Géoplateforme). Tous sont gratuits et sans clé, et le choix est retenu
+  - **Fonds de carte** : bouton rond « calques » en haut à droite, sous l'interrupteur Quartiers, puis un panneau avec **Clair** (par défaut), **Plan**, **Sombre** (OpenFreeMap), **Plan IGN** et **Photo aérienne** (IGN Géoplateforme). Tous sont gratuits et sans clé, et le choix est retenu
   - **Me localiser** : la carte se centre sur ta position à l'ouverture. Le bouton rond 📍 affiche ta position et la précision du GPS pendant 4 s
   - **Légende** : couleurs des rues, km validés et parcourus, version installée
 - ✅ **Enregistrer une marche**
@@ -56,6 +56,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - La carte se **cadre sur toute la marche**, avec les rues dans leur état **d'avant** la marche
   - Une **comète** (tête blanche, halo et queue violets) parcourt la trace
   - Chaque rue gagnée **s'allume quand la comète y passe**, directement dans sa couleur finale : effet ressort et halo lumineux. Une rue rose qui passe à l'or se transforme sur place
+  - Chaque rue gagnée se pose **10 % plus épaisse**, et **le reste à la fin** de l'animation pour mettre la marche en valeur, jusqu'au prochain tap sur la carte
   - **3 compteurs** côte à côte (gris › rose « parcourues », rose › or « passées à l'or », gris › or « validées d'un coup ») avancent au fil de la marche, avec un petit bond à chaque rue
   - Durée de 3 à 8 s selon le nombre de rues. Aucune vibration, et **rien ne l'interrompt** : un tap fortuit est ignoré
 - ✅ **Mes données**

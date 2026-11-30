@@ -29,7 +29,7 @@ import { StreetCard } from '../streets/street-card';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay } from '../replay/replay-overlay';
-import { buildReplayPlan, type ReplayPlan } from '../replay/replay-plan';
+import { HIGHLIGHT_SCALE, buildReplayPlan, highlightLines, type ReplayPlan } from '../replay/replay-plan';
 
 const TOULOUSE_CENTER: [number, number] = [1.4442, 43.6045];
 const STREET_COLOR = '#F2B705';
@@ -69,7 +69,7 @@ const LIVE_COLOR = '#1E88E5';
     </button>
 
     <button class="fab layers" type="button" (click)="layersOpen.set(true)" aria-label="Fonds de carte">
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path d="M12 3 2 8.5 12 14l10-5.5L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
         <path d="m2 12.5 10 5.5 10-5.5M2 16.5 12 22l10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
       </svg>
@@ -110,7 +110,7 @@ const LIVE_COLOR = '#1E88E5';
       <!-- Revivre la marche : rien ne l'interrompt, pas même un tap fortuit. -->
       <div class="replay-block"></div>
       @if (rp.playing && mlMap; as m) {
-        <app-replay-overlay [map]="m" [plan]="rp.plan" [dark]="basemap().dark" (done)="replay.set(null)" />
+        <app-replay-overlay [map]="m" [plan]="rp.plan" [dark]="basemap().dark" (done)="endReplay(rp.plan)" />
       }
     }
 
@@ -140,7 +140,10 @@ const LIVE_COLOR = '#1E88E5';
       background: #fff; color: #37474f; box-shadow: 0 2px 6px #0004;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
-    .layers { bottom: calc(env(safe-area-inset-bottom) + 156px); }
+    .layers {
+      top: calc(env(safe-area-inset-top) + 56px); right: 8px;
+      width: 44px; height: 44px;
+    }
     .districts-pill {
       position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 8px);
       border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
@@ -214,6 +217,8 @@ export class MapView implements OnDestroy {
   protected readonly version = signal<string | null>(null);
   /** « Revivre la marche » en cours : cadrage (playing = false), puis animation. */
   protected readonly replay = signal<{ plan: ReplayPlan; playing: boolean } | null>(null);
+  /** Rues gagnées par la dernière marche revécue, gardées plus épaisses jusqu'au prochain tap. */
+  private readonly walkHighlight = signal<ReplayPlan | null>(null);
 
   protected get mlMap(): MlMap | undefined {
     return this.map;
@@ -305,6 +310,11 @@ export class MapView implements OnDestroy {
         for (const p of f.trace) bounds.extend(p);
         this.map.fitBounds(bounds, { padding: { top: 140, bottom: 140, left: 30, right: 90 }, maxZoom: 16.5, duration: 800 });
       }
+    });
+    effect(() => {
+      if (!this.styleReady()) return;
+      const h = this.walkHighlight();
+      this.source('walk-highlight')?.setData(h ? highlightLines(h) : { type: 'FeatureCollection', features: [] });
     });
     // « ✨ Revivre la marche » depuis Mes marches.
     effect(() => {
@@ -425,6 +435,33 @@ export class MapView implements OnDestroy {
           'line-width': width(6),
           'line-opacity': 0.92,
         },
+      },
+      beforeLabels,
+    );
+
+    // Rues gagnées par la marche revécue : mêmes couleurs, un peu plus épaisses.
+    map.addSource('walk-highlight', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'walk-highlight-casing',
+        type: 'line',
+        source: 'walk-highlight',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': dark ? '#000000' : ['match', ['get', 'status'], 'gold', STREET_CASING, PINK_CASING],
+          'line-width': width(8 * HIGHLIGHT_SCALE),
+          'line-opacity': dark ? 0.6 : 0.5,
+        },
+      },
+      beforeLabels,
+    );
+    map.addLayer(
+      {
+        id: 'walk-highlight',
+        type: 'line',
+        source: 'walk-highlight',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': ['match', ['get', 'status'], 'gold', STREET_COLOR, PINK_COLOR], 'line-width': width(6 * HIGHLIGHT_SCALE) },
       },
       beforeLabels,
     );
@@ -697,6 +734,7 @@ export class MapView implements OnDestroy {
     const map = this.map;
     this.districtSelection.set(null); // tout tap sur la carte ferme les stats du quartier
     this.walksUi.focus.set(null); // et retire la marche affichée seule
+    this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
     const ctx = this.coverage.context();
     if (!map || !ctx || !map.getLayer('streets')) return;
     const r = 14; // zone de tap élargie autour du trait
@@ -735,6 +773,7 @@ export class MapView implements OnDestroy {
     this.selection.set(null);
     this.districtSelection.set(null);
     this.walksUi.focus.set(null);
+    this.walkHighlight.set(null);
     const bounds = new LngLatBounds();
     for (const p of trace) bounds.extend(p);
     if (!ctx) {
@@ -750,6 +789,12 @@ export class MapView implements OnDestroy {
       });
     });
     map.fitBounds(bounds, { padding: { top: 140, bottom: 150, left: 30, right: 30 }, maxZoom: 16.5, duration: 900 });
+  }
+
+  /** Fin de l'animation : les rues gagnées restent en valeur jusqu'au prochain tap sur la carte. */
+  protected endReplay(plan: ReplayPlan): void {
+    this.walkHighlight.set(plan);
+    this.replay.set(null);
   }
 
   protected km(value: number): string {

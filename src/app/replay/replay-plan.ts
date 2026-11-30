@@ -135,6 +135,18 @@ export interface ReplayTimeline {
 }
 
 export const POP_S = 0.55;
+/** Épaisseur des rues gagnées une fois posées (et sur la carte après l'animation). */
+export const HIGHLIGHT_SCALE = 1.1;
+
+/** Rues gagnées par la marche, à garder en valeur sur la carte après l'animation. */
+export function highlightLines(plan: ReplayPlan): FeatureCollection<LineString> {
+  return {
+    type: 'FeatureCollection',
+    features: plan.pops.flatMap((p) =>
+      p.lines.map((coordinates) => ({ type: 'Feature' as const, properties: { status: p.status }, geometry: { type: 'LineString' as const, coordinates } })),
+    ),
+  };
+}
 const MIN_GAP_S = 0.14;
 const MAX_TRAVEL_S = 8;
 

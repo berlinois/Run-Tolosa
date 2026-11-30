@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, input, output, viewChild } from '@angular/core';
 import type { Map as MlMap } from 'maplibre-gl';
-import { POP_S, replayTimeline, type PopKind, type ReplayPlan } from './replay-plan';
+import { HIGHLIGHT_SCALE, POP_S, replayTimeline, type PopKind, type ReplayPlan } from './replay-plan';
 
 const COLORS = { pink: ['#EC6A9C', '#8E2450'], gold: ['#F2B705', '#9A6B00'], none: ['#cfd3d8'] } as const;
 const KINDS: { key: PopKind; from: 'none' | 'pink'; to: 'pink' | 'gold'; label: string }[] = [
@@ -109,7 +109,8 @@ export class ReplayOverlay implements OnDestroy {
     const drawStreet = (ctx: CanvasRenderingContext2D, p: (typeof pops)[number], local: number) => {
       const reveal = easeOut(local / 0.3);
       if (reveal < 0.02) return;
-      const spring = 1 + 0.75 * Math.exp(-7 * local) * Math.cos(13 * local);
+      // Ressort qui se pose à HIGHLIGHT_SCALE : les rues gagnées restent un peu plus épaisses.
+      const spring = HIGHLIGHT_SCALE + 0.75 * Math.exp(-7 * local) * Math.cos(13 * local);
       const glow = Math.max(0, 1 - local / POP_S);
       const [color, casing] = COLORS[p.status];
       ctx.lineCap = reveal < 1 ? 'butt' : 'round';
