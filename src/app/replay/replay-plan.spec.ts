@@ -72,10 +72,10 @@ describe('buildReplayPlan', () => {
     expect(replayTimeline(p2).end).toBeLessThan(6);
   });
 
-  it('seuil « vraiment marché »', () => {
-    expect(walkedEnough(24, 50)).toBe(false); // traversée d'un carrefour
-    expect(walkedEnough(40, 100)).toBe(true);
-    expect(walkedEnough(120, 2000)).toBe(true);
-    expect(walkedEnough(60, 1000)).toBe(false);
+  it('reparcourue = un passage : au moins 30 % de la rue ou au moins 300 m', () => {
+    expect(walkedEnough(24, 100)).toBe(false); // traversée d'un carrefour
+    expect(walkedEnough(30, 100)).toBe(true);
+    expect(walkedEnough(299, 2000)).toBe(false);
+    expect(walkedEnough(300, 2000)).toBe(true);
   });
 });

@@ -228,7 +228,7 @@ Les noms du fond de carte sont dessinés au-dessus de nos traits et deviennent i
 
 - l'état **avant** la marche : couverture limitée aux marches de date antérieure ;
 - l'état **après** : les mêmes, plus cette marche. Une marche plus récente n'influence donc pas le revivre d'une ancienne ;
-- les rues qui changent (rien → rose, rose → doré, rien → doré), et les rues déjà colorées **reparcourues** (au moins 25 m, et 30 % de la rue ou 100 m), qui s'épaississent sans pop ni compteur ;
+- les rues qui changent (rien → rose, rose → doré, rien → doré), et les rues déjà colorées **reparcourues** (un passage : au moins 30 % de la rue ou 300 m, même seuil que le rose et les passages), qui s'épaississent sans pop ni compteur ;
 - le **moment** où chaque rue s'allume. Pour chaque point des morceaux parcourus pendant cette marche (masque), on cherche le premier passage de la trace à moins de 20 m. La rue s'allume quand 80 % de ces points sont passés.
 
 Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'au moins 0,14 s, réduit si les rues sont nombreuses. Une rafale de rues s'étale sur 2 s au plus.

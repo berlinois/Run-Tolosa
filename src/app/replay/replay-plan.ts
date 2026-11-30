@@ -1,5 +1,5 @@
 import type { FeatureCollection, LineString } from 'geojson';
-import { coveredParts, type StreetStatus } from '../streets/matcher';
+import { PINK_MIN_METERS, PINK_MIN_RATIO, coveredParts, type StreetStatus } from '../streets/matcher';
 import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from '../streets/street-coverage';
 import type { StreetIndex } from '../streets/street-index';
 import { mergeLines } from '../streets/street-selection';
@@ -67,9 +67,12 @@ const NEAR_M = 20;
 /** La rue s'allume quand on en a fait cette part (ordre de passage des morceaux parcourus). */
 const DONE_SHARE = 0.8;
 
-/** Une rue déjà colorée compte comme reparcourue (et s'épaissit) si on y a vraiment marché, pas juste traversé. */
+/**
+ * Une rue déjà colorée compte comme reparcourue (et s'épaissit) si la marche y fait un
+ * « passage », même règle que partout ailleurs : au moins 30 % de la rue ou au moins 300 m.
+ */
 export function walkedEnough(walkedM: number, lengthM: number): boolean {
-  return walkedM >= 25 && (walkedM >= 0.3 * lengthM || walkedM >= 100);
+  return walkedM > 0 && (walkedM / lengthM >= PINK_MIN_RATIO - 1e-9 || walkedM >= PINK_MIN_METERS);
 }
 
 /**
