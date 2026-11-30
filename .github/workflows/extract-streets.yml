@@ -8,7 +8,7 @@ on:
       what:
         description: "Quoi extraire : tout, rues ou quartiers"
         type: choice
-        options: [tout, rues, quartiers, iris, eau, parcs, sonde]
+        options: [tout, rues, quartiers, iris, eau, parcs, tresors, sonde]
         default: tout
   push:
     paths:
@@ -58,6 +58,10 @@ jobs:
       - name: Extraction des parcs et de leurs chemins (après les rues)
         if: ${{ inputs.what == 'tout' || inputs.what == 'parcs' }}
         run: node scripts/extract-parks.mjs
+
+      - name: Inventaire des trésors possibles (sonde)
+        if: ${{ inputs.what == 'tresors' }}
+        run: node scripts/probe-treasures.mjs
 
       - name: Commit du référentiel
         run: |
