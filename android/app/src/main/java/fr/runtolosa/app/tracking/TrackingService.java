@@ -88,7 +88,12 @@ public class TrackingService extends Service {
     /** Valeur brute du podomètre au démarrage (il compte depuis l'allumage du téléphone). */
     private float stepBaseline = -1;
     private long steps;
-    /** Dernière pression mesurée (hPa), altitude barométrique lissée, cumuls de dénivelé. */
+    /**
+     * Dernière pression mesurée (hPa), altitude barométrique lissée, cumuls de dénivelé.
+     * Ces cumuls (ascentM / descentM de la marche) sont faussés par le bruit du capteur et ne
+     * sont plus affichés : l'appli recalcule le dénivelé depuis la pression brute des points
+     * (src/app/tracking/elevation.ts).
+     */
     private float pressure = Float.NaN;
     private double smoothAlt = Double.NaN;
     private double altRef = Double.NaN;

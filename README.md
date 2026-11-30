@@ -26,7 +26,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - si la marche a été arrêtée depuis la notification, le récap s'affiche à la prochaine ouverture
   - **Marche trop courte** : à l'arrêt d'une marche de moins de 5 min, une popup propose **Supprimer** (rouge, définitif) ou **Sauvegarder quand même**
   - **Données brutes conservées** : chaque point GPS est écrit dès sa réception et n'est jamais modifié
-  - **Pas et dénivelé** : le podomètre du téléphone compte tes vrais pas, et le baromètre mesure le dénivelé, même écran éteint. Ils sont enregistrés sur chaque point (cumul de pas, pression brute) et sur la marche (total de pas, D+ / D−), en vue de futures features de dépense calorique. Ils s'affichent pendant la marche (les pas) et dans le récap
+  - **Pas et dénivelé** : le podomètre du téléphone compte tes vrais pas, et le baromètre mesure le dénivelé, même écran éteint. Ils sont enregistrés sur chaque point (cumul de pas, pression brute) et sur la marche (total de pas, D+ / D−), en vue de futures features de dépense calorique. Ils s'affichent pendant la marche (les pas) et dans le récap. Le **dénivelé** est recalculé par l'appli depuis la pression brute : médiane de l'altitude sur 30 s, puis seuil de 3 m (le capteur fait des sauts de ±10 à 30 m). Réglage validé contre l'altitude IGN sur deux marches réelles (+20 m pour +21 m réels, +41 m pour +40 m). Les anciennes marches sont corrigées à l'ouverture de Mes marches
 - ✅ **Rues parcourues**
   - Chaque **rue entière** (tronçons voisins de même nom) est jugée sur ta **meilleure marche**, sans cumul entre marches
   - **Doré** (validée) : la partie manquante fait au plus 10 m + 3 % de la longueur de la rue

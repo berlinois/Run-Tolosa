@@ -1,4 +1,5 @@
 import type { TrackPoint, Walk } from '../tracking/model';
+import { ELEVATION_VERSION, elevationFromPressure } from '../tracking/elevation';
 import { computeStreetCoverage, type RawCoverage } from '../streets/street-coverage';
 import type { StreetIndex } from '../streets/street-index';
 import type { Streets } from '../streets/streets';
@@ -35,6 +36,12 @@ function simplify(points: readonly TrackPoint[]): [number, number][] {
   const last = good.at(-1);
   if (last && out.at(-1) !== undefined && (out.at(-1)![0] !== last.lon || out.at(-1)![1] !== last.lat)) out.push([last.lon, last.lat]);
   return out;
+}
+
+/** Dénivelé recalculé depuis la pression brute des points (le cumul du service Android est faux). */
+function elevation(points: readonly TrackPoint[]): Pick<WalkRecap, 'ascentM' | 'descentM' | 'elevationV'> {
+  const e = elevationFromPressure(points);
+  return e ? { ...e, elevationV: ELEVATION_VERSION } : {};
 }
 
 export function buildRecap(i: RecapInputs): WalkRecap {
@@ -133,7 +140,7 @@ export function buildRecap(i: RecapInputs): WalkRecap {
     durationMs,
     distanceM: walk.distanceM,
     ...(walk.steps !== undefined ? { steps: walk.steps } : {}),
-    ...(walk.ascentM !== undefined ? { ascentM: walk.ascentM, descentM: walk.descentM ?? 0 } : {}),
+    ...elevation(i.points),
     noneToPink,
     noneToGold,
     pinkToGold,

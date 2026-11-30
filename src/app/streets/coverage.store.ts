@@ -5,6 +5,7 @@ import type { Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import { buildRecap } from '../recap/recap-builder';
 import { RecapStore } from '../recap/recap.store';
+import { ELEVATION_VERSION, elevationFromPressure } from '../tracking/elevation';
 import { coveredLinesOf } from '../replay/replay-plan';
 import { mergeLines } from './street-selection';
 import { MATCHER_ID, matchWalk } from './matcher';
@@ -149,6 +150,26 @@ export class CoverageStore {
    * Renvoie le nombre de récaps créés.
    */
   async backfillRecaps(walks: Walk[]): Promise<number> {
+    const created = await this.backfillMissing(walks);
+    await this.fixElevation();
+    return created;
+  }
+
+  /** Dénivelé des récaps calculés avec l'ancien cumul (faux) : recalculé depuis la pression brute. */
+  private async fixElevation(): Promise<void> {
+    for (const r of await this.recaps.history()) {
+      if (r.ascentM === undefined || r.elevationV === ELEVATION_VERSION) continue;
+      try {
+        const { points } = await Tracking.getTrack({ walkId: r.walkId });
+        const e = elevationFromPressure(points);
+        await this.recaps.add(e ? { ...r, ...e, elevationV: ELEVATION_VERSION } : { ...r, ascentM: undefined, descentM: undefined });
+      } catch (e) {
+        console.warn('Dénivelé non recalculé', r.walkId, e);
+      }
+    }
+  }
+
+  private async backfillMissing(walks: Walk[]): Promise<number> {
     await this.running;
     const cov = this.file();
     const streets = this.streets();

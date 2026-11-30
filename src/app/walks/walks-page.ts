@@ -86,7 +86,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
           </div>
           <div class="grid">
             <div><b>{{ row.walk.steps !== undefined ? row.walk.steps.toLocaleString('fr-FR') : '–' }}</b><span>pas</span></div>
-            <div><b>{{ row.walk.ascentM !== undefined ? '+' + round(row.walk.ascentM) + ' m' : '–' }}</b><span>dénivelé</span></div>
+            <div><b>{{ row.recap?.ascentM !== undefined ? '+' + round(row.recap!.ascentM!) + ' m' : '–' }}</b><span>dénivelé</span></div>
             <div><b>{{ speed(row) }}</b><span>allure</span></div>
           </div>
           @if (row.recap; as r) {

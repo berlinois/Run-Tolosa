@@ -9,6 +9,8 @@ export interface WalkRecap {
   steps?: number;
   ascentM?: number;
   descentM?: number;
+  /** Version du calcul du dénivelé (voir tracking/elevation.ts) ; absent = ancien calcul faux. */
+  elevationV?: number;
   /** Rues passées de rien → rose, rien → doré, rose → doré. */
   noneToPink: number;
   noneToGold: number;

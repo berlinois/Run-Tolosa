@@ -218,6 +218,20 @@ scripts/
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
 ```
 
+### Dénivelé
+
+Le cumul fait par le service Android (`ascentM` / `descentM` de la marche) est faux : le baromètre fait des sauts de ±10 à 30 m d'une seconde à l'autre, et chaque variation de plus de 1,5 m était comptée (+390 m, voire +1 824 m sur des marches plates). Il n'est plus affiché.
+
+`tracking/elevation.ts` recalcule le dénivelé depuis le `hPa` brut de chaque point :
+
+1. altitude barométrique (atmosphère standard) ;
+2. médiane glissante sur 30 s ;
+3. hystérésis de 3 m.
+
+Le réglage a été validé contre l'altitude IGN (RGE ALTI, API altimétrie de la Géoplateforme) le long de deux marches réelles. Le 29/11 : IGN +21/−17 m, calcul +21/−13 m. Le 30/11 : IGN +40/−40 m, calcul +41/−43 m.
+
+Le résultat est stocké dans le récap avec `elevationV`. Les récaps sans la version courante sont recalculés à l'ouverture de Mes marches.
+
 ### Noms des rues colorées
 
 Les noms du fond de carte sont dessinés au-dessus de nos traits et deviennent illisibles sur le rose et le doré. Pour ces rues, l'appli écrit elle-même le nom :
