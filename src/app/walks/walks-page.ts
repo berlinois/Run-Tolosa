@@ -97,8 +97,8 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
             </div>
             <div class="facts">
               @if (r.quartiers.length) { <div>📍 {{ r.quartiers.slice(0, 4).join(' → ') }}</div> }
-              @if (r.record; as rec) { <div>{{ rec.icon }} {{ rec.text }}</div> }
-              <div>{{ r.fun.icon }} {{ r.fun.text }}</div>
+              @if (r.record; as rec) { <div class="fact record">{{ rec.icon }} <span><b>Record !</b> {{ rec.text }}</span></div> }
+              <div class="fact fun">{{ r.fun.icon }} <span>{{ r.fun.text }}</span></div>
             </div>
           }
           <div class="btns">
@@ -163,7 +163,11 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
     .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .tile { border-radius: 12px; padding: 8px; text-align: center; } .tile b { display: block; font-size: 20px; } .tile span { font-size: 10.5px; }
     .pink { background: #fde7ef; color: #a3305a; } .gold { background: #fff4cf; color: #7a5600; } .up { background: linear-gradient(135deg, #fde7ef, #fff4cf); color: #6d3b12; }
-    .facts { margin-top: 10px; font-size: 13px; color: #455a64; display: flex; flex-direction: column; gap: 4px; }
+    .facts { margin-top: 10px; font-size: 13px; color: #455a64; display: flex; flex-direction: column; gap: 6px; }
+    /* Mêmes encadrés que la carte de récap : record doré, stat rigolote violette. */
+    .fact { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; }
+    .fact.record { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
+    .fact.fun { background: #f4f1fb; color: #3b2a5e; }
     .btns { display: flex; gap: 8px; margin-top: 14px; }
     .btn { flex: 1; border: 0; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; }
     .main { background: #B8505E; color: #fff; } .del { flex: .4; background: #fdecec; color: #c62828; }

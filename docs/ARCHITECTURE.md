@@ -112,6 +112,10 @@ files/
   recaps.json         récaps de fin de marche, figés, et historique des stats rigolotes
 ```
 
+Les récaps sont figés, avec une exception : un récap dont la stat rigolote répétait
+les pas comptés par le podomètre (stat retirée du catalogue) est écarté au chargement
+et recalculé, marqué « déjà vu », à l'ouverture de Mes marches (`withoutStaleFacts`).
+
 Une heure de marche fait environ 1 800 points, soit environ 100 Ko. Une marche
 par jour pendant un an fait environ 35 Mo. Pour sauvegarder, il suffit de zipper
 le dossier.

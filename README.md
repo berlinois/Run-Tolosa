@@ -22,7 +22,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - 3 tuiles : rues passées **de rien à rose**, **de rien à doré**, **de rose à doré** ;
     - la part de Toulouse gagnée, l'allure, les pas, le dénivelé et les nouveaux quartiers ;
     - un **record** quand il y en a un (première marche, plus longue marche, record de rues dorées ou ajoutées, sortie la plus matinale) ;
-    - **une stat rigolote**, toujours différente : environ 25 stats en 5 familles (équivalences toulousaines, défis, cumuls, clins d'œil aux rues du jour, records). Aucune ne se répète avant que toutes les autres soient passées (historique dans `recaps.json`) ;
+    - **une stat rigolote**, toujours différente : environ 25 stats en 5 familles (équivalences toulousaines, défis, cumuls, clins d'œil aux rues du jour, records). Aucune ne se répète avant que toutes les autres soient passées (historique dans `recaps.json`). Pas de stat qui répète une info déjà affichée (les pas comptés par le podomètre) ;
     - si la marche a été arrêtée depuis la notification, le récap s'affiche à la prochaine ouverture
   - **Marche trop courte** : à l'arrêt d'une marche de moins de 5 min, une popup propose **Supprimer** (rouge, définitif) ou **Sauvegarder quand même**
   - **Données brutes conservées** : chaque point GPS est écrit dès sa réception et n'est jamais modifié
@@ -48,7 +48,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 - ✅ **Mes marches**
   - **Menu « ⋯ »** (bouton rond de la colonne de droite) : **Mes marches** et **Exporter**
   - **Liste des marches** : totaux (km, temps, rues gagnées), puis un tableau par mois avec la **date**, la **durée**, la **distance** et les **rues gagnées** (rose / doré). Les **faux départs** sont signalés
-  - **Détail d'une marche** (tap sur la ligne) : trace, pas, dénivelé, allure, rues gagnées, quartiers, record et stat rigolote. Le bouton **✨ Revivre la marche** rejoue l'animation de la marche sur la carte
+  - **Détail d'une marche** (tap sur la ligne) : trace, pas, dénivelé, allure, rues gagnées, quartiers, record (encadré doré) et stat rigolote (encadré violet), comme sur la carte de récap. Le bouton **✨ Revivre la marche** rejoue l'animation de la marche sur la carte
   - **Suppression** (🗑 en fin de ligne ou dans le détail), toujours confirmée. Elle est définitive et la couverture est recalculée
   - Les rues gagnées des **anciennes marches** sont recalculées une fois, à la première ouverture de la liste
 - 🧪 **Revivre la marche** (animation sur la carte)

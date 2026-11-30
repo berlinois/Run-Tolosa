@@ -5,6 +5,15 @@ import type { WalkRecap } from './recap.model';
 const RECAPS_PATH = 'recaps.json';
 
 /**
+ * Seule exception au « récap figé » : la stat « X pas, soit une foulée de Y cm » répétait
+ * les pas déjà affichés (retirée du catalogue). Ces récaps sont écartés au chargement et
+ * recalculés (marqués déjà vus) à l'ouverture de Mes marches, avec une nouvelle stat.
+ */
+export function withoutStaleFacts(recaps: WalkRecap[]): WalkRecap[] {
+  return recaps.filter((r) => !(r.fun.id === 'pas' && r.steps !== undefined));
+}
+
+/**
  * Récaps de fin de marche (recaps.json). Contrairement à coverage.json, ce fichier
  * n'est PAS recalculé : la stat rigolote tirée pour une marche reste la même, et
  * l'historique sert à ne jamais la répéter.
@@ -22,7 +31,7 @@ export class RecapStore {
 
   load(): Promise<void> {
     this.loaded ??= Filesystem.readFile({ path: RECAPS_PATH, directory: Directory.Data, encoding: Encoding.UTF8 })
-      .then(({ data }) => this.recaps.set((JSON.parse(data as string) as { recaps: WalkRecap[] }).recaps ?? []))
+      .then(({ data }) => this.recaps.set(withoutStaleFacts((JSON.parse(data as string) as { recaps: WalkRecap[] }).recaps ?? [])))
       .catch(() => this.recaps.set([]));
     return this.loaded;
   }

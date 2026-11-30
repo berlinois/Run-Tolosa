@@ -51,3 +51,14 @@ describe('pickRecord', () => {
     expect(pickRecord(ctx({ distanceM: 1500, goldGained: 1, streetsGained: 2 }))).toBeNull();
   });
 });
+
+describe('stat des pas', () => {
+  it('jamais tirée quand le podomètre a compté les vrais pas (déjà affichés à côté)', () => {
+    const history: { fun: FunFact }[] = [];
+    for (let i = 0; i < 40; i++) {
+      const fun = pickFunFact(ctx({ walkId: `p${i}`, steps: 4160 }), history);
+      expect(fun.id).not.toBe('pas');
+      history.push({ fun });
+    }
+  });
+});
