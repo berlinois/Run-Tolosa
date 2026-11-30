@@ -99,3 +99,35 @@ describe('matchWalk', () => {
     expect(endM).toBeLessThan(60);
   });
 });
+
+describe('rue faite en plusieurs fois dans la même marche', () => {
+  it("tronçon 1, détour par d'autres rues, retour en fin de tronçon 1, puis tronçons 2 et 3 → rue dorée", async () => {
+    const { buildStreetIndex } = await import('./street-index');
+    const { computeStreetCoverage } = await import('./street-coverage');
+    // Une rue de 300 m découpée en 3 tronçons de 100 m, plus une rue perpendiculaire.
+    const parts = [seg('t1', 100, 0, 0), seg('t2', 100, 0, 100), seg('t3', 100, 0, 200)].map((s) => ({ ...s, name: 'Rue X' }));
+    const side = seg('side', 150, 80, 100); // rue parallèle à 80 m au nord
+    const all = [...parts, side];
+    const pt = (east: number, north: number, i: number): TrackPoint =>
+      ({ t: i * 1000, lat: LAT0 + north * DLAT, lon: LON0 + east * DLON, acc: 5 });
+    const track: TrackPoint[] = [];
+    const go = (e0: number, n0: number, e1: number, n1: number) => {
+      const n = Math.ceil(Math.hypot(e1 - e0, n1 - n0) / 1.5);
+      for (let k = 0; k <= n; k++) track.push(pt(e0 + ((e1 - e0) * k) / n, n0 + ((n1 - n0) * k) / n, track.length));
+    };
+    go(0, 0, 100, 0); // tronçon 1
+    go(100, 0, 100, 80); // on tourne à droite…
+    go(100, 80, 250, 80); // … d'autres rues
+    go(250, 80, 100, 80);
+    go(100, 80, 100, 0); // retour en fin de tronçon 1
+    go(100, 0, 300, 0); // tronçons 2 et 3
+
+    const raw = { walkDates: { w1: 1 }, segments: {} as Record<string, Record<string, [number, string]>> };
+    for (const m of matchWalk(track, all)) raw.segments[m.id] = { w1: [m.ratio, m.mask] };
+    const streets = { version: 't', segments: all, byId: new Map(all.map((s) => [s.id, s])) };
+    const idx = buildStreetIndex(streets);
+    const cov = computeStreetCoverage(raw, idx, streets).get(idx.streetOf.get('t1')!)!;
+    expect(cov.lengthM).toBe(300);
+    expect(cov.status).toBe('gold');
+  });
+});
