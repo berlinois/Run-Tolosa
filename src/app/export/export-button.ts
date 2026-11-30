@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from '../walks/walks-ui.service';
-import { Export, type ExportResult } from './export.plugin';
+import { Export, type ExportResult, type ImportResult } from './export.plugin';
 
 type Destination = 'downloads' | 'picker';
 
@@ -23,6 +23,9 @@ type Destination = 'downloads' | 'picker';
           </button>
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); open()">
             <span class="emo">⤓</span><span>Exporter<small>zip des traces brutes</small></span>
+          </button>
+          <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); importZip()">
+            <span class="emo">⤒</span><span>Importer<small>remettre les marches d'un zip</small></span>
           </button>
         </div>
       }
@@ -64,6 +67,13 @@ type Destination = 'downloads' | 'picker';
           </button>
         </div>
       </div>
+    }
+
+    @if (importing()) {
+      <div class="toast">Import des marches…</div>
+    }
+    @if (importMsg(); as m) {
+      <div class="toast" [class.ko]="m.error" (click)="importMsg.set(null)">{{ m.text }}</div>
     }
 
     @if (done(); as d) {
@@ -121,6 +131,7 @@ type Destination = 'downloads' | 'picker';
       padding: 10px 12px; border-radius: 10px; font-size: 14px;
       background: #2e7d32; color: #fff; box-shadow: 0 2px 8px #0004; overflow-wrap: anywhere;
     }
+    .toast.ko { background: #c62828; }
   `,
 })
 export class ExportButton {
@@ -139,6 +150,26 @@ export class ExportButton {
   protected readonly exporting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly done = signal<ExportResult | null>(null);
+
+  protected readonly importing = signal(false);
+  protected readonly importMsg = signal<{ text: string; error: boolean } | null>(null);
+
+  /** Sélecteur de fichiers → marches du zip ajoutées → la carte recalcule les rues. */
+  protected async importZip(): Promise<void> {
+    this.importMsg.set(null);
+    this.importing.set(true);
+    try {
+      const r = await Export.importFromPicker();
+      await this.tracking.refresh();
+      this.importMsg.set({ text: importMessage(r), error: false });
+      setTimeout(() => this.importMsg.set(null), 6000);
+    } catch (e) {
+      const err = e as { code?: string; message: string };
+      if (err.code !== 'CANCELLED') this.importMsg.set({ text: err.message, error: true });
+    } finally {
+      this.importing.set(false);
+    }
+  }
 
   protected walkCount(): number {
     return this.tracking.walks().length;
@@ -183,4 +214,10 @@ export class ExportButton {
       this.exporting.set(false);
     }
   }
+}
+
+export function importMessage({ imported, skipped }: ImportResult): string {
+  const s = (n: number) => (n > 1 ? 's' : '');
+  const added = imported === 0 ? 'Aucune nouvelle marche' : `✓ ${imported} marche${s(imported)} importée${s(imported)}`;
+  return skipped === 0 ? added : `${added} (${skipped} déjà présente${s(skipped)}, gardée${s(skipped)} telle${s(skipped)} quelle${s(skipped)})`;
 }

@@ -211,6 +211,9 @@ src/app/
     export-button.ts       bouton ⤓ + popup d'extraction         ✅ Phase 1
 android/app/src/main/java/fr/runtolosa/app/
   export/ExportPlugin.java zip → Téléchargements ou sélecteur    ✅ Phase 1
+  export/WalkZipImporter.java  import d'un zip d'export : seules les entrées
+                           walks/<id>.json|.jsonl, jamais d'écrasement,
+                           écriture .tmp puis renommage              ✅
 android/app/src/main/java/fr/runtolosa/app/tracking/
   TrackingPlugin.java      API exposée à Angular                 ✅ Phase 1
   TrackingService.java     foreground service GPS                ✅ Phase 1

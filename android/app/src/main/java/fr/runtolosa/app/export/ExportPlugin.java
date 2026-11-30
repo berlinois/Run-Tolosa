@@ -116,6 +116,45 @@ public class ExportPlugin extends Plugin {
         }, "Export").start();
     }
 
+    /** Import d'un zip d'export : l'utilisateur choisit le fichier, les marches absentes sont ajoutées. */
+    @PluginMethod
+    public void importFromPicker(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES,
+                        new String[]{MIME_ZIP, "application/x-zip-compressed", "application/octet-stream"});
+        startActivityForResult(call, intent, "onImportPicked");
+    }
+
+    @ActivityCallback
+    private void onImportPicked(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || data == null || data.getData() == null) {
+            call.reject("Import annulé", "CANCELLED");
+            return;
+        }
+        Uri uri = data.getData();
+        new Thread(() -> {
+            try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("Lecture impossible");
+                WalkZipImporter.Result r =
+                        WalkZipImporter.importZip(in, new File(getContext().getFilesDir(), "walks"));
+                if (r.imported == 0 && r.skipped == 0) {
+                    call.reject("Aucune marche dans ce fichier : choisis un zip créé par « Exporter »", "EMPTY");
+                    return;
+                }
+                JSObject ret = new JSObject();
+                ret.put("imported", r.imported);
+                ret.put("skipped", r.skipped);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("Import impossible : " + e.getMessage(), e);
+            }
+        }, "Import").start();
+    }
+
     /** Zippe files/walks/ + un export-info.json. Renvoie le nombre de marches. */
     private int writeZip(OutputStream out) throws Exception {
         File walksDir = new File(getContext().getFilesDir(), "walks");
