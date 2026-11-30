@@ -32,13 +32,13 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Doré** (validée) : la partie manquante fait au plus 10 m + 3 % de la longueur de la rue
   - **Rose** (parcourue) : au moins 30 % de la rue, ou au moins 300 m
   - Les traits passent au-dessus du fond de carte et sous les noms de rues. Les rues jamais parcourues n'ont pas de trait, et la trace des marches terminées n'est pas affichée
-  - 🧪 **Noms de rues lisibles** :
+  - ✅ **Noms de rues lisibles** :
     - sur une rue rose ou dorée, le nom est écrit par l'appli **en blanc**, avec un liseré de la couleur foncée de la rue (bordeaux sur le rose, brun sur le doré), et masqué sur le fond de carte pour ne pas apparaître deux fois ;
     - les rues non parcourues gardent les noms du fond, avec un **liseré blanc plus épais** (fonds clairs) ;
     - les noms des rues colorées s'affichent aussi sur les fonds **IGN** et **Photo** (dès le zoom 14)
   - Bords de Garonne et canal du Midi compris. Parkings, allées privées, voies rapides et trottoirs exclus
   - **Détail d'une rue** : un tap sur une rue rose ou dorée sélectionne **toute la rue**, avec un **halo bleu** continu. La couleur ne reste que sur les **mètres réellement parcourus**. Une frontière de quartier qui suit la rue s'efface presque sous la sélection. Une carte en bas affiche le % parcouru lors de la meilleure marche, les passages, le dernier passage et les tronçons parcourus. La carte se recadre pour montrer toute la rue entre la légende et la carte de stats. Un tap ailleurs ferme tout
-- 🧪 **Quartiers**
+- ✅ **Quartiers**
   - **104 petits quartiers** (Guilheméry, Bonhoure, Côte Pavée…), avec leur nom au centre de la zone à partir du zoom 13,5.
   - **Frontières** en pointillés **bordeaux foncé** (rose clair sur les fonds sombres) : elles restent visibles même posées sur une rue rose ou dorée
   - **Étiquettes de quartiers** : fond rose brique plein et texte blanc, avec une **mini-barre d'avancement** sous le nom (doré = validé, rose = parcouru), mise à jour à chaque marche. Même style pour les 20 grands quartiers
@@ -51,7 +51,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Détail d'une marche** (tap sur la ligne) : trace, pas, dénivelé, allure, rues gagnées, quartiers, record (encadré doré) et stat rigolote (encadré violet), comme sur la carte de récap. Le bouton **✨ Revivre la marche** rejoue l'animation de la marche sur la carte
   - **Suppression** (🗑 en fin de ligne ou dans le détail), toujours confirmée. Elle est définitive et la couverture est recalculée
   - Les rues gagnées des **anciennes marches** sont recalculées une fois, à la première ouverture de la liste
-- 🧪 **Revivre la marche** (animation sur la carte)
+- ✅ **Revivre la marche** (animation sur la carte)
   - Se lance avec **Voir sur la carte** dans le récap de fin de marche, et avec **✨ Revivre la marche** dans le détail d'une marche (y compris une ancienne)
   - La carte se **cadre sur toute la marche**, avec les rues dans leur état **d'avant** la marche
   - Une **comète** (tête blanche, halo et queue violets) parcourt la trace
