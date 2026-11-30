@@ -44,3 +44,18 @@ Les **places** (271 au premier passage) et les **points de vue** ont échoué au
 ## Total
 
 Entre **450 et 550 trésors** selon le tri, sur toute la commune. Environ la moitié ont une fiche pour leur description. Les autres auront une description courte construite à partir des données OSM (artiste, date, type).
+
+## Street art : sources (sonde du 30/11/2026)
+
+Script `scripts/probe-street-art.mjs`, résultat brut dans `docs/street-art-sonde.json`.
+
+| Source | Œuvres | Licence | Ce qu'on en tire |
+|---|---|---|---|
+| OpenStreetMap | **25** géolocalisées, dont 10 nommées | ODbL, libre | Base de départ : Justice Wall (Snake), Taroe, Mademoiselle Kat, 100taur, TKO, Pyquet (Beatles « Rain »)… |
+| Wikimedia Commons | ~100 photos de graffitis, presque toutes **sans position** et rarement des œuvres (graffitis sur des maisons, friches) | Libre | Peu exploitable comme liste. Quelques photos pour illustrer |
+| Mairie, page « Art urbain » | Grandes fresques des festivals Rose Béton 2016 et 2019 (Aryz, Miss Van, Reso, Mondé, Hense, Mademoiselle Kat, Rero, ECB…) | Faits publics | À saisir à la main, avec les adresses des blogs, puis à géocoder (Base Adresse Nationale) |
+| Blogs (Lucky Sophie 2023, Le Bout du Monde, Mordue de voyages) | Adresses précises : Miss Van (5 rue du Pont de Tounis), Hense (6 rue Sainte-Anne), Taroe (20 rue des Bûchers), Mademoiselle Kat (5 rue Sainte-Ursule), Aryz (Pont des Demoiselles), ECB (Empalot), Chimères des Anges (Minimes)… | Faits publics | Idem. Certaines œuvres ont disparu : à vérifier sur place |
+| **Street Art Cities** | **345 œuvres** avec position, photo et artiste | **Accord écrit obligatoire** hors recherche universitaire | La meilleure source. Leur demander l'autorisation pour un usage personnel non commercial |
+| Carnet de spots (feature à venir) | Celles que tu trouves | À toi | Un spot de catégorie « street art » devient un trésor perso. Possibilité de l'ajouter à OSM |
+
+**Plan proposé** : OSM (25) + saisie des fresques connues (~40) dès maintenant, soit environ 60 œuvres. On passe à ~345 si Street Art Cities donne son accord, et la famille grossit avec tes propres spots.
