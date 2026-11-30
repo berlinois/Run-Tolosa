@@ -75,10 +75,19 @@ export class ReplayOverlay implements OnDestroy {
   private run(): void {
     const map = this.map(), plan = this.plan(), tl = replayTimeline(plan);
     const canvas = this.canvas().nativeElement;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
+    // Plafond à ×2 : au-delà, le canevas plein écran coûte cher sans gain visible.
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
     const g = canvas.getContext('2d')!;
+    // Rues dont l'animation est finie : dessinées UNE fois sur un calque fixe, recopié à chaque image.
+    const settled = document.createElement('canvas');
+    settled.width = canvas.width;
+    settled.height = canvas.height;
+    const gs = settled.getContext('2d')!;
+    gs.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const glowSprite = cometSprite();
     // La carte ne bouge pas pendant l'animation : on projette une seule fois.
     const project = (p: [number, number]): Px => {
       const q = map.project(p);
@@ -87,18 +96,41 @@ export class ReplayOverlay implements OnDestroy {
     const trace = plan.trace.map(project);
     const pops = plan.pops.map((p, i) => {
       const lines = p.lines.map((l) => l.map(project));
-      return { ...p, lines, lengths: lines.map(pathLength), t0: tl.popAt[i] };
+      return { ...p, lines, lengths: lines.map(pathLength), t0: tl.popAt[i], done: false };
     });
     const z = map.getZoom();
     const w = lineWidth(z, 6), wc = lineWidth(z, 8);
+    const dark = this.dark();
     const counters = new Map<PopKind, HTMLElement>();
     for (const el of this.pills().nativeElement.querySelectorAll<HTMLElement>('b[data-kind]')) counters.set(el.dataset['kind'] as PopKind, el);
     const shown: Record<PopKind, number> = { np: -1, pg: -1, ng: -1 };
+    const lastStyle: Record<PopKind, string> = { np: '', pg: '', ng: '' };
+
+    const drawStreet = (ctx: CanvasRenderingContext2D, p: (typeof pops)[number], local: number) => {
+      const reveal = easeOut(local / 0.3);
+      if (reveal < 0.02) return;
+      const spring = 1 + 0.75 * Math.exp(-7 * local) * Math.cos(13 * local);
+      const glow = Math.max(0, 1 - local / POP_S);
+      const [color, casing] = COLORS[p.status];
+      ctx.lineCap = reveal < 1 ? 'butt' : 'round';
+      ctx.lineJoin = 'round';
+      p.lines.forEach((line, i) => {
+        const len = p.lengths[i];
+        ctx.setLineDash(reveal < 1 ? [len * reveal, len + 1] : []);
+        if (glow > 0) {
+          // Halo sans filtre de flou (trop lent sur téléphone) : deux traits larges et transparents.
+          stroke(ctx, line, color, w + 6 + 22 * (1 - glow), 0.18 * glow);
+          stroke(ctx, line, color, w + 3 + 10 * (1 - glow), 0.3 * glow);
+        }
+        stroke(ctx, line, dark ? '#000000' : casing, wc * spring, dark ? 0.6 : 0.5);
+        stroke(ctx, line, color, w * spring, 1);
+      });
+      ctx.setLineDash([]);
+    };
 
     const draw = (t: number) => {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
-      g.lineJoin = 'round';
       const counts: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
       const bump: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
       for (const p of pops) {
@@ -106,27 +138,19 @@ export class ReplayOverlay implements OnDestroy {
         if (local < 0) continue;
         counts[p.kind]++;
         bump[p.kind] = Math.max(bump[p.kind], 1 - local / 0.35);
-        const reveal = easeOut(local / 0.3);
-        if (reveal < 0.02) continue;
-        const spring = 1 + 0.75 * Math.exp(-7 * local) * Math.cos(13 * local);
-        const glow = Math.max(0, 1 - local / POP_S);
-        const [color, casing] = COLORS[p.status];
-        g.lineCap = reveal < 1 ? 'butt' : 'round';
-        p.lines.forEach((line, i) => {
-          const len = p.lengths[i];
-          g.setLineDash(reveal < 1 ? [len * reveal, len + 1] : []);
-          if (glow > 0) {
-            g.save();
-            g.filter = 'blur(5px)';
-            stroke(g, line, color, (w + 4 + 18 * (1 - glow)), 0.55 * glow);
-            g.restore();
-          }
-          stroke(g, line, this.dark() ? '#000000' : casing, wc * spring, this.dark() ? 0.6 : 0.5);
-          stroke(g, line, color, w * spring, 1);
-        });
+        if (p.done) continue;
+        if (local > 1) {
+          drawStreet(gs, p, 10); // état final, une fois pour toutes
+          p.done = true;
+        }
       }
-      g.setLineDash([]);
-      this.drawComet(g, trace, t, tl.start, tl.travel);
+      g.drawImage(settled, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const p of pops) {
+        const local = t - p.t0;
+        if (local >= 0 && !p.done) drawStreet(g, p, local);
+      }
+      this.drawComet(g, glowSprite, trace, t, tl.start, tl.travel);
       // Compteurs : un petit bond et la couleur de la rue à chaque nouvelle rue.
       for (const k of KINDS) {
         const el = counters.get(k.key);
@@ -136,16 +160,24 @@ export class ReplayOverlay implements OnDestroy {
           shown[k.key] = counts[k.key];
         }
         const b = Math.max(0, bump[k.key]);
-        el.style.transform = `scale(${(1 + 0.45 * Math.sin(Math.PI * b) * b).toFixed(3)})`;
-        el.style.color = b > 0 ? COLORS[k.to][1] : '';
+        const style = `${(1 + 0.45 * Math.sin(Math.PI * b) * b).toFixed(3)}|${b > 0 ? COLORS[k.to][1] : ''}`;
+        if (style === lastStyle[k.key]) continue;
+        lastStyle[k.key] = style;
+        const [scale, color] = style.split('|');
+        el.style.transform = `scale(${scale})`;
+        el.style.color = color;
       }
     };
 
     const started = performance.now();
+    let fading = false;
     const tick = (now: number) => {
       const t = (now - started) / 1000;
       draw(t);
-      if (t >= tl.end - 0.4) this.pills().nativeElement.style.opacity = '0';
+      if (!fading && t >= tl.end - 0.4) {
+        fading = true;
+        this.pills().nativeElement.style.opacity = '0';
+      }
       if (t >= tl.end) {
         this.done.emit();
         return;
@@ -156,7 +188,7 @@ export class ReplayOverlay implements OnDestroy {
   }
 
   /** Comète : tête blanche dans un halo violet, queue effilée qui s'efface. */
-  private drawComet(g: CanvasRenderingContext2D, trace: Px[], t: number, start: number, travel: number): void {
+  private drawComet(g: CanvasRenderingContext2D, sprite: HTMLCanvasElement, trace: Px[], t: number, start: number, travel: number): void {
     if (trace.length < 2 || t < start) return;
     const fade = t > start + travel ? Math.max(0, 1 - (t - start - travel) / 0.5) : 1;
     if (fade <= 0) return;
@@ -175,27 +207,37 @@ export class ReplayOverlay implements OnDestroy {
     for (let k = 0; k < tail.length - 1; k++) {
       const s = 1 - k / (tail.length - 1);
       const seg = [tail[k], tail[k + 1]];
-      g.save();
-      g.filter = 'blur(3px)';
-      stroke(g, seg, COMET, 2 + 10 * s, 0.5 * s * fade);
-      g.restore();
+      stroke(g, seg, COMET, 3 + 11 * s, 0.22 * s * fade);
       stroke(g, seg, '#ffffff', 1 + 6 * s, 0.9 * s * fade);
     }
-    g.save();
-    g.filter = 'blur(6px)';
-    g.globalAlpha = 0.6 * fade;
-    g.fillStyle = COMET;
-    g.beginPath();
-    g.arc(head[0], head[1], 12, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
+    // Halo : image préparée une fois (dégradé radial), pas de flou à chaque image.
     g.globalAlpha = fade;
+    g.drawImage(sprite, head[0] - SPRITE_R, head[1] - SPRITE_R, SPRITE_R * 2, SPRITE_R * 2);
     g.fillStyle = '#ffffff';
     g.beginPath();
     g.arc(head[0], head[1], 4.5, 0, Math.PI * 2);
     g.fill();
     g.globalAlpha = 1;
   }
+}
+
+/** Rayon du halo de la comète (px CSS). */
+const SPRITE_R = 22;
+
+/** Halo violet de la comète, dessiné une fois (dégradé radial). */
+function cometSprite(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  const scale = 2;
+  c.width = c.height = SPRITE_R * 2 * scale;
+  const g = c.getContext('2d')!;
+  const m = SPRITE_R * scale;
+  const grad = g.createRadialGradient(m, m, 0, m, m, m);
+  grad.addColorStop(0, 'rgba(124,77,255,0.75)');
+  grad.addColorStop(0.35, 'rgba(124,77,255,0.45)');
+  grad.addColorStop(1, 'rgba(124,77,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
 }
 
 function stroke(g: CanvasRenderingContext2D, line: Px[], color: string, width: number, alpha: number): void {
