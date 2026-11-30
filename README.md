@@ -45,7 +45,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - Les contours des petits quartiers viennent des IRIS (INSEE/IGN), avec les noms de quartiers OSM. Un nom de rue est remplacé par le quartier qui se trouve dans la zone, ou le plus proche (`scripts/build-neighbourhoods.mjs`)
   - **Interrupteur « 🗺 Quartiers »** (en haut à droite). **Activé** : dézoom sur tout Toulouse, avec les **20 grands quartiers** teintés, en pointillés plus épais et nommés par leur **nom le plus connu** (Capitole, Minimes, Guilheméry, Rangueil…), au lieu du nom officiel qui en aligne jusqu'à 8. Même nom court dans les cartes de stats. **Désactivé** : retour aux petits quartiers, sans bouger la carte
   - ✅ **Stats d'un quartier** : un tap sur le **nom** d'un quartier met un halo bleu sur son contour et ouvre une carte de stats. On y trouve une barre validé / parcouru, les rues dorées et parcourues sur le total, les km, les marches, le dernier passage et les tronçons. La carte se recadre pour montrer tout le quartier entre la légende et la carte de stats
-- 🧪 **Parcs**
+- ✅ **Parcs**
   - **117 parcs** de Toulouse qui ont des allées (OpenStreetMap, `scripts/extract-parks.mjs` → `public/streets/parcs.geojson`)
   - Un parc est **validé en entier** dès que **50 % de la longueur de ses allées** est faite, **toutes marches cumulées** (contrairement aux rues)
   - **Bouton « 🌳 Parcs »** sous Quartiers : dézoom sur Toulouse, tous les parcs en vert (**vert sapin** = validé, vert clair = à faire), noms des quartiers masqués, frontières gardées

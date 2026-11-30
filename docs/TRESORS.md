@@ -72,7 +72,7 @@ Leur accord écrit couvre un usage personnel non commercial, **vignettes compris
   - grands murs : avenue des États-Unis, rue de Fenouillet, rue Gramat, pont de l'Oncopole, place du Peyrou.
 - **Recoupement avec OSM** : 9 des 25 œuvres OSM sont déjà dans Street Art Cities. Les 16 autres s'ajoutent.
 
-**Mises à jour** : Street Art Cities enverra régulièrement de nouveaux exports. Relancer le script avec le nouveau fichier affiche trois listes : les œuvres ajoutées, celles disparues de l'export et les changements de statut (active ↔ retirée). Le fichier est ensuite remplacé. La règle pour une œuvre déjà débloquée qui disparaît reste à décider.
+**Mises à jour** : Street Art Cities enverra régulièrement de nouveaux exports. Relancer le script avec le nouveau fichier affiche trois listes : les œuvres ajoutées, celles disparues de l'export et les changements de statut (active ↔ retirée). Le fichier est ensuite remplacé. Une œuvre déjà débloquée qui disparaît de l'export reste dans l'album, avec la mention « effacée » (décision du 30/11/2026).
 
 **Sur la fiche d'un trésor street art** : la vignette, un titre de remplacement pour les œuvres sans titre (par exemple « Fresque du 9 rue du Canard »), un bouton « Voir sur Street Art Cities » et la mention « Source : Street Art Cities ».
 
