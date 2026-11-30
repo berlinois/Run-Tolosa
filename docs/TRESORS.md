@@ -20,16 +20,22 @@ Colonne « fiche » : lieux qui ont une fiche Wikidata ou Wikipédia. C'est la s
 | ⚓ Canal du Midi et de Brienne | ~10 (écluses, ports, pont-canal) | 3 | Faible dans OSM, à compléter | Écluse Saint-Pierre, Saint-Michel, Port de l'Embouchure, Pont-canal des Herbettes |
 | 🎨 Street art | 9 nommés (+ 15 sans nom) | 1 | **Faible** dans OSM : il faut une autre source | Ponts-Jumeaux, Arnaud-Bernard, rue Gramat |
 | ⬜ Grandes places | 271 noms bruts | 17 | À trier à la main (~30 vraies places) | Capitole, Saint-Georges, Wilson, Dupuy, Daurade |
-| 🧺 Marchés | 54 | 3 | Bonne, mais ce sont des marchés de plein air | Victor Hugo, Carmes, Saint-Cyprien, Cristal |
-| 🪦 Cimetières | 12 | 11 | Bonne | Terre-Cabade, Salonique, Rapas |
 
 **Monuments historiques** : 163 lieux, dont 156 avec une fiche. Ce n'est pas une famille à part : ils recoupent les autres (églises, hôtels, châteaux…). On les affiche plutôt comme un **badge « Monument historique »** sur le trésor. Les rares qui ne tombent dans aucune famille (Bassin de Radoub, Collège de Foix, Greniers du Chapitre…) forment une petite famille « Patrimoine classé ».
+
+## Décisions (30/11/2026)
+
+- **Familles retirées** : Marchés, Cimetières.
+- **Mémoriaux** : gardés. Le périmètre de l'appli est la commune entière, pas seulement l'intérieur du périphérique : le Mémorial AZF (Oncopole) en fait partie.
+- **Badge « Monument historique »** : validé.
+- **Street art** : famille **prioritaire**. OSM est trop pauvre, il faut chercher toutes les sources possibles (voir ci-dessous).
 
 ## Écartés
 
 - Arbres remarquables : seulement 3 dans OSM.
 - Kiosques et lavoirs : 4 lieux, dont des commerces.
 - Pièces de la Cité de l'espace : site payant, on ne « passe » pas devant.
+- Marchés et cimetières (décision du 30/11).
 
 ## À refaire
 
