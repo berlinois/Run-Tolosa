@@ -315,6 +315,7 @@ export class MapView implements OnDestroy {
       if (!this.styleReady()) return;
       const h = this.walkHighlight();
       this.source('walk-highlight')?.setData(h ? highlightLines(h) : { type: 'FeatureCollection', features: [] });
+      if (h) this.showHighlight(true);
     });
     // « ✨ Revivre la marche » depuis Mes marches.
     effect(() => {
@@ -361,8 +362,13 @@ export class MapView implements OnDestroy {
     void this.loadDistricts(map);
     map.on('click', (e) => this.onMapClick(e.point.x, e.point.y));
     // Déplacer ou zoomer la carte (au doigt) remet les rues de la marche revécue à la normale.
+    // Sans toucher aux données pendant le geste (ce qui saccadait) : on masque les calques
+    // d'un coup (changement de visibilité, quasi gratuit), puis on vide les données une fois
+    // la carte immobile.
     map.on('movestart', (e) => {
-      if ((e as { originalEvent?: Event }).originalEvent) this.walkHighlight.set(null);
+      if (!(e as { originalEvent?: Event }).originalEvent || !this.walkHighlight()) return;
+      this.showHighlight(false);
+      map.once('moveend', () => this.walkHighlight.set(null));
     });
     // À l'ouverture : centrer sur ma position (sans message ; Toulouse par défaut si échec),
     // puis faire glisser l'écran d'accueil une fois la carte arrivée à destination.
@@ -810,6 +816,13 @@ export class MapView implements OnDestroy {
       });
     });
     map.fitBounds(bounds, { padding: { top: 140, bottom: 150, left: 30, right: 30 }, maxZoom: 16.5, duration: 900 });
+  }
+
+  /** Affiche ou masque les calques de mise en valeur (sans toucher à leurs données). */
+  private showHighlight(on: boolean): void {
+    const map = this.map;
+    if (!map?.getLayer('walk-highlight')) return;
+    for (const id of ['walk-highlight-shadow', 'walk-highlight-casing', 'walk-highlight']) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }
 
   /** Fin de l'animation : les rues gagnées restent en valeur jusqu'au prochain tap sur la carte. */
