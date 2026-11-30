@@ -102,7 +102,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
             </div>
           }
           <div class="btns">
-            <button type="button" class="btn main" (click)="showOnMap(row)">🗺 Voir sur la carte</button>
+            <button type="button" class="btn main" (click)="replay(row)">✨ Revivre la marche</button>
             <button type="button" class="btn del" (click)="askDelete(row)" aria-label="Supprimer la marche">🗑</button>
           </div>
         </div>
@@ -257,10 +257,10 @@ export class WalksPage {
     }
   }
 
-  protected showOnMap(row: Row): void {
+  protected replay(row: Row): void {
     const trace = this.detailTrace();
     if (trace.length < 2) return;
-    this.ui.focus.set({ walkId: row.walk.id, trace });
+    this.ui.replay.set({ walkId: row.walk.id, trace });
     this.detail.set(null);
     this.ui.pageOpen.set(false);
   }

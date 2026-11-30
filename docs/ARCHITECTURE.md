@@ -193,6 +193,9 @@ src/app/
     fun-facts.ts           catalogue des stats rigolotes, records ✅
     recap.store.ts         recaps.json                           ✅
     recap-card.ts          carte récap « trophée »               ✅
+  replay/
+    replay-plan.ts         Revivre la marche : avant / après, ordre des pops ✅
+    replay-overlay.ts      animation sur canevas (comète, pops, compteurs)   ✅
   walks/
     walks-page.ts          Mes marches : liste, détail, suppression ✅
     walks-ui.service.ts    page ouverte, marche affichée seule    ✅
@@ -210,6 +213,19 @@ scripts/
   build-splash.mjs         données → écran d'accueil (splash.svg) ✅
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
 ```
+
+### Revivre la marche
+
+`replay-plan.ts` calcule, sans toucher à `coverage.json` :
+
+- l'état **avant** la marche : couverture limitée aux marches de date antérieure ;
+- l'état **après** : les mêmes, plus cette marche. Une marche plus récente n'influence donc pas le revivre d'une ancienne ;
+- les rues qui changent (rien → rose, rose → doré, rien → doré) ;
+- le **moment** où chaque rue s'allume. Pour chaque point des morceaux parcourus pendant cette marche (masque), on cherche le premier passage de la trace à moins de 20 m. La rue s'allume quand 80 % de ces points sont passés.
+
+Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'au moins 0,14 s, réduit si les rues sont nombreuses. Une rafale de rues s'étale sur 2 s au plus.
+
+`replay-overlay.ts` dessine sur un canevas au-dessus de la carte, qui reste immobile (projection faite une seule fois). Le calque de rues de la carte montre l'état « avant » pendant l'animation, puis revient à l'état courant.
 
 ## Feuille de route
 

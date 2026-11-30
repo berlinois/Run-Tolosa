@@ -5,6 +5,7 @@ import type { Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import { buildRecap } from '../recap/recap-builder';
 import { RecapStore } from '../recap/recap.store';
+import { coveredLinesOf } from '../replay/replay-plan';
 import { MATCHER_ID, matchWalk } from './matcher';
 import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from './street-coverage';
 import { buildStreetIndex, type StreetIndex } from './street-index';
@@ -55,15 +56,7 @@ export class CoverageStore {
   /** Tronçons des rues roses ou dorées, colorés selon le statut de LEUR RUE. */
   readonly coveredLines = computed<FeatureCollection<LineString>>(() => {
     const ctx = this.context();
-    const features: FeatureCollection<LineString>['features'] = [];
-    for (const cov of ctx?.byStreet.values() ?? []) {
-      if (!cov.status) continue;
-      for (const id of ctx!.index.streets[cov.street].segmentIds) {
-        const s = ctx!.streets.byId.get(id);
-        if (s) features.push({ type: 'Feature', properties: { id, status: cov.status }, geometry: { type: 'LineString', coordinates: s.coords } });
-      }
-    }
-    return { type: 'FeatureCollection', features };
+    return ctx ? coveredLinesOf(ctx.byStreet, ctx.index, ctx.streets) : { type: 'FeatureCollection', features: [] };
   });
 
   readonly stats = computed(() => {

@@ -44,9 +44,16 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 - ✅ **Mes marches**
   - **Menu « ⋯ »** (bouton rond de la colonne de droite) : **Mes marches** et **Exporter**
   - **Liste des marches** : totaux (km, temps, rues gagnées), puis un tableau par mois avec la **date**, la **durée**, la **distance** et les **rues gagnées** (rose / doré). Les **faux départs** sont signalés
-  - **Détail d'une marche** (tap sur la ligne) : trace, pas, dénivelé, allure, rues gagnées, quartiers, record et stat rigolote. **Voir sur la carte** affiche la trace de cette marche seule et cadre dessus
+  - **Détail d'une marche** (tap sur la ligne) : trace, pas, dénivelé, allure, rues gagnées, quartiers, record et stat rigolote. Le bouton **✨ Revivre la marche** rejoue l'animation de la marche sur la carte
   - **Suppression** (🗑 en fin de ligne ou dans le détail), toujours confirmée. Elle est définitive et la couverture est recalculée
   - Les rues gagnées des **anciennes marches** sont recalculées une fois, à la première ouverture de la liste
+- 🧪 **Revivre la marche** (animation sur la carte)
+  - Se lance avec **Voir sur la carte** dans le récap de fin de marche, et avec **✨ Revivre la marche** dans le détail d'une marche (y compris une ancienne)
+  - La carte se **cadre sur toute la marche**, avec les rues dans leur état **d'avant** la marche
+  - Une **comète** (tête blanche, halo et queue violets) parcourt la trace
+  - Chaque rue gagnée **s'allume quand la comète y passe**, directement dans sa couleur finale : effet ressort et halo lumineux. Une rue rose qui passe à l'or se transforme sur place
+  - **3 compteurs** côte à côte (gris › rose « parcourues », rose › or « passées à l'or », gris › or « validées d'un coup ») avancent au fil de la marche, avec un petit bond à chaque rue
+  - Durée de 3 à 8 s selon le nombre de rues. Aucune vibration, et **rien ne l'interrompt** : un tap fortuit est ignoré
 - ✅ **Mes données**
   - **Extraire mes marches** : menu « ⋯ », puis Exporter et une popup de confirmation. Le zip des traces brutes va dans **Téléchargements** par défaut, ou à un autre emplacement au choix
 - ✅ **Appli**
@@ -56,12 +63,6 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 - 💡 **À venir**
   - 💡 **Carte interactive des quartiers** : un tap sur un quartier zoome dessus et montre ses rues faites et pas faites
   - 💡 **Parcs** : avec plus de 50 % des chemins d'un parc parcourus, le parc entier est validé, avec une couleur dédiée
-  - 💡 **Animation « Voir sur la carte » après une marche** : zoom centré sur toute la marche, puis les rues changent de couleur **une par une, en « pop »**, dans cet ordre :
-    - les rues vides passent au **rose** ;
-    - une demi-seconde de pause, puis les rues vides passent au **doré** ;
-    - enfin, les rues roses passent au **doré**.
-
-    On voit ainsi exactement ce que la marche a apporté. À définir ensemble
   - 💡 **Dernière marche, marche la plus longue** : mises en valeur sur la carte
   - ⏳ **Carte hors ligne** (Phase 3) : fond PMTiles de Toulouse embarqué
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté

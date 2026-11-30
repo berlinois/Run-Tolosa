@@ -1,0 +1,229 @@
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, input, output, viewChild } from '@angular/core';
+import type { Map as MlMap } from 'maplibre-gl';
+import { POP_S, replayTimeline, type PopKind, type ReplayPlan } from './replay-plan';
+
+const COLORS = { pink: ['#EC6A9C', '#8E2450'], gold: ['#F2B705', '#9A6B00'], none: ['#cfd3d8'] } as const;
+const KINDS: { key: PopKind; from: 'none' | 'pink'; to: 'pink' | 'gold'; label: string }[] = [
+  { key: 'np', from: 'none', to: 'pink', label: 'parcourues' },
+  { key: 'pg', from: 'pink', to: 'gold', label: "passées à l'or" },
+  { key: 'ng', from: 'none', to: 'gold', label: "validées d'un coup" },
+];
+const COMET = '#7C4DFF';
+/** Longueur de la queue de la comète, en pixels. */
+const TAIL_PX = 70;
+
+type Px = [number, number];
+
+/**
+ * « Revivre la marche » : une comète parcourt la trace et chaque rue gagnée
+ * s'allume (ressort + halo) quand on y passe, dans sa couleur finale ; les trois
+ * compteurs avancent ensemble. Dessiné sur un canevas au-dessus de la carte, qui
+ * reste immobile. Ne s'interrompt pas : le calque capte tous les taps.
+ */
+@Component({
+  selector: 'app-replay-overlay',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <canvas #canvas></canvas>
+    <div class="pills" #pills>
+      @for (k of kinds; track k.key) {
+        <div class="pill">
+          <span class="ico"><i [style.background]="colors[k.from][0]"></i>›<i [style.background]="colors[k.to][0]"></i></span>
+          <b [attr.data-kind]="k.key">+0</b>
+          <small>{{ k.label }}</small>
+        </div>
+      }
+    </div>
+  `,
+  styles: `
+    :host { position: absolute; inset: 0; z-index: 30; touch-action: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pills {
+      position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 100px);
+      display: flex; justify-content: center; gap: 8px; transition: opacity .4s;
+    }
+    .pill {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 0 1 112px;
+      background: #fff; border-radius: 16px; padding: 8px 6px 7px; box-shadow: 0 4px 14px #0003; color: #263238;
+    }
+    .ico { display: flex; align-items: center; gap: 3px; font-size: 11px; color: #90a4ae; }
+    .ico i { display: inline-block; width: 16px; height: 6px; border-radius: 3px; }
+    b { font-size: 22px; line-height: 1; display: inline-block; }
+    small { font-size: 10.5px; color: #78909c; white-space: nowrap; }
+  `,
+})
+export class ReplayOverlay implements OnDestroy {
+  readonly map = input.required<MlMap>();
+  readonly plan = input.required<ReplayPlan>();
+  readonly dark = input(false);
+  readonly done = output<void>();
+
+  protected readonly kinds = KINDS;
+  protected readonly colors = COLORS;
+  private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly pills = viewChild.required<ElementRef<HTMLDivElement>>('pills');
+  private frame = 0;
+
+  constructor() {
+    afterNextRender(() => this.run());
+  }
+
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frame);
+  }
+
+  private run(): void {
+    const map = this.map(), plan = this.plan(), tl = replayTimeline(plan);
+    const canvas = this.canvas().nativeElement;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    const g = canvas.getContext('2d')!;
+    // La carte ne bouge pas pendant l'animation : on projette une seule fois.
+    const project = (p: [number, number]): Px => {
+      const q = map.project(p);
+      return [q.x, q.y];
+    };
+    const trace = plan.trace.map(project);
+    const pops = plan.pops.map((p, i) => {
+      const lines = p.lines.map((l) => l.map(project));
+      return { ...p, lines, lengths: lines.map(pathLength), t0: tl.popAt[i] };
+    });
+    const z = map.getZoom();
+    const w = lineWidth(z, 6), wc = lineWidth(z, 8);
+    const counters = new Map<PopKind, HTMLElement>();
+    for (const el of this.pills().nativeElement.querySelectorAll<HTMLElement>('b[data-kind]')) counters.set(el.dataset['kind'] as PopKind, el);
+    const shown: Record<PopKind, number> = { np: -1, pg: -1, ng: -1 };
+
+    const draw = (t: number) => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.lineJoin = 'round';
+      const counts: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
+      const bump: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
+      for (const p of pops) {
+        const local = t - p.t0;
+        if (local < 0) continue;
+        counts[p.kind]++;
+        bump[p.kind] = Math.max(bump[p.kind], 1 - local / 0.35);
+        const reveal = easeOut(local / 0.3);
+        if (reveal < 0.02) continue;
+        const spring = 1 + 0.75 * Math.exp(-7 * local) * Math.cos(13 * local);
+        const glow = Math.max(0, 1 - local / POP_S);
+        const [color, casing] = COLORS[p.status];
+        g.lineCap = reveal < 1 ? 'butt' : 'round';
+        p.lines.forEach((line, i) => {
+          const len = p.lengths[i];
+          g.setLineDash(reveal < 1 ? [len * reveal, len + 1] : []);
+          if (glow > 0) {
+            g.save();
+            g.filter = 'blur(5px)';
+            stroke(g, line, color, (w + 4 + 18 * (1 - glow)), 0.55 * glow);
+            g.restore();
+          }
+          stroke(g, line, this.dark() ? '#000000' : casing, wc * spring, this.dark() ? 0.6 : 0.5);
+          stroke(g, line, color, w * spring, 1);
+        });
+      }
+      g.setLineDash([]);
+      this.drawComet(g, trace, t, tl.start, tl.travel);
+      // Compteurs : un petit bond et la couleur de la rue à chaque nouvelle rue.
+      for (const k of KINDS) {
+        const el = counters.get(k.key);
+        if (!el) continue;
+        if (shown[k.key] !== counts[k.key]) {
+          el.textContent = `+${counts[k.key]}`;
+          shown[k.key] = counts[k.key];
+        }
+        const b = Math.max(0, bump[k.key]);
+        el.style.transform = `scale(${(1 + 0.45 * Math.sin(Math.PI * b) * b).toFixed(3)})`;
+        el.style.color = b > 0 ? COLORS[k.to][1] : '';
+      }
+    };
+
+    const started = performance.now();
+    const tick = (now: number) => {
+      const t = (now - started) / 1000;
+      draw(t);
+      if (t >= tl.end - 0.4) this.pills().nativeElement.style.opacity = '0';
+      if (t >= tl.end) {
+        this.done.emit();
+        return;
+      }
+      this.frame = requestAnimationFrame(tick);
+    };
+    this.frame = requestAnimationFrame(tick);
+  }
+
+  /** Comète : tête blanche dans un halo violet, queue effilée qui s'efface. */
+  private drawComet(g: CanvasRenderingContext2D, trace: Px[], t: number, start: number, travel: number): void {
+    if (trace.length < 2 || t < start) return;
+    const fade = t > start + travel ? Math.max(0, 1 - (t - start - travel) / 0.5) : 1;
+    if (fade <= 0) return;
+    const f = Math.min(1, (t - start) / travel);
+    const x = f * (trace.length - 1), i = Math.floor(x), j = Math.min(trace.length - 1, i + 1), r = x - i;
+    const head: Px = [trace[i][0] + (trace[j][0] - trace[i][0]) * r, trace[i][1] + (trace[j][1] - trace[i][1]) * r];
+    // Queue : les TAIL_PX derniers pixels parcourus.
+    const tail: Px[] = [head];
+    let acc = 0;
+    for (let k = i; k >= 0 && acc < TAIL_PX; k--) {
+      const prev = tail[tail.length - 1];
+      acc += Math.hypot(trace[k][0] - prev[0], trace[k][1] - prev[1]);
+      tail.push(trace[k]);
+    }
+    g.lineCap = 'round';
+    for (let k = 0; k < tail.length - 1; k++) {
+      const s = 1 - k / (tail.length - 1);
+      const seg = [tail[k], tail[k + 1]];
+      g.save();
+      g.filter = 'blur(3px)';
+      stroke(g, seg, COMET, 2 + 10 * s, 0.5 * s * fade);
+      g.restore();
+      stroke(g, seg, '#ffffff', 1 + 6 * s, 0.9 * s * fade);
+    }
+    g.save();
+    g.filter = 'blur(6px)';
+    g.globalAlpha = 0.6 * fade;
+    g.fillStyle = COMET;
+    g.beginPath();
+    g.arc(head[0], head[1], 12, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    g.globalAlpha = fade;
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.arc(head[0], head[1], 4.5, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
+  }
+}
+
+function stroke(g: CanvasRenderingContext2D, line: Px[], color: string, width: number, alpha: number): void {
+  if (line.length < 2 || alpha <= 0) return;
+  g.globalAlpha = alpha;
+  g.strokeStyle = color;
+  g.lineWidth = width;
+  g.beginPath();
+  g.moveTo(line[0][0], line[0][1]);
+  for (let k = 1; k < line.length; k++) g.lineTo(line[k][0], line[k][1]);
+  g.stroke();
+  g.globalAlpha = 1;
+}
+
+function pathLength(line: Px[]): number {
+  let l = 0;
+  for (let k = 1; k < line.length; k++) l += Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]);
+  return l;
+}
+
+const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+/** Même épaisseur que les rues de la carte (interpolation exponentielle 1,6 : z12 ×0,4, z15 ×1, z18 ×2,6). */
+export function lineWidth(zoom: number, base: number): number {
+  const stops: [number, number][] = [[12, base * 0.4], [15, base], [18, base * 2.6]];
+  if (zoom <= stops[0][0]) return stops[0][1];
+  if (zoom >= stops[2][0]) return stops[2][1];
+  const [a, b] = zoom < 15 ? [stops[0], stops[1]] : [stops[1], stops[2]];
+  const r = (Math.pow(1.6, zoom - a[0]) - 1) / (Math.pow(1.6, b[0] - a[0]) - 1);
+  return a[1] + (b[1] - a[1]) * r;
+}

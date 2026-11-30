@@ -28,6 +28,8 @@ import { districtStats, type DistrictKind, type DistrictStats } from '../streets
 import { StreetCard } from '../streets/street-card';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { TrackingStore } from '../tracking/tracking.store';
+import { ReplayOverlay } from '../replay/replay-overlay';
+import { buildReplayPlan, type ReplayPlan } from '../replay/replay-plan';
 
 const TOULOUSE_CENTER: [number, number] = [1.4442, 43.6045];
 const STREET_COLOR = '#F2B705';
@@ -39,7 +41,7 @@ const LIVE_COLOR = '#1E88E5';
 
 @Component({
   selector: 'app-map',
-  imports: [StreetCard, DistrictCard, RecapCard],
+  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #mapEl class="map"></div>
@@ -104,6 +106,14 @@ const LIVE_COLOR = '#1E88E5';
       <app-district-card [stats]="d.stats" (closed)="districtSelection.set(null)" />
     }
 
+    @if (replay(); as rp) {
+      <!-- Revivre la marche : rien ne l'interrompt, pas même un tap fortuit. -->
+      <div class="replay-block"></div>
+      @if (rp.playing && mlMap; as m) {
+        <app-replay-overlay [map]="m" [plan]="rp.plan" [dark]="basemap().dark" (done)="replay.set(null)" />
+      }
+    }
+
     @if (status(); as msg) {
       <p class="status">{{ msg }}</p>
     }
@@ -138,6 +148,7 @@ const LIVE_COLOR = '#1E88E5';
     }
     .districts-pill.active { background: #B8505E; color: #fff; }
     .backdrop { position: fixed; inset: 0; z-index: 20; background: #0006; }
+    .replay-block { position: absolute; inset: 0; z-index: 30; touch-action: none; }
     .sheet {
       position: fixed; z-index: 21; left: 0; right: 0; bottom: 0;
       padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
@@ -199,6 +210,12 @@ export class MapView implements OnDestroy {
   protected readonly locating = signal(false);
   protected readonly status = signal<string | null>(null);
   protected readonly version = signal<string | null>(null);
+  /** « Revivre la marche » en cours : cadrage (playing = false), puis animation. */
+  protected readonly replay = signal<{ plan: ReplayPlan; playing: boolean } | null>(null);
+
+  protected get mlMap(): MlMap | undefined {
+    return this.map;
+  }
 
   constructor() {
     // Démarrage ordonné : le GPS (hors de l'appli, sans coût) tout de suite ; la carte et
@@ -218,7 +235,9 @@ export class MapView implements OnDestroy {
     // Rues validées (doré épais), marche en cours (bleu fin), position.
     effect(() => {
       if (!this.styleReady()) return;
-      this.source('streets')?.setData(this.coverage.coveredLines());
+      // Pendant « Revivre la marche », les rues partent de leur état d'avant la marche.
+      const rp = this.replay();
+      this.source('streets')?.setData(rp ? rp.plan.before : this.coverage.coveredLines());
     });
     effect(() => {
       if (!this.styleReady()) return;
@@ -273,6 +292,13 @@ export class MapView implements OnDestroy {
         for (const p of f.trace) bounds.extend(p);
         this.map.fitBounds(bounds, { padding: { top: 140, bottom: 140, left: 30, right: 90 }, maxZoom: 16.5, duration: 800 });
       }
+    });
+    // « ✨ Revivre la marche » depuis Mes marches.
+    effect(() => {
+      const r = this.walksUi.replay();
+      if (!r || !this.styleReady()) return;
+      this.walksUi.replay.set(null);
+      this.startReplay(r.walkId, r.trace);
     });
     // Quartier sélectionné : contour en halo bleu.
     effect(() => {
@@ -648,14 +674,38 @@ export class MapView implements OnDestroy {
     void this.recaps.markShown(r.walkId);
   }
 
-  /** « Voir sur la carte » : ferme le récap et cadre la marche. */
+  /** « Voir sur la carte » : ferme le récap et revit la marche. */
   protected showRecapOnMap(r: WalkRecap): void {
     void this.recaps.markShown(r.walkId);
+    this.startReplay(r.walkId, r.trace);
+  }
+
+  /**
+   * Revivre une marche : cadrage sur toute la marche (rues dans leur état d'avant),
+   * puis la comète parcourt la trace et les rues gagnées s'allument une à une.
+   */
+  private startReplay(walkId: string, trace: [number, number][]): void {
     const map = this.map;
-    if (!map || r.trace.length < 2) return;
+    const ctx = this.coverage.context();
+    if (!map || trace.length < 2 || this.replay()) return;
+    this.selection.set(null);
+    this.districtSelection.set(null);
+    this.walksUi.focus.set(null);
     const bounds = new LngLatBounds();
-    for (const p of r.trace) bounds.extend(p);
-    map.fitBounds(bounds, { padding: { top: 140, bottom: 140, left: 30, right: 90 }, maxZoom: 16.5, duration: 800 });
+    for (const p of trace) bounds.extend(p);
+    if (!ctx) {
+      map.fitBounds(bounds, { padding: { top: 140, bottom: 140, left: 30, right: 90 }, maxZoom: 16.5, duration: 800 });
+      return;
+    }
+    const plan = buildReplayPlan(walkId, trace, ctx);
+    this.replay.set({ plan, playing: false });
+    map.once('moveend', () => {
+      // Laisser les tuiles du cadrage arriver (1,5 s au plus) avant de lancer l'animation.
+      void Promise.race([new Promise((r) => map.once('idle', r)), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+        if (this.replay()?.plan === plan) this.replay.set({ plan, playing: true });
+      });
+    });
+    map.fitBounds(bounds, { padding: { top: 140, bottom: 150, left: 30, right: 30 }, maxZoom: 16.5, duration: 900 });
   }
 
   protected km(value: number): string {
