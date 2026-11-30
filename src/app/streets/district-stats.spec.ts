@@ -1,5 +1,5 @@
 import type { CoverageContext } from './coverage.store';
-import { districtStats } from './district-stats';
+import { districtStats, districtTodoLines } from './district-stats';
 import { computeStreetCoverage, type RawCoverage } from './street-coverage';
 import { buildStreetIndex } from './street-index';
 import type { StreetSegment, Streets } from './streets';
@@ -30,5 +30,14 @@ describe('districtStats', () => {
     expect(s.segments).toEqual({ gold: 2, pink: 1, none: 2 });
     expect(s.walks).toBe(2);
     expect(s.lastAt).toBe(30);
+  });
+
+  it('« À faire » : les tronçons dont la rue n\'est ni dorée ni rose', () => {
+    const index = buildStreetIndex(streets);
+    const raw: RawCoverage = { walkDates: { w1: 10 }, segments: { a1: { w1: [1, '1'] }, a2: { w1: [0.95, '1'] } } };
+    const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
+    const todo = districtTodoLines(['a1', 'a2', 'b1', 'x', 'inconnu'], ctx);
+    expect(todo.features.map((f) => f.properties!['id'])).toEqual(['b1', 'x']);
+    expect(todo.features[0].geometry.coordinates).toEqual([[5, 5], [6, 5]]);
   });
 });

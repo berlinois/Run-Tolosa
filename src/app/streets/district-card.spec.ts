@@ -22,4 +22,20 @@ describe('DistrictCard', () => {
     expect(text).toContain('9 / 40'); // rues parcourues
     expect(text).toContain('20 dorés · 5 roses · 94 non faits');
   });
+
+  it('les boutons Tout / Faites / À faire changent le filtre', async () => {
+    const fixture = TestBed.createComponent(DistrictCard);
+    fixture.componentRef.setInput('stats', stats);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.seg button')];
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['Tout', '✓ Faites', '○ À faire']);
+    expect(fixture.componentInstance.filter()).toBe('all');
+    buttons[2].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.filter()).toBe('todo');
+    expect(buttons[2].classList).toContain('on');
+    expect(buttons[2].getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[0].classList).not.toContain('on');
+  });
 });

@@ -1,6 +1,9 @@
+import type { FeatureCollection, LineString } from 'geojson';
 import type { CoverageContext } from './coverage.store';
 
 export type DistrictKind = 'small' | 'big';
+/** Rues mises en valeur dans un quartier sélectionné. */
+export type DistrictFilter = 'all' | 'done' | 'todo';
 
 /** Stats d'un quartier (petit ou grand), à partir de ses tronçons et du statut de leurs rues. */
 export interface DistrictStats {
@@ -52,4 +55,16 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
   stats.streets = streetsSeen.size;
   stats.walks = walks.size;
   return stats;
+}
+
+/** Tronçons du quartier dont la rue n'est ni dorée ni rose (« À faire »). */
+export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageContext): FeatureCollection<LineString> {
+  const features: FeatureCollection<LineString>['features'] = [];
+  for (const id of segmentIds) {
+    const s = ctx.streets.byId.get(id);
+    const street = ctx.index.streetOf.get(id);
+    if (!s || street === undefined || ctx.byStreet.get(street)?.status) continue;
+    features.push({ type: 'Feature', properties: { id }, geometry: { type: 'LineString', coordinates: s.coords } });
+  }
+  return { type: 'FeatureCollection', features };
 }

@@ -25,7 +25,7 @@ import { WalksUiService } from '../walks/walks-ui.service';
 import { RecapStore } from '../recap/recap.store';
 import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
-import { districtStats, type DistrictKind, type DistrictStats } from '../streets/district-stats';
+import { districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
@@ -45,6 +45,10 @@ const LIVE_COLOR = '#1E88E5';
 /** Parcs : vert sapin = validé (≥ 50 % des allées), vert clair = à faire ; allées faites en vert vif. */
 const PARK_DONE = '#095228';
 const PARK_TODO = '#66BB6A';
+/** Quartier filtré (« Faites » / « À faire ») : voile sur le fond, rues mises en valeur plus épaisses. */
+const FILTER_SCALE = 1.6;
+const TODO_COLOR = '#B0BEC5';
+const TODO_CASING = '#37474F';
 const PARK_PATH_DONE = '#43A047';
 /** Vue d'ensemble : seuls les parcs avec au moins 2 km d'allées sont nommés (sinon chevauchements). */
 const PARK_LABEL_MIN_PATH_M = 2000;
@@ -120,7 +124,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       <app-park-card [park]="p" (closed)="parkSelection.set(null)" />
     }
     @if (districtSelection(); as d) {
-      <app-district-card [stats]="d.stats" (closed)="districtSelection.set(null)" />
+      <app-district-card [stats]="d.stats" [(filter)]="districtFilter" (closed)="districtSelection.set(null)" />
     }
 
     @if (replay(); as rp) {
@@ -244,7 +248,9 @@ export class MapView implements OnDestroy {
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
   protected readonly selection = signal<StreetSelection | null>(null);
   /** Quartier dont on a tapé le nom (feature « stats d'un quartier »). */
-  protected readonly districtSelection = signal<{ stats: DistrictStats; outline: Feature<MultiLineString> } | null>(null);
+  protected readonly districtSelection = signal<{ stats: DistrictStats; outline: Feature<MultiLineString>; ids: string[] } | null>(null);
+  /** Rues mises en valeur dans le quartier sélectionné (boutons de sa carte de stats). */
+  protected readonly districtFilter = signal<DistrictFilter>('all');
   /** Tronçons de chaque petit quartier (petits-quartiers-troncons.json). */
   private smallSegments?: Record<string, string[]>;
   private smallOutlines = new Map<string, Feature<MultiLineString>>();
@@ -396,6 +402,20 @@ export class MapView implements OnDestroy {
       const d = this.districtSelection();
       this.source('district-selection')?.setData(d ? d.outline : { type: 'FeatureCollection', features: [] });
     });
+    // Quartier filtré : « Faites » grise le fond et grossit les rues dorées et roses ;
+    // « À faire » grise le fond et dessine en gris épais les rues restantes du quartier.
+    effect(() => {
+      if (!this.styleReady() || !this.map) return;
+      const d = this.districtSelection();
+      const ctx = this.coverage.context();
+      const filter = d ? this.districtFilter() : 'all';
+      const map = this.map;
+      map.setLayoutProperty('district-veil', 'visibility', filter === 'all' ? 'none' : 'visible');
+      this.source('district-todo')?.setData(filter === 'todo' && d && ctx ? districtTodoLines(d.ids, ctx) : { type: 'FeatureCollection', features: [] });
+      const k = filter === 'done' ? FILTER_SCALE : 1;
+      map.setPaintProperty('streets-casing', 'line-width', lineWidth(8 * k));
+      map.setPaintProperty('streets', 'line-width', lineWidth(6 * k));
+    });
     // Mode Quartiers : contours plus marqués, zones teintées, tous les noms.
     effect(() => {
       if (!this.styleReady()) return;
@@ -469,8 +489,7 @@ export class MapView implements OnDestroy {
     // Au-dessus de toute la géométrie du fond, sous ses textes (noms de rues lisibles).
     const beforeLabels = overlayInsertionPoint(map.getStyle().layers);
     const dark = this.basemap().dark;
-    const width = (base: number) =>
-      ['interpolate', ['exponential', 1.6], ['zoom'], 12, base * 0.4, 15, base, 18, base * 2.6] as never;
+    const width = lineWidth;
 
     const mode = this.districtMode();
     const vis = (on: boolean) => (on ? 'visible' : 'none') as 'visible' | 'none';
@@ -509,6 +528,16 @@ export class MapView implements OnDestroy {
       },
       beforeLabels,
     );
+    // Voile du quartier filtré : grise tout le fond (et les parcs), sous les rues colorées.
+    map.addLayer(
+      {
+        id: 'district-veil',
+        type: 'background',
+        layout: { visibility: 'none' },
+        paint: { 'background-color': dark ? '#101315' : '#E6E8EA', 'background-opacity': dark ? 0.75 : 0.82 },
+      },
+      beforeLabels,
+    );
     map.addSource('streets', { type: 'geojson', data: empty });
     map.addLayer(
       {
@@ -535,6 +564,29 @@ export class MapView implements OnDestroy {
           'line-width': width(6),
           'line-opacity': 0.92,
         },
+      },
+      beforeLabels,
+    );
+
+    // Rues à faire du quartier filtré : même dessin que les rues colorées, en gris, plus épaisses.
+    map.addSource('district-todo', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'district-todo-casing',
+        type: 'line',
+        source: 'district-todo',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': TODO_CASING, 'line-width': width(8 * FILTER_SCALE) },
+      },
+      beforeLabels,
+    );
+    map.addLayer(
+      {
+        id: 'district-todo',
+        type: 'line',
+        source: 'district-todo',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': TODO_COLOR, 'line-width': width(6 * FILTER_SCALE) },
       },
       beforeLabels,
     );
@@ -907,7 +959,8 @@ export class MapView implements OnDestroy {
       outline = { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: rings } };
     }
     this.selection.set(null);
-    this.districtSelection.set({ stats, outline });
+    this.districtFilter.set('all');
+    this.districtSelection.set({ stats, outline, ids });
     this.fitToSelection(outline.geometry.coordinates, 'app-district-card', 16);
   }
 
@@ -1062,6 +1115,11 @@ export class MapView implements OnDestroy {
 }
 
 /** Palette douce : une couleur par petit quartier (stable d'une ouverture à l'autre). */
+/** Épaisseur d'un trait selon le zoom (base = épaisseur au zoom 15). */
+function lineWidth(base: number) {
+  return ['interpolate', ['exponential', 1.6], ['zoom'], 12, base * 0.4, 15, base, 18, base * 2.6] as never;
+}
+
 const DISTRICT_COLORS = ['#E57373', '#F06292', '#BA68C8', '#7986CB', '#4FC3F7', '#4DB6AC', '#AED581', '#FFD54F', '#FF8A65', '#A1887F'];
 
 /** Ajoute une couleur à chaque quartier (propriété `color`, utilisée par la teinte). */

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import type { DistrictStats } from './district-stats';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import type { DistrictFilter, DistrictStats } from './district-stats';
 
 /** Carte compacte en bas de l'écran : stats du quartier dont on a tapé le nom. */
 @Component({
@@ -24,6 +24,14 @@ import type { DistrictStats } from './district-stats';
         <span><i class="dot gold"></i>{{ pct(s.goldM) }} % validé</span>
         <span><i class="dot pink"></i>{{ pct(s.doneM) }} % parcouru</span>
         <span class="muted">{{ km(s.totalM) }} de voies</span>
+      </div>
+
+      <div class="seg" role="group" aria-label="Rues mises en valeur">
+        @for (f of filters; track f.id) {
+          <button type="button" [class]="f.id" [class.on]="filter() === f.id" [attr.aria-pressed]="filter() === f.id" (click)="filter.set(f.id)">
+            {{ f.label }}
+          </button>
+        }
       </div>
 
       <dl>
@@ -56,6 +64,14 @@ import type { DistrictStats } from './district-stats';
     .dot.gold { background: #F2B705; }
     .dot.pink { background: #EC6A9C; }
     .muted { color: #78909c; }
+    .seg { display: flex; gap: 3px; margin-top: 10px; padding: 3px; border-radius: 20px; background: #eceff1; }
+    .seg button {
+      flex: 1; border: 0; padding: 7px 0; border-radius: 17px; background: none;
+      font: inherit; font-size: 13px; font-weight: 600; color: #546e7a;
+    }
+    .seg .on { background: #fff; color: #263238; box-shadow: 0 1px 3px #0003; }
+    .seg .on.done { background: #F2B705; color: #3e2c00; }
+    .seg .on.todo { background: #B0BEC5; color: #263238; }
     dl { margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
     dl .wide { grid-column: 1 / -1; }
     dt { font-size: 11px; color: #78909c; }
@@ -66,6 +82,13 @@ import type { DistrictStats } from './district-stats';
 export class DistrictCard {
   readonly stats = input.required<DistrictStats>();
   readonly closed = output<void>();
+  /** Rues mises en valeur sur la carte : toutes, les faites, ou celles à faire. */
+  readonly filter = model<DistrictFilter>('all');
+  protected readonly filters: { id: DistrictFilter; label: string }[] = [
+    { id: 'all', label: 'Tout' },
+    { id: 'done', label: '✓ Faites' },
+    { id: 'todo', label: '○ À faire' },
+  ];
 
   protected pct(m: number): string {
     const total = this.stats().totalM;

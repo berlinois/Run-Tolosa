@@ -237,6 +237,14 @@ scripts/
 
 Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées aux Argoulets) se fait en plusieurs sorties.
 
+### Quartier filtré (Faites / À faire)
+
+La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
+
+- calque `district-veil` (type `background`, gris semi-opaque) juste sous `streets-casing` : il grise le fond et les parcs, pas nos rues ni les frontières ;
+- **Faites** : `streets` et `streets-casing` passent à 1,6 fois leur épaisseur (`FILTER_SCALE`) ;
+- **À faire** : `districtTodoLines()` (`district-stats.ts`) donne les tronçons du quartier dont la rue n'est ni dorée ni rose, même règle que le compteur « non faits ». Ils vont dans les calques `district-todo-casing` / `district-todo`, juste au-dessus des rues colorées : gris clair `#B0BEC5`, liseré `#37474F`, épaisseur ×1,6.
+
 ### Dénivelé
 
 Le cumul fait par le service Android (`ascentM` / `descentM` de la marche) est faux : le baromètre fait des sauts de ±10 à 30 m d'une seconde à l'autre, et chaque variation de plus de 1,5 m était comptée (+390 m, voire +1 824 m sur des marches plates). Il n'est plus affiché.
