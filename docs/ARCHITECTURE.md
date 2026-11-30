@@ -242,7 +242,7 @@ Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées 
 La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
 
 - calque `district-veil` (type `background`, gris semi-opaque) juste sous `streets-casing` : il grise le fond et les parcs, pas nos rues ni les frontières ;
-- **Faites** : `streets` et `streets-casing` passent à 1,6 fois leur épaisseur (`FILTER_SCALE`) ;
+- **Faites** : dans `streets` et `streets-casing`, les tronçons du quartier passent à 1,6 fois leur épaisseur (`FILTER_SCALE`, expression `case` sur l'id du tronçon) ; les autres ne bougent pas ;
 - **À faire** : `districtTodoLines()` (`district-stats.ts`) donne les tronçons du quartier dont la rue n'est ni dorée ni rose, même règle que le compteur « non faits ». Ils vont dans les calques `district-todo-casing` / `district-todo`, juste au-dessus des rues colorées : gris clair `#B0BEC5`, liseré `#37474F`, épaisseur ×1,6.
 
 ### Dénivelé

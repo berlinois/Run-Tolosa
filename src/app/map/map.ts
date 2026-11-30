@@ -412,9 +412,10 @@ export class MapView implements OnDestroy {
       const map = this.map;
       map.setLayoutProperty('district-veil', 'visibility', filter === 'all' ? 'none' : 'visible');
       this.source('district-todo')?.setData(filter === 'todo' && d && ctx ? districtTodoLines(d.ids, ctx) : { type: 'FeatureCollection', features: [] });
-      const k = filter === 'done' ? FILTER_SCALE : 1;
-      map.setPaintProperty('streets-casing', 'line-width', lineWidth(8 * k));
-      map.setPaintProperty('streets', 'line-width', lineWidth(6 * k));
+      // Seules les rues colorées DU QUARTIER grossissent.
+      const inDistrict = filter === 'done' && d ? d.ids : null;
+      map.setPaintProperty('streets-casing', 'line-width', lineWidth(8, inDistrict));
+      map.setPaintProperty('streets', 'line-width', lineWidth(6, inDistrict));
     });
     // Mode Quartiers : contours plus marqués, zones teintées, tous les noms.
     effect(() => {
@@ -1115,9 +1116,13 @@ export class MapView implements OnDestroy {
 }
 
 /** Palette douce : une couleur par petit quartier (stable d'une ouverture à l'autre). */
-/** Épaisseur d'un trait selon le zoom (base = épaisseur au zoom 15). */
-function lineWidth(base: number) {
-  return ['interpolate', ['exponential', 1.6], ['zoom'], 12, base * 0.4, 15, base, 18, base * 2.6] as never;
+/**
+ * Épaisseur d'un trait selon le zoom (base = épaisseur au zoom 15). Avec `scaled`,
+ * les tronçons dont l'id est dans la liste sont FILTER_SCALE fois plus épais.
+ */
+function lineWidth(base: number, scaled?: readonly string[] | null) {
+  const w = (v: number) => (scaled ? ['case', ['in', ['get', 'id'], ['literal', scaled]], v * FILTER_SCALE, v] : v);
+  return ['interpolate', ['exponential', 1.6], ['zoom'], 12, w(base * 0.4), 15, w(base), 18, w(base * 2.6)] as never;
 }
 
 const DISTRICT_COLORS = ['#E57373', '#F06292', '#BA68C8', '#7986CB', '#4FC3F7', '#4DB6AC', '#AED581', '#FFD54F', '#FF8A65', '#A1887F'];
