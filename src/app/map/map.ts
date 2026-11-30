@@ -26,6 +26,7 @@ import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
 import { districtStats, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { StreetCard } from '../streets/street-card';
+import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
@@ -644,7 +645,9 @@ export class MapView implements OnDestroy {
         // Nom + mini-barre de progression (doré = validé, rose = parcouru).
         const nm = document.createElement('span');
         nm.className = 'nm';
-        nm.textContent = name;
+        // Grands quartiers : nom court (le nom officiel en aligne jusqu'à 8).
+        const shown = kind === 'big' ? bigDistrictLabel(f.properties) : name;
+        nm.textContent = shown;
         const bar = document.createElement('span');
         bar.className = 'mini';
         const gold = document.createElement('i');
@@ -714,7 +717,7 @@ export class MapView implements OnDestroy {
     const ids = kind === 'small'
       ? this.smallSegments?.[name] ?? []
       : ctx.streets.segments.filter((s) => s.district === name).map((s) => s.id);
-    const stats = districtStats(name, kind, ids, ctx);
+    const stats = { ...districtStats(name, kind, ids, ctx), name: kind === 'big' ? bigDistrictLabel(feature.properties) : name };
     let outline: Feature<MultiLineString>;
     if (kind === 'small') {
       outline = this.smallOutlines.get(name) ?? { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: [] } };

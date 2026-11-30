@@ -1,3 +1,4 @@
+import { shortBigDistrict } from './big-district-names';
 import type { Feature, FeatureCollection, LineString, MultiLineString } from 'geojson';
 import type { CoverageContext } from './coverage.store';
 import { coveredParts, type StreetStatus } from './matcher';
@@ -71,7 +72,7 @@ export function selectStreet(segmentId: string, ctx: CoverageContext): StreetSel
   }
   return {
     name: first.name || 'Voie sans nom',
-    district: first.district,
+    district: shortBigDistrict(first.district),
     status: cov?.status ?? null,
     segmentIds: info.segmentIds,
     lengthM: info.lengthM,

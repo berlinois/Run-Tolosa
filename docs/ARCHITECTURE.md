@@ -184,6 +184,7 @@ src/app/
     street-card.ts         carte « détail d'une rue »            ✅
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
+    big-district-names.ts  nom court des 20 grands quartiers     ✅
   map/map.ts               carte MapLibre + calques de l'appli   ✅
   map/basemaps.ts          fonds : OpenFreeMap + IGN (WMTS)      ✅
   tracking/
