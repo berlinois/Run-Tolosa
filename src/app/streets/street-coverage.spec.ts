@@ -61,3 +61,30 @@ describe('computeStreetCoverage', () => {
     expect(computeStreetCoverage(raw, idx, streets).get(street)!.status).toBe('gold');
   });
 });
+
+describe('buildStreetIndex : petits chemins sans nom (réglages du 01/12/2026)', () => {
+  // Coordonnées réelles autour de Toulouse : 0,0001° ≈ 8 m en longitude, 11 m en latitude.
+  const rue = seg('rue', 'Rue des Abeilles', [1.4535, 43.598], [1.4525, 43.598], 80); // vers l'ouest, s'arrête en 1.4525
+  const passage = seg('passage', '', [1.4524, 43.598], [1.4521, 43.598], 24); // dans l'axe, 8 m plus loin
+  const escalier = seg('escalier', '', [1.4530, 43.598], [1.4530, 43.5982], 22); // perpendiculaire, au milieu de la rue
+  const berge = seg('berge', '', [1.46, 43.6], [1.46, 43.601], 110); // long chemin
+  const all = [rue, passage, escalier, berge];
+  const idx = buildStreetIndex({ version: 't', segments: all, byId: new Map(all.map((s) => [s.id, s])) });
+  const of = (id: string) => idx.streets[idx.streetOf.get(id)!];
+
+  it("un court bout dans l'axe d'une rue, à moins de 12 m de son bout, est rattaché à la rue", () => {
+    expect(of('passage')).toBe(of('rue'));
+    expect(of('rue').minor).toBe(false);
+    expect(of('rue').lengthM).toBe(104);
+  });
+
+  it('un court bout qui ne prolonge pas une rue est retiré ; un chemin de 50 m ou plus reste', () => {
+    expect(of('escalier').minor).toBe(true);
+    expect(of('berge').minor).toBe(false);
+  });
+
+  it("un bout retiré n'est ni coloré ni compté", () => {
+    const raw: RawCoverage = { walkDates: { w: 1 }, segments: { escalier: { w: [1, '1'] } } };
+    expect(computeStreetCoverage(raw, idx, { version: 't', segments: all, byId: new Map(all.map((s) => [s.id, s])) }).size).toBe(0);
+  });
+});

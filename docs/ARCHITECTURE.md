@@ -151,8 +151,21 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
    tolérance de 5 m, une rue simplement croisée, ou faite à moitié, n'est pas
    « étirée » par le rayon.
 4. **La rue** : les tronçons voisins de même nom forment une rue
-   (`street-index.ts`). Deux rues homonymes non reliées restent distinctes,
-   et un chemin sans nom est sa propre rue.
+   (`street-index.ts`). Deux rues homonymes non reliées restent distinctes
+   (deux chaussées séparées sont deux rues). Les chemins sans nom (réglages
+   validés le 01/12/2026, `STREET_INDEX_DEFAULTS`) :
+   - les tronçons sans nom qui se suivent (extrémité partagée par eux deux
+     seulement) forment un seul chemin : berges, canal ;
+   - un chemin sans nom de **50 m** ou plus est une rue ;
+   - plus court, s'il prolonge le bout d'une rue nommée (dans son axe à
+     **± 40°**, à moins de **12 m** de son bout, écart compris dans l'axe), il
+     est **rattaché** à cette rue (traversée d'une esplanade, petit passage) ;
+   - sinon il est **retiré** (`minor`) : escaliers et trottoirs d'une bouche de
+     métro, bouts de pistes autour d'un pont… Ni coloré, ni compté dans le %
+     de Toulouse, ni dans les stats de quartier. Ses tronçons servent encore
+     aux allées des parcs.
+   Ce regroupement se calcule à l'ouverture depuis la couverture brute : le
+   changer ne demande ni nouvelle extraction ni nouvelle association GPS.
 5. **Le statut**, calculé sur **la rue entière et la meilleure marche**, sans
    cumul entre marches (`street-coverage.ts`) :
    - **doré** (rue validée) : sur une même marche, la partie non parcourue de

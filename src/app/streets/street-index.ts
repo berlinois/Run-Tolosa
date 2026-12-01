@@ -33,8 +33,12 @@ export interface StreetIndexOptions {
   attachGapM: number;
 }
 
-/** Réglages par défaut (à valider). */
-export const STREET_INDEX_DEFAULTS: StreetIndexOptions = { joinM: 0, minPathM: 0, attachDeg: 0, attachGapM: 0 };
+/**
+ * Réglages validés le 01/12/2026 : chemin sans nom compté à partir de 50 m ; un plus court, dans
+ * l'axe d'une rue (± 40°) et à moins de 12 m de son bout (la marge GPS), lui est rattaché.
+ * Les morceaux de même nom ne sont recollés que s'ils se touchent (chaussées séparées : deux rues).
+ */
+export const STREET_INDEX_DEFAULTS: StreetIndexOptions = { joinM: 0, minPathM: 50, attachDeg: 40, attachGapM: 12 };
 
 const M_PER_DEG_LAT = 111_320;
 const M_PER_DEG_LON = 80_500; // à la latitude de Toulouse

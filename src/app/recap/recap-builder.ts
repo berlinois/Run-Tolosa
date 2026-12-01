@@ -94,7 +94,8 @@ export function buildRecap(i: RecapInputs): WalkRecap {
     mainQuartier = { name: quartiers[0], remaining };
   }
 
-  const totalM = streets.segments.reduce((s, x) => s + x.lengthM, 0);
+  // Réseau compté : sans les petits chemins sans nom retirés (minor).
+  const totalM = index.streets.reduce((s, x) => s + (x.minor ? 0 : x.lengthM), 0);
   const toulouseBefore = toulouseShare(i.before, streets, index, totalM);
   const toulouseAfter = toulouseShare(i.after, streets, index, totalM);
 
