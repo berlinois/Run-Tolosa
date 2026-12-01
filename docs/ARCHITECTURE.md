@@ -208,6 +208,14 @@ src/app/
   walks/
     walks-page.ts          Mes marches : liste, détail, suppression ✅
     walks-ui.service.ts    page ouverte, marche affichée seule    ✅
+  treasures/
+    treasures.ts           liste, frôlés (< 50 m), réponses, fusion d'import ✅
+    treasure.store.ts      tresors.json + treasures-state.json   ✅
+    treasure-layer.ts      calques carte : points, silhouettes, médaillons, halo ✅
+    treasure-card.ts       fiche d'un trésor / « Trésor mystère »  ✅
+    treasure-live.ts       en marche : bandeau, icône 💎, vu / pas vu, pop-up ✅
+    treasure-ask.ts        fin de marche : frôlés sans réponse    ✅
+    treasure-album.ts      album : familles, grille d'une famille ✅
   export/
     export-button.ts       bouton ⤓ + popup d'extraction         ✅ Phase 1
 android/app/src/main/java/fr/runtolosa/app/
@@ -224,6 +232,7 @@ scripts/
   generate-icons.mjs       design/icon.svg → icônes Android      ✅
   build-splash.mjs         données → écran d'accueil (splash.svg) ✅
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
+  extract-treasures.mjs    trésors : familles OSM, street art, Wikipédia ✅
 ```
 
 ### Parcs
@@ -246,6 +255,27 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 - calque `district-veil` (type `background`, gris semi-opaque) juste sous `streets-casing` : il grise le fond et les parcs, pas nos rues ni les frontières ;
 - **Faites** : dans `streets` et `streets-casing`, les tronçons du quartier passent à 1,6 fois leur épaisseur (`FILTER_SCALE`, expression `case` sur l'id du tronçon) ; les autres ne bougent pas ;
 - **À faire** : `districtTodoLines()` (`district-stats.ts`) donne les tronçons du quartier dont la rue n'est ni dorée ni rose, même règle que le compteur « non faits ». Ils vont dans les calques `district-todo-casing` / `district-todo`, juste au-dessus des rues colorées : gris clair `#B0BEC5`, liseré `#37474F`, épaisseur ×1,6.
+
+### Trésors
+
+**Liste** : `scripts/extract-treasures.mjs` (workflow d'extraction, option `tresors-liste`) écrit `public/tresors/tresors.json`.
+
+- familles OSM avec les règles de `docs/TRESORS.md` (ponts sans autoroute ni voie ferrée, hôtels particuliers sans les bâtiments administratifs, églises du patrimoine…), un lieu découpé en plusieurs objets regroupé par nom ;
+- street art : les œuvres visibles de `docs/street-art-cities-toulouse.json` (titre de remplacement « Fresque du 9 rue du Canard » pour les sans-titre, série d'artiste ou grand mur), plus les fresques OSM à plus de 25 m d'une œuvre déjà connue ;
+- un lieu n'est que dans une famille ; « Patrimoine classé » ne garde que les monuments historiques absents des autres familles (sinon : badge `mh`) ;
+- résumé Wikipédia (fr) via Wikidata, petit quartier par les IRIS.
+
+**État de l'utilisateur** : `treasures-state.json` (données de l'utilisateur, à ne pas perdre) : par trésor, `found` (date, marche), `graze` (dernier passage à moins de 50 m : date, marche, distance), `pending` (frôlé sans réponse), `snap` (copie du trésor trouvé : il reste dans l'album s'il disparaît de la liste, « effacée »). `walkIds` : marches déjà examinées.
+
+**Frôlé** : `grazesOf()` cherche, pour chaque point GPS précis (≤ 25 m), les trésors à moins de 50 m (index par cases d'environ 500 m). En direct, chaque point reçu est testé ; une marche terminée est réexaminée en entier (`TreasureStore.sync`, avant le calcul des rues). Un trésor frôlé et pas trouvé passe `pending` ; « Je l'ai vu » le débloque, « Pas vu » le laisse à trouver (une prochaine marche le reposera).
+
+**Récap** : la carte n'affiche le récap d'une marche qu'une fois ses trésors examinés, et après la question « vu / pas vu » (`TreasureAsk`) s'il reste des frôlés sans réponse.
+
+**Carte** : source `treasures` (propriétés `f`, `found`, `near`), calques `treasure-dots` (zoom < 14), `treasure-icons` (zoom ≥ 14) et `treasure-glow`. Les icônes sont dessinées au chargement depuis les emojis des familles : silhouette (noire, ou claire sur fond sombre) et médaillon blanc cerclé d'or. `near` (1 : moins de 250 m, 2 : moins de 80 m) vient de la dernière position pendant une marche.
+
+**Export / import** : le zip contient `treasures-state.json`. À l'import, il est déposé en `treasures-state.import.json` puis fusionné (`mergeStates` : un trésor trouvé d'un côté l'est dans le résultat, date la plus ancienne).
+
+**Version** : `VERSION` contient « majeur.mineur » (0.2 pendant le test des trésors). Le nom de version est `majeur.mineur.N`, N = nombre de Releases déjà publiées pour cette version mineure ; le `versionCode` reste le numéro de run.
 
 ### Dénivelé
 

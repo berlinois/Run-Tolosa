@@ -42,6 +42,9 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
         <div><dt>Marches</dt><dd>{{ s.walks }}</dd></div>
         <div><dt>Dernier passage</dt><dd>{{ s.lastAt ? date(s.lastAt) : '–' }}</dd></div>
         <div class="wide"><dt>Tronçons</dt><dd>{{ s.segments.gold }} dorés · {{ s.segments.pink }} roses · {{ s.segments.none }} non faits</dd></div>
+        @if (treasures(); as t) {
+          <div class="wide"><dt>Trésors</dt><dd>💎 {{ t.found }} <small>/ {{ t.total }}</small>@for (f of t.fams; track f.icon) { · {{ f.icon }} {{ f.found }}/{{ f.total }} }</dd></div>
+        }
       </dl>
     </div>
   `,
@@ -82,6 +85,8 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
 export class DistrictCard {
   readonly stats = input.required<DistrictStats>();
   readonly closed = output<void>();
+  /** Trésors du quartier (trouvés / total, par famille), s'il y en a. */
+  readonly treasures = input<{ found: number; total: number; fams: { icon: string; found: number; total: number }[] } | null>(null);
   /** Rues mises en valeur sur la carte : toutes, les faites, ou celles à faire. */
   readonly filter = model<DistrictFilter>('all');
   protected readonly filters: { id: DistrictFilter; label: string }[] = [

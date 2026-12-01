@@ -23,12 +23,16 @@ import java.util.zip.ZipInputStream;
  *    (et un id ne contient que lettres, chiffres, « - » et « _ », donc aucun chemin ne sort du dossier) ;
  *  - une marche déjà présente sur le téléphone n'est jamais écrasée ;
  *  - chaque fichier est d'abord écrit en .import.tmp puis renommé : une coupure ne laisse rien à moitié ;
- *  - une marche n'est gardée que si son .json (métadonnées) est dans le zip.
+ *  - une marche n'est gardée que si son .json (métadonnées) est dans le zip ;
+ *  - treasures-state.json (trésors) est déposé à côté, en treasures-state.import.json :
+ *    l'appli le fusionne avec l'état du téléphone (rien n'est écrasé).
  */
 public final class WalkZipImporter {
 
     private static final Pattern ENTRY = Pattern.compile("^walks/([A-Za-z0-9_-]{1,100})\\.(json|jsonl)$");
     private static final long MAX_ENTRY_BYTES = 200L * 1024 * 1024;
+    private static final String TREASURES = "treasures-state.json";
+    public static final String TREASURES_IMPORT = "treasures-state.import.json";
 
     /** Résultat : marches ajoutées, et marches ignorées car déjà présentes. */
     public static final class Result {
@@ -58,6 +62,13 @@ public final class WalkZipImporter {
             ZipEntry e;
             while ((e = zip.getNextEntry()) != null) {
                 if (e.isDirectory()) continue;
+                if (e.getName().equals(TREASURES)) {
+                    File dest = new File(walksDir.getParentFile(), TREASURES_IMPORT);
+                    File tmp = new File(walksDir.getParentFile(), TREASURES_IMPORT + ".tmp");
+                    copy(zip, tmp, buf, e.getName());
+                    if (!tmp.renameTo(dest)) throw new IOException("Écriture impossible : " + TREASURES_IMPORT);
+                    continue;
+                }
                 Matcher m = ENTRY.matcher(e.getName());
                 if (!m.matches()) continue;
                 String id = m.group(1);
@@ -66,16 +77,8 @@ public final class WalkZipImporter {
                     continue;
                 }
                 File tmp = new File(walksDir, id + "." + m.group(2) + ".import.tmp");
-                long total = 0;
-                try (OutputStream out = new FileOutputStream(tmp)) {
-                    int n;
-                    while ((n = zip.read(buf)) != -1) {
-                        total += n;
-                        if (total > MAX_ENTRY_BYTES) throw new IOException("Fichier trop gros dans le zip : " + e.getName());
-                        out.write(buf, 0, n);
-                    }
-                }
                 written.add(tmp);
+                copy(zip, tmp, buf, e.getName());
                 if (m.group(2).equals("json")) withMeta.add(id);
             }
         } catch (IOException ex) {
@@ -94,5 +97,17 @@ public final class WalkZipImporter {
             if (!tmp.renameTo(new File(walksDir, name))) throw new IOException("Écriture impossible : " + name);
         }
         return new Result(withMeta.size(), skipped.size());
+    }
+
+    private static void copy(ZipInputStream zip, File dest, byte[] buf, String name) throws IOException {
+        long total = 0;
+        try (OutputStream out = new FileOutputStream(dest)) {
+            int n;
+            while ((n = zip.read(buf)) != -1) {
+                total += n;
+                if (total > MAX_ENTRY_BYTES) throw new IOException("Fichier trop gros dans le zip : " + name);
+                out.write(buf, 0, n);
+            }
+        }
     }
 }

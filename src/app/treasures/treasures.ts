@@ -1,0 +1,163 @@
+import type { TrackPoint } from '../tracking/model';
+import { MAX_POINT_ACCURACY_M } from '../streets/matcher';
+
+/** public/tresors/tresors.json (scripts/extract-treasures.mjs). */
+export interface TreasuresFile {
+  version: string;
+  families: TreasureFamily[];
+  items: Treasure[];
+}
+
+export interface TreasureFamily {
+  id: string;
+  name: string;
+  icon: string;
+}
+
+export interface Treasure {
+  id: string;
+  /** Famille. */
+  f: string;
+  /** Nom (ou titre de remplacement pour une œuvre sans titre). */
+  n: string;
+  lat: number;
+  lng: number;
+  /** Petit quartier. */
+  q?: string;
+  /** Adresse (street art). */
+  a?: string;
+  /** Sous-collection (street art : série d'artiste, grands murs). */
+  s?: string;
+  /** Vignette et fiche Street Art Cities. */
+  t?: string;
+  h?: string;
+  /** Monument historique. */
+  mh?: boolean;
+  /** Résumé Wikipédia et lien vers l'article. */
+  d?: string;
+  w?: string;
+}
+
+/** Passer à moins de cette distance d'un trésor le rend « frôlé » (décision du 01/12/2026). */
+export const GRAZE_M = 50;
+/** Approche pendant une marche : silhouette plus marquée, puis halo doré et bandeau (maquettes B1 / B2 validées). */
+export const APPROACH_FAR_M = 250;
+export const APPROACH_NEAR_M = 80;
+
+/** Ce que l'utilisateur sait d'un trésor (treasures-state.json). */
+export interface TreasureState {
+  /** Débloqué (« Je l'ai vu ») : quand, pendant quelle marche. */
+  found?: { at: number; walkId: string | null };
+  /** Dernier passage à moins de GRAZE_M. */
+  graze?: { at: number; walkId: string; distM: number };
+  /** Frôlé et sans réponse « vu / pas vu ». */
+  pending?: boolean;
+  /** Copie du trésor au moment où il a été trouvé : il reste dans l'album s'il disparaît de la liste (« effacée »). */
+  snap?: Treasure;
+}
+
+export interface StateFile {
+  /** Marches déjà examinées (trésors frôlés). */
+  walkIds: string[];
+  byId: Record<string, TreasureState>;
+}
+
+/** Distance en mètres (équirectangulaire, largement assez précis à l'échelle d'une ville). */
+export function distM(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const x = (((b.lng - a.lng) * Math.PI) / 180) * Math.cos(((a.lat + b.lat) * Math.PI) / 360);
+  const y = ((b.lat - a.lat) * Math.PI) / 180;
+  return Math.hypot(x, y) * 6_371_000;
+}
+
+/** Index par cases (~550 m) : seuls les trésors des cases voisines d'un point sont testés. */
+export class TreasureGrid {
+  private readonly cells = new Map<string, Treasure[]>();
+  private static readonly STEP = 0.005;
+  constructor(items: readonly Treasure[]) {
+    for (const t of items) {
+      const k = this.key(t.lat, t.lng);
+      (this.cells.get(k) ?? this.cells.set(k, []).get(k)!).push(t);
+    }
+  }
+  private key(lat: number, lng: number): string {
+    return `${Math.floor(lat / TreasureGrid.STEP)},${Math.floor(lng / TreasureGrid.STEP)}`;
+  }
+  /** Trésors à moins de `radius` (≤ 550 m) du point. */
+  around(lat: number, lng: number, radius: number): { t: Treasure; d: number }[] {
+    const i = Math.floor(lat / TreasureGrid.STEP), j = Math.floor(lng / TreasureGrid.STEP);
+    const out: { t: Treasure; d: number }[] = [];
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      for (const t of this.cells.get(`${i + di},${j + dj}`) ?? []) {
+        const d = distM({ lat, lng }, t);
+        if (d <= radius) out.push({ t, d });
+      }
+    }
+    return out.sort((a, b) => a.d - b.d);
+  }
+}
+
+/** Trésors frôlés par une trace : plus petite distance (points assez précis) et moment du passage. */
+export function grazesOf(points: readonly TrackPoint[], grid: TreasureGrid, radius = GRAZE_M): Map<string, { distM: number; at: number }> {
+  const out = new Map<string, { distM: number; at: number }>();
+  for (const p of points) {
+    if (p.acc > MAX_POINT_ACCURACY_M) continue;
+    for (const { t, d } of grid.around(p.lat, p.lon, radius)) {
+      const cur = out.get(t.id);
+      if (!cur || d < cur.distM) out.set(t.id, { distM: Math.round(d), at: p.t });
+    }
+  }
+  return out;
+}
+
+/** Enregistre les trésors frôlés par une marche : ceux pas encore trouvés deviennent « en attente de réponse ». */
+export function applyGrazes(state: StateFile, walkId: string, grazes: Map<string, { distM: number; at: number }>): StateFile {
+  const byId = { ...state.byId };
+  for (const [id, g] of grazes) {
+    const cur = byId[id] ?? {};
+    if (cur.found) continue;
+    // Déjà frôlé pendant cette marche : on garde la plus petite distance, la réponse éventuelle reste.
+    if (cur.graze?.walkId === walkId) {
+      if (g.distM < cur.graze.distM) byId[id] = { ...cur, graze: { ...cur.graze, distM: g.distM, at: g.at } };
+      continue;
+    }
+    byId[id] = { ...cur, graze: { at: g.at, walkId, distM: g.distM }, pending: true };
+  }
+  return { ...state, byId };
+}
+
+/** Réponse « Je l'ai vu » (true) ou « Pas vu » (false) à un trésor frôlé. */
+export function answer(state: StateFile, t: Treasure, seen: boolean, now = Date.now()): StateFile {
+  const cur = state.byId[t.id] ?? {};
+  const next: TreasureState = seen
+    ? { ...cur, pending: false, found: { at: cur.graze?.at ?? now, walkId: cur.graze?.walkId ?? null }, snap: t }
+    : { ...cur, pending: false };
+  return { ...state, byId: { ...state.byId, [t.id]: next } };
+}
+
+/** Titre court d'une famille dans les listes (« Églises » pour « Églises, chapelles et couvents »). */
+export function shortFamily(name: string): string {
+  return name.split(/[ ,]/)[0];
+}
+
+/**
+ * État importé (zip d'export) fusionné avec celui du téléphone : rien n'est perdu.
+ * Un trésor trouvé d'un côté l'est dans le résultat (date la plus ancienne) ; le passage
+ * le plus récent est gardé. Les marches importées seront réexaminées (walkIds du téléphone).
+ */
+export function mergeStates(local: StateFile, imported: StateFile): StateFile {
+  const byId: Record<string, TreasureState> = { ...local.byId };
+  for (const [id, imp] of Object.entries(imported.byId ?? {})) {
+    const cur = byId[id];
+    if (!cur) {
+      byId[id] = imp;
+      continue;
+    }
+    const found = !cur.found ? imp.found : !imp.found ? cur.found : cur.found.at <= imp.found.at ? cur.found : imp.found;
+    const graze = !cur.graze ? imp.graze : !imp.graze ? cur.graze : cur.graze.at >= imp.graze.at ? cur.graze : imp.graze;
+    byId[id] = {
+      ...cur, found, graze, snap: cur.snap ?? imp.snap,
+      pending: found ? false : graze === cur.graze ? cur.pending : imp.pending,
+    };
+  }
+  return { walkIds: local.walkIds, byId };
+}

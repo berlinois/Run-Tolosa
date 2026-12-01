@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { TreasureStore } from '../treasures/treasure.store';
 import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from '../walks/walks-ui.service';
 import { Export, type ExportResult, type ImportResult } from './export.plugin';
@@ -136,6 +137,7 @@ type Destination = 'downloads' | 'picker';
 })
 export class ExportButton {
   protected readonly tracking = inject(TrackingStore);
+  private readonly treasures = inject(TreasureStore);
 
   protected readonly dialogOpen = signal(false);
   protected readonly menuOpen = signal(false);
@@ -160,6 +162,7 @@ export class ExportButton {
     this.importing.set(true);
     try {
       const r = await Export.importFromPicker();
+      await this.treasures.mergeImport();
       await this.tracking.refresh();
       this.importMsg.set({ text: importMessage(r), error: false });
       setTimeout(() => this.importMsg.set(null), 6000);

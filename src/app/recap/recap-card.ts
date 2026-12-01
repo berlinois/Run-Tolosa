@@ -1,103 +1,183 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { TreasureStore } from '../treasures/treasure.store';
+import { TreasureUiService } from '../treasures/treasure-ui.service';
 import type { WalkRecap } from './recap.model';
 
-/** Récapitulatif de fin de marche (style « trophée »). */
+/**
+ * Récapitulatif de fin de marche, à deux niveaux (maquettes E1 / E2) : une feuille compacte
+ * en bas (l'essentiel), qui s'agrandit en plein écran (toutes les stats par section)
+ * avec le bouton « Toutes les stats » ou en la tirant vers le haut.
+ */
 @Component({
   selector: 'app-recap-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let r = recap();
     <div class="backdrop" (click)="closed.emit()"></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="Récapitulatif de la marche">
+    <div class="sheet" [class.full]="expanded()" role="dialog" aria-modal="true" aria-label="Récapitulatif de la marche"
+      (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
       <div class="hero">
-        <div class="t">MARCHE TERMINÉE</div>
+        <button type="button" class="grab" (click)="expanded.set(!expanded())" [attr.aria-label]="expanded() ? 'Réduire' : 'Toutes les stats'"></button>
+        @if (expanded()) { <button type="button" class="x" (click)="closed.emit()" aria-label="Fermer">✕</button> }
+        <div class="t">{{ expanded() ? longDate() : 'MARCHE TERMINÉE' }}</div>
         <div class="big">{{ duration() }} · {{ distance() }}</div>
         @if (r.quartiers.length) {
           <div class="sub">{{ r.quartiers.slice(0, 3).join(' → ') }}</div>
         }
-        <svg class="walk" viewBox="0 0 360 54" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <path [attr.d]="tracePath()" stroke="#FFD66B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          @if (traceEnd(); as e) { <circle [attr.cx]="e[0]" [attr.cy]="e[1]" r="3.2" fill="#FFD66B" /> }
-        </svg>
-      </div>
-
-      <div class="tiles">
-        <div class="tile pink">
-          <div class="ico"><span class="seg none"></span>›<span class="seg rose"></span></div>
-          <div class="n">+{{ r.noneToPink }}</div>
-          <div class="l">{{ r.noneToPink > 1 ? 'nouvelles rues' : 'nouvelle rue' }}<br />parcourue{{ r.noneToPink > 1 ? 's' : '' }}</div>
-        </div>
-        <div class="tile gold">
-          <div class="ico"><span class="seg none"></span>›<span class="seg or"></span></div>
-          <div class="n">+{{ r.noneToGold }}</div>
-          <div class="l">{{ r.noneToGold > 1 ? 'rues validées' : 'rue validée' }}<br />du premier coup</div>
-        </div>
-        <div class="tile up">
-          <div class="ico"><span class="seg rose"></span>›<span class="seg or"></span></div>
-          <div class="n">+{{ r.pinkToGold }}</div>
-          <div class="l">{{ r.pinkToGold > 1 ? 'rues passées' : 'rue passée' }}<br />du rose à l'or</div>
-        </div>
-      </div>
-
-      @if (r.record; as rec) {
-        <div class="fact record"><span class="emo">{{ rec.icon }}</span><span><b>Record !</b> {{ rec.text }}</span></div>
-      }
-      <div class="fact fun"><span class="emo">{{ r.fun.icon }}</span><span>{{ r.fun.text }}</span></div>
-
-      <div class="chips">
-        @for (q of r.newQuartiers.slice(0, 2); track q) {
-          <span class="chip">📍 Nouveau quartier : {{ q }}</span>
+        @if (expanded()) {
+          <svg class="walk" viewBox="0 0 360 54" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path [attr.d]="tracePath()" stroke="#FFD66B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            @if (traceEnd(); as e) { <circle [attr.cx]="e[0]" [attr.cy]="e[1]" r="3.2" fill="#FFD66B" /> }
+          </svg>
         }
-        <span class="chip">📈 +{{ pct(r.toulouseAfter - r.toulouseBefore) }} % de Toulouse <small>(total {{ pct(r.toulouseAfter) }} %)</small></span>
-        @if (speed(); as v) { <span class="chip">⚡ {{ v }} km/h</span> }
-        @if (r.steps !== undefined) { <span class="chip">👣 {{ r.steps.toLocaleString('fr-FR') }} pas</span> }
-        @if (r.ascentM !== undefined) { <span class="chip">⛰️ +{{ round(r.ascentM) }} m <small>/ −{{ round(r.descentM ?? 0) }} m</small></span> }
       </div>
 
-      <div class="foot">
-        <button type="button" class="btn" (click)="showOnMap.emit()">Voir sur la carte</button>
-      </div>
+      @if (!expanded()) {
+        <!-- Niveau 1 : l'essentiel. -->
+        <div class="tiles four">
+          <div class="tile pink"><div class="n">+{{ r.noneToPink }}</div><div class="l">{{ r.noneToPink > 1 ? 'rues' : 'rue' }}<br />parcourue{{ r.noneToPink > 1 ? 's' : '' }}</div></div>
+          <div class="tile gold"><div class="n">+{{ r.noneToGold }}</div><div class="l">{{ r.noneToGold > 1 ? 'rues' : 'rue' }}<br />validée{{ r.noneToGold > 1 ? 's' : '' }}</div></div>
+          <div class="tile up"><div class="n">+{{ r.pinkToGold }}</div><div class="l">rose<br />→ or</div></div>
+          <div class="tile tr"><div class="n">💎 {{ found().length }}</div><div class="l">trésor{{ found().length > 1 ? 's' : '' }}<br />trouvé{{ found().length > 1 ? 's' : '' }}</div></div>
+        </div>
+        @if (r.record; as rec) {
+          <div class="fact record"><span class="emo">{{ rec.icon }}</span><span><b>Record !</b> {{ rec.text }}</span></div>
+        }
+        <div class="foot two">
+          <button type="button" class="btn light" (click)="showOnMap.emit()">Voir sur la carte</button>
+          <button type="button" class="btn dark" (click)="expanded.set(true)">Toutes les stats ⌃</button>
+        </div>
+      } @else {
+        <!-- Niveau 2 : toutes les stats, par section. -->
+        <div class="sec">RUES</div>
+        <div class="kv">
+          <div><b>+{{ r.noneToPink }}</b><span>{{ r.noneToPink > 1 ? 'nouvelles rues parcourues' : 'nouvelle rue parcourue' }}</span></div>
+          <div><b>+{{ r.noneToGold }}</b><span>{{ r.noneToGold > 1 ? 'rues validées' : 'rue validée' }} du premier coup</span></div>
+          <div><b>+{{ r.pinkToGold }}</b><span>{{ r.pinkToGold > 1 ? 'rues passées' : 'rue passée' }} du rose à l'or</span></div>
+          <div><b>+{{ pct(r.toulouseAfter - r.toulouseBefore) }} %</b><span>de Toulouse (total {{ pct(r.toulouseAfter) }} %)</span></div>
+        </div>
+
+        <div class="sec">💎 TRÉSORS</div>
+        @for (t of found(); track t.id) {
+          <button type="button" class="row" (click)="ui.sheet.set(t.id)">
+            @if (t.t) { <img class="ic" [src]="t.t" alt="" /> } @else { <span class="ic">{{ icon(t.f) }}</span> }
+            <span class="mid"><b>{{ t.n }}</b><span class="muted">{{ famName(t.f) }}</span></span>
+            <span class="muted">›</span>
+          </button>
+        } @empty {
+          <div class="muted pad">Aucun trésor trouvé pendant cette marche.</div>
+        }
+        @if (missed().length) {
+          <div class="muted pad">Frôlé{{ missed().length > 1 ? 's' : '' }}, pas vu{{ missed().length > 1 ? 's' : '' }} : {{ missed().length }} trésor{{ missed().length > 1 ? 's' : '' }} mystère</div>
+        }
+
+        <div class="sec">RECORDS ET STAT RIGOLOTE</div>
+        @if (r.record; as rec) {
+          <div class="fact record"><span class="emo">{{ rec.icon }}</span><span><b>Record !</b> {{ rec.text }}</span></div>
+        }
+        <div class="fact fun"><span class="emo">{{ r.fun.icon }}</span><span>{{ r.fun.text }}</span></div>
+
+        <div class="sec">QUARTIERS</div>
+        <div class="chips">
+          @for (q of r.newQuartiers; track q) { <span class="chip">📍 Nouveau quartier : {{ q }}</span> }
+          @for (q of r.quartiers; track q) { @if (!r.newQuartiers.includes(q)) { <span class="chip">{{ q }}</span> } }
+        </div>
+
+        <div class="sec">EFFORT</div>
+        <div class="kv three">
+          <div><b>{{ speed() ?? '–' }}</b><span>km/h</span></div>
+          <div><b>{{ r.steps !== undefined ? r.steps.toLocaleString('fr-FR') : '–' }}</b><span>pas</span></div>
+          <div><b>{{ r.ascentM !== undefined ? '+' + round(r.ascentM) + ' m' : '–' }}</b><span>{{ r.ascentM !== undefined ? '/ −' + round(r.descentM ?? 0) + ' m' : 'dénivelé' }}</span></div>
+        </div>
+        <div class="foot">
+          <button type="button" class="btn light" (click)="showOnMap.emit()">Voir sur la carte</button>
+        </div>
+      }
     </div>
   `,
   styles: `
-    .backdrop { position: fixed; inset: 0; z-index: 30; background: #1b0a10a6; }
+    .backdrop { position: fixed; inset: 0; z-index: 30; background: #1b0a1066; }
     .sheet {
-      position: fixed; z-index: 31; left: 14px; right: 14px; top: 50%; transform: translateY(-50%);
-      max-width: 440px; margin: 0 auto; max-height: calc(100dvh - 40px); overflow-y: auto;
-      background: #fff; color: #263238; border-radius: 22px; box-shadow: 0 10px 30px #0006;
-      animation: pop .35s cubic-bezier(.2,.9,.3,1.2) both;
+      position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow-y: auto;
+      background: #fff; color: #263238; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 26px #0005;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: up .35s cubic-bezier(.2,.9,.3,1.1) both;
     }
-    @keyframes pop { from { opacity: 0; transform: translateY(-46%) scale(.96); } }
-    .hero { position: relative; padding: 20px 16px 6px; text-align: center; color: #fff;
+    .sheet.full { top: 0; max-height: none; border-radius: 0; }
+    @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+    .hero { position: relative; padding: 10px 16px 12px; text-align: center; color: #fff;
       background: radial-gradient(circle at 50% 25%, #C9586D, #6E2333); }
-    .t { font-size: 12px; letter-spacing: .18em; opacity: .85; }
-    .big { font-size: 30px; font-weight: 800; margin-top: 4px; }
+    .full .hero { padding-top: calc(env(safe-area-inset-top) + 14px); }
+    .grab { display: block; width: 44px; height: 6px; border: 0; border-radius: 3px; background: #ffffff88; margin: 0 auto 10px; padding: 0; }
+    .x { position: absolute; right: 12px; top: calc(env(safe-area-inset-top) + 8px); border: 0; background: none; color: #fff; font-size: 18px; }
+    .t { font-size: 12px; letter-spacing: .18em; opacity: .85; text-transform: uppercase; }
+    .big { font-size: 28px; font-weight: 800; margin-top: 2px; }
     .sub { font-size: 13px; opacity: .9; margin-top: 2px; }
     .walk { display: block; width: 100%; height: 54px; margin-top: 4px; }
-    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 14px 6px; }
-    .tile { border-radius: 14px; padding: 10px 4px 9px; text-align: center; }
-    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
-    .tile .l { font-size: 11px; line-height: 1.25; margin-top: 3px; }
-    .tile .ico { display: flex; justify-content: center; align-items: center; gap: 3px; height: 18px; margin-bottom: 3px; font-size: 12px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 14px 4px; }
+    .tiles.four { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tile { border-radius: 12px; padding: 8px 2px 7px; text-align: center; }
+    .tile .n { font-size: 20px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .tile .l { font-size: 10.5px; line-height: 1.25; margin-top: 2px; }
     .pink { background: #fde7ef; color: #a3305a; } .gold { background: #fff4cf; color: #7a5600; }
     .up { background: linear-gradient(135deg, #fde7ef, #fff4cf); color: #6d3b12; }
-    .seg { display: inline-block; width: 16px; height: 6px; border-radius: 3px; }
-    .seg.none { background: #d5d8dc; } .seg.rose { background: #EC6A9C; } .seg.or { background: #F2B705; }
-    .fact { display: flex; gap: 10px; align-items: flex-start; margin: 6px 14px 0; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; }
+    .tr { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
+    .fact { display: flex; gap: 10px; align-items: flex-start; margin: 8px 14px 0; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; }
     .fact .emo { font-size: 20px; line-height: 1; }
     .record { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
     .fun { background: #f4f1fb; color: #3b2a5e; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 12px; }
-    .chip { font-size: 12.5px; background: #f4f5f7; border-radius: 20px; padding: 6px 10px; }
-    .chip small { color: #78909c; }
-    .foot { padding: 0 14px 14px; }
-    .btn { width: 100%; border: 0; border-radius: 16px; padding: 14px; font-size: 16px; font-weight: 700; background: #B8505E; color: #fff; }
+    .sec { margin: 16px 16px 6px; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #78909c; }
+    .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
+    .kv.three { grid-template-columns: repeat(3, 1fr); }
+    .kv div { background: #f7f3f4; border-radius: 12px; padding: 8px 10px; }
+    .kv b { display: block; font-size: 17px; } .kv span { font-size: 11px; color: #78909c; }
+    .row { display: flex; width: calc(100% - 32px); margin: 0 16px; gap: 10px; align-items: center; padding: 8px 0; border: 0; border-bottom: 1px solid #eceff1; background: none; text-align: left; font: inherit; color: inherit; }
+    .ic { width: 46px; height: 46px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 24px; background: #f7f3f4; object-fit: cover; }
+    .mid { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+    .muted { color: #78909c; font-size: 12px; }
+    .pad { padding: 4px 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; }
+    .chip { font-size: 12.5px; background: #f3eef0; color: #6E2333; border-radius: 20px; padding: 6px 10px; font-weight: 600; }
+    .foot { padding: 14px 14px 16px; }
+    .foot.two { display: flex; gap: 8px; }
+    .btn { width: 100%; border: 0; border-radius: 18px; padding: 13px; font-size: 15px; font-weight: 700; }
+    .btn.light { background: #eceff1; color: #263238; }
+    .btn.dark { background: #263238; color: #fff; }
   `,
 })
 export class RecapCard {
   readonly recap = input.required<WalkRecap>();
   readonly closed = output<void>();
   readonly showOnMap = output<void>();
+  protected readonly expanded = signal(false);
+  private readonly treasures = inject(TreasureStore);
+  protected readonly ui = inject(TreasureUiService);
+  /** Trésors trouvés pendant cette marche, et ceux frôlés sans être vus. */
+  protected readonly found = computed(() => this.treasures.all().filter((t) => t.state.found?.walkId === this.recap().walkId));
+  protected readonly missed = computed(() => this.treasures.all().filter((t) => !t.state.found && t.state.graze?.walkId === this.recap().walkId));
+  private startY = 0;
+
+  protected touchStart(e: TouchEvent): void {
+    this.startY = e.touches[0]?.clientY ?? 0;
+  }
+  /** Tirer vers le haut agrandit ; vers le bas (en haut de la liste) réduit. */
+  protected touchEnd(e: TouchEvent): void {
+    const dy = (e.changedTouches[0]?.clientY ?? 0) - this.startY;
+    const sheet = e.currentTarget as HTMLElement;
+    if (!this.expanded() && dy < -40) this.expanded.set(true);
+    else if (this.expanded() && dy > 80 && sheet.scrollTop <= 0) this.expanded.set(false);
+  }
+  protected icon(f: string): string {
+    return this.treasures.familyById().get(f)?.icon ?? '💎';
+  }
+  protected famName(f: string): string {
+    return this.treasures.familyById().get(f)?.name ?? '';
+  }
+  protected longDate(): string {
+    const d = new Date(this.recap().startedAt);
+    const day = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+    return `${day} · ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
+  }
 
   /** Trace de la marche ramenée dans le bandeau (360 × 54), proportions conservées. */
   private readonly projected = computed(() => {

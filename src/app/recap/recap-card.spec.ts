@@ -17,7 +17,15 @@ describe('RecapCard', () => {
     const fixture = TestBed.createComponent(RecapCard);
     fixture.componentRef.setInput('recap', recap);
     await fixture.whenStable();
-    const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
+    const el = fixture.nativeElement as HTMLElement;
+    // Niveau 1 : l'essentiel, puis « Toutes les stats ».
+    const short = el.textContent!.replace(/\s+/g, ' ');
+    expect(short).toContain('42 min · 3,4 km');
+    expect(short).toContain('💎 0');
+    expect(short).not.toContain('15 Pont-Neuf');
+    [...el.querySelectorAll('button')].find((b) => b.textContent!.includes('Toutes les stats'))!.click();
+    await fixture.whenStable();
+    const text = el.textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('42 min · 3,4 km');
     expect(text).toContain('Guilheméry → Bonhoure → Côte Pavée');
     expect(text).toContain('+9');
@@ -26,9 +34,10 @@ describe('RecapCard', () => {
     expect(text).toContain('Record !');
     expect(text).toContain('15 Pont-Neuf');
     expect(text).toContain('Nouveau quartier : Côte Pavée');
-    expect(text).toContain('+0,18 % de Toulouse');
-    expect(text).toContain('4,9 km/h');
-    expect(text).toMatch(/4\s812 pas/);
-    expect(text).toContain('+23 m');
+    expect(text).toContain('+0,18 %');
+    expect(text).toContain('de Toulouse (total 2,31 %)');
+    expect(text).toMatch(/4,9\s*km\/h/);
+    expect(text).toMatch(/4\s812\s*pas/);
+    expect(text).toMatch(/\+23 m/);
   });
 });

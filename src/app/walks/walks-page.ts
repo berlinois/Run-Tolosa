@@ -6,6 +6,8 @@ import type { Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from './walks-ui.service';
+import { TreasureStore } from '../treasures/treasure.store';
+import { TreasureUiService } from '../treasures/treasure-ui.service';
 
 interface Row {
   walk: Walk;
@@ -101,6 +103,18 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
               <div class="fact fun">{{ r.fun.icon }} <span>{{ r.fun.text }}</span></div>
             </div>
           }
+          @if (treasuresOf(row.walk.id); as list) {
+            @if (list.length) {
+              <div class="tsec">💎 Trésors de cette marche</div>
+              @for (t of list; track t.id) {
+                <button type="button" class="trow" (click)="treasureUi.sheet.set(t.id)">
+                  @if (t.t) { <img class="tic" [src]="t.t" alt="" /> } @else { <span class="tic">{{ treasureIcon(t.f) }}</span> }
+                  <span class="tmid"><b>{{ t.n }}</b><small>{{ treasureFamily(t.f) }}</small></span>
+                  <span class="tchev">›</span>
+                </button>
+              }
+            }
+          }
           <div class="btns">
             <button type="button" class="btn main" (click)="replay(row)">✨ Revivre la marche</button>
             <button type="button" class="btn del" (click)="askDelete(row)" aria-label="Supprimer la marche">🗑</button>
@@ -168,6 +182,11 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
     .fact { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; }
     .fact.record { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
     .fact.fun { background: #f4f1fb; color: #3b2a5e; }
+    .tsec { margin-top: 14px; font-weight: 700; font-size: 15px; }
+    .trow { display: flex; width: 100%; gap: 10px; align-items: center; padding: 7px 0; border: 0; border-bottom: 1px solid #eceff1; background: none; text-align: left; font: inherit; color: inherit; }
+    .tic { width: 42px; height: 42px; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: #f7f3f4; object-fit: cover; }
+    .tmid { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; } .tmid small { color: #78909c; font-size: 12px; }
+    .tchev { color: #b0bec5; }
     .btns { display: flex; gap: 8px; margin-top: 14px; }
     .btn { flex: 1; border: 0; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700; }
     .main { background: #B8505E; color: #fff; } .del { flex: .4; background: #fdecec; color: #c62828; }
@@ -183,6 +202,19 @@ export class WalksPage {
   protected readonly tracking = inject(TrackingStore);
   private readonly recaps = inject(RecapStore);
   private readonly coverage = inject(CoverageStore);
+  private readonly treasures = inject(TreasureStore);
+  protected readonly treasureUi = inject(TreasureUiService);
+
+  /** Trésors trouvés pendant une marche. */
+  protected treasuresOf(walkId: string) {
+    return this.treasures.all().filter((t) => t.state.found?.walkId === walkId);
+  }
+  protected treasureIcon(f: string): string {
+    return this.treasures.familyById().get(f)?.icon ?? '💎';
+  }
+  protected treasureFamily(f: string): string {
+    return this.treasures.familyById().get(f)?.name ?? '';
+  }
 
   protected readonly detail = signal<Row | null>(null);
   protected readonly toDelete = signal<Row | null>(null);

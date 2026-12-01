@@ -3,6 +3,7 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { RecapStore } from '../recap/recap.store';
 import { CoverageStore } from '../streets/coverage.store';
+import { TreasureStore } from '../treasures/treasure.store';
 import type { TrackPoint, TrackingStatus, Walk } from './model';
 import { isTooShort, linesCollection, trackToLine } from './track-geo';
 import { Tracking } from './tracking.plugin';
@@ -24,6 +25,7 @@ export class TrackingStore {
 
   private readonly coverage = inject(CoverageStore);
   private readonly recaps = inject(RecapStore);
+  private readonly treasures = inject(TreasureStore);
 
   readonly liveLine = computed(() => linesCollection([trackToLine(this.liveTrack())]));
 
@@ -35,6 +37,7 @@ export class TrackingStore {
     void Tracking.addListener('point', ({ point, walk }) => {
       this.liveTrack.update((pts) => [...pts, point]);
       this.status.set({ recording: true, walk });
+      this.treasures.live(walk.id, [point]);
     });
     void Tracking.addListener('state', () => void this.refresh());
     void App.addListener('resume', () => void this.refresh());
@@ -49,6 +52,12 @@ export class TrackingStore {
       this.walks.set(walks);
       // Points reçus pendant que l'écran était éteint : on relit le fichier.
       this.liveTrack.set(status.walk ? (await Tracking.getTrack({ walkId: status.walk.id })).points : []);
+      if (status.walk) {
+        const id = status.walk.id;
+        void this.treasures.load().then(() => this.treasures.live(id, this.liveTrack()));
+      }
+      // Trésors frôlés d'abord : le récap n'apparaît qu'après la question « vu / pas vu ».
+      void this.treasures.sync(walks);
       void this.coverage.sync(walks);
     } catch (e) {
       this.error.set(`Lecture des marches impossible : ${(e as Error).message}`);
@@ -112,6 +121,7 @@ export class TrackingStore {
     try {
       await Tracking.deleteWalk({ walkId });
       await this.recaps.remove(walkId);
+      await this.treasures.forgetWalk(walkId);
       await this.coverage.reset(); // elle a peut-être déjà été comptée : on recalcule
       await this.refresh();
     } catch (e) {

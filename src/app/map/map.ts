@@ -34,6 +34,12 @@ import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
 import { ParkCard } from '../parks/park-card';
 import { parkPaths, parkProgress, type ParkFeature, type ParkProgress } from '../parks/park-progress';
+import { TreasureStore } from '../treasures/treasure.store';
+import { TreasureUiService } from '../treasures/treasure-ui.service';
+import { TreasureCard } from '../treasures/treasure-card';
+import { TreasureAsk } from '../treasures/treasure-ask';
+import { APPROACH_FAR_M, APPROACH_NEAR_M } from '../treasures/treasures';
+import { addTreasureLayers, treasureFeatures, type Approach } from '../treasures/treasure-layer';
 import { HIGHLIGHT_SCALE, buildReplayPlan, highlightLines, type ReplayPlan } from '../replay/replay-plan';
 
 const TOULOUSE_CENTER: [number, number] = [1.4442, 43.6045];
@@ -58,7 +64,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
 
 @Component({
   selector: 'app-map',
-  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay, ParkCard],
+  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay, ParkCard, TreasureCard, TreasureAsk],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #mapEl class="map"></div>
@@ -71,6 +77,9 @@ const PARK_LABEL_MIN_PATH_M = 2000;
         @if (st.gold + st.pink > 0) {
           <div class="stats">{{ km(st.goldKm) }} validés · {{ km(st.pinkKm) }} parcourus</div>
         }
+      }
+      @if (treasures.foundCount() || treasures.all().length) {
+        <div class="tstats">💎 {{ treasures.foundCount() }} trésor{{ treasures.foundCount() > 1 ? 's' : '' }} trouvé{{ treasures.foundCount() > 1 ? 's' : '' }} sur {{ treasureTotal() }}</div>
       }
       @if (coverage.error(); as err) {
         <div class="err">{{ err }}</div>
@@ -88,6 +97,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       [attr.aria-pressed]="parkMode()">
       🌳 Parcs
     </button>
+    <button class="treasures-pill" type="button" (click)="openAlbum()">💎 Trésors</button>
 
     <button class="fab layers" type="button" (click)="layersOpen.set(true)" aria-label="Fonds de carte">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -120,14 +130,20 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     }
     @if (recaps.pending(); as r) {
       @if (!tracking.shortWalk()) {
-        <app-recap-card [recap]="r" (closed)="closeRecap(r)" (showOnMap)="showRecapOnMap(r)" />
+        @switch (recapGate(r.walkId)) {
+          @case ('ask') { <app-treasure-ask [walkId]="r.walkId" (done)="markAsked(r.walkId)" /> }
+          @case ('ready') { <app-recap-card [recap]="r" (closed)="closeRecap(r)" (showOnMap)="showRecapOnMap(r)" /> }
+        }
       }
+    }
+    @if (selectedTreasure(); as t) {
+      <app-treasure-card [treasure]="t" [floating]="true" [here]="here()" (closed)="treasureUi.mapSelection.set(null)" (seen)="answerTreasure(t.id, $event)" />
     }
     @if (selectedPark(); as p) {
       <app-park-card [park]="p" (closed)="parkSelection.set(null)" />
     }
     @if (districtSelection(); as d) {
-      <app-district-card [stats]="d.stats" [(filter)]="districtFilter" (closed)="districtSelection.set(null)" />
+      <app-district-card [stats]="d.stats" [treasures]="districtTreasures()" [(filter)]="districtFilter" (closed)="districtSelection.set(null)" />
     }
 
     @if (replay(); as rp) {
@@ -156,6 +172,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     .swatch.pink { height: 6px; background: #EC6A9C; box-shadow: 0 0 0 1px #8E2450; }
     .swatch.live { height: 3px; background: #1E88E5; }
     .stats { margin-top: 4px; font-weight: 600; color: #6d4c00; }
+    .tstats { margin-top: 2px; font-weight: 600; color: #7a5600; }
     .err { margin-top: 4px; color: #c62828; max-width: 220px; }
     .fab {
       position: absolute; z-index: 5; right: 12px;
@@ -165,7 +182,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
     .layers {
-      top: calc(env(safe-area-inset-top) + 104px); right: 8px;
+      top: calc(env(safe-area-inset-top) + 152px); right: 8px;
       width: 44px; height: 44px;
     }
     .districts-pill {
@@ -180,6 +197,11 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
     }
     .parks-pill.active { background: #095228; color: #fff; }
+    .treasures-pill {
+      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 104px);
+      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
+      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
+    }
     .backdrop { position: fixed; inset: 0; z-index: 20; background: #0006; }
     .replay-block { position: absolute; inset: 0; z-index: 30; touch-action: none; }
     .sheet {
@@ -251,7 +273,22 @@ export class MapView implements OnDestroy {
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
   protected readonly selection = signal<StreetSelection | null>(null);
   /** Quartier dont on a tapé le nom (feature « stats d'un quartier »). */
-  protected readonly districtSelection = signal<{ stats: DistrictStats; outline: Feature<MultiLineString>; ids: string[] } | null>(null);
+  protected readonly districtSelection = signal<{
+    stats: DistrictStats; outline: Feature<MultiLineString>; ids: string[];
+    /** Le trésor est-il dans ce quartier ? */
+    has: (t: { lat: number; lng: number; q?: string }) => boolean;
+  } | null>(null);
+  /** Trésors du quartier sélectionné : trouvés / total, et par famille. */
+  protected readonly districtTreasures = computed(() => {
+    const d = this.districtSelection();
+    if (!d) return null;
+    const mine = this.treasures.all().filter((t) => !t.erased && d.has(t));
+    if (!mine.length) return null;
+    const fams = this.treasures.families()
+      .map((f) => ({ icon: f.icon, found: mine.filter((t) => t.f === f.id && t.state.found).length, total: mine.filter((t) => t.f === f.id).length }))
+      .filter((f) => f.total > 0);
+    return { found: mine.filter((t) => t.state.found).length, total: mine.length, fams };
+  });
   /** Rues mises en valeur dans le quartier sélectionné (boutons de sa carte de stats). */
   protected readonly districtFilter = signal<DistrictFilter>('all');
   /** Tronçons de chaque petit quartier (petits-quartiers-troncons.json). */
@@ -259,6 +296,30 @@ export class MapView implements OnDestroy {
   private smallOutlines = new Map<string, Feature<MultiLineString>>();
 
   protected readonly coverage = inject(CoverageStore);
+  protected readonly treasures = inject(TreasureStore);
+  protected readonly treasureUi = inject(TreasureUiService);
+  protected readonly treasureTotal = computed(() => this.treasures.all().filter((t) => !t.erased).length);
+  /** Marches dont on a déjà passé la question « vu / pas vu » de fin de marche. */
+  protected readonly askedWalks = signal<string[]>([]);
+  protected readonly selectedTreasure = computed(() => {
+    const id = this.treasureUi.mapSelection();
+    return id ? this.treasures.byId().get(id) ?? null : null;
+  });
+  /** Dernière position connue (marche en cours, sinon « me localiser »). */
+  protected readonly here = computed(() => {
+    const last = this.tracking.status().recording ? this.tracking.liveTrack().at(-1) : undefined;
+    if (last) return { lat: last.lat, lng: last.lon };
+    const c = this.myPosition()?.geometry.coordinates;
+    return c ? { lat: c[1], lng: c[0] } : null;
+  });
+  /** Approche des trésors pendant une marche : 1 à moins de 250 m, 2 à moins de 80 m. */
+  private readonly approach = computed(() => {
+    const out = new Map<string, Approach>();
+    const last = this.tracking.status().recording ? this.tracking.liveTrack().at(-1) : undefined;
+    if (!last) return out;
+    for (const { t, d } of this.treasures.around(last.lat, last.lon, APPROACH_FAR_M)) out.set(t.id, d <= APPROACH_NEAR_M ? 2 : 1);
+    return out;
+  }, { equal: (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v) });
   protected readonly basemaps = BASEMAPS;
   protected readonly basemap = signal<Basemap>(basemapById(loadBasemapChoice()));
   protected readonly layersOpen = signal(false);
@@ -281,6 +342,7 @@ export class MapView implements OnDestroy {
     afterNextRender(() => {
       void this.splash.animationDone.then(() => {
         this.initMap();
+        void this.treasures.load();
         this.tracking.init();
         void this.recaps.load(); // un récap pas encore vu (marche arrêtée depuis la notification) s'affichera
       });
@@ -423,6 +485,14 @@ export class MapView implements OnDestroy {
       const inDistrict = filter === 'done' && d ? d.ids : null;
       map.setPaintProperty('streets-casing', 'line-width', lineWidth(8, inDistrict));
       map.setPaintProperty('streets', 'line-width', lineWidth(6, inDistrict));
+    });
+    // Trésors : calques (dès que la liste des familles est là) et données.
+    effect(() => {
+      if (!this.styleReady() || !this.map) return;
+      const fams = this.treasures.families();
+      if (!fams.length) return;
+      addTreasureLayers(this.map, fams, this.map.getLayer('street-names') ? 'street-names' : undefined, this.basemap().dark);
+      this.source('treasures')?.setData(treasureFeatures(this.treasures.all(), this.approach()));
     });
     // Mode Quartiers : contours plus marqués, zones teintées, tous les noms.
     effect(() => {
@@ -986,7 +1056,11 @@ export class MapView implements OnDestroy {
     }
     this.selection.set(null);
     this.districtFilter.set('all');
-    this.districtSelection.set({ stats, outline, ids });
+    const g = feature.geometry as Polygon | MultiPolygon;
+    const has = kind === 'small'
+      ? (t: { q?: string }) => t.q === name
+      : (t: { lat: number; lng: number }) => inPolygon([t.lng, t.lat], g);
+    this.districtSelection.set({ stats, outline, ids, has });
     this.fitToSelection(outline.geometry.coordinates, 'app-district-card', 16);
   }
 
@@ -1024,6 +1098,19 @@ export class MapView implements OnDestroy {
     this.districtSelection.set(null); // tout tap sur la carte ferme les stats du quartier
     this.walksUi.focus.set(null); // et retire la marche affichée seule
     this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
+    // Tap sur un trésor (icône) : sa fiche, ou « Trésor mystère ».
+    if (map?.getLayer('treasure-icons')) {
+      const tr = 18;
+      const hit = map.queryRenderedFeatures([[x - tr, y - tr], [x + tr, y + tr]], { layers: ['treasure-icons'] })[0];
+      const tid = hit?.properties?.['id'] as string | undefined;
+      if (tid) {
+        this.selection.set(null);
+        this.parkSelection.set(null);
+        this.treasureUi.mapSelection.set(tid);
+        return;
+      }
+    }
+    this.treasureUi.mapSelection.set(null);
     const ctx = this.coverage.context();
     if (!map || !ctx || !map.getLayer('streets')) return;
     // Mode Parcs : un tap dans un parc le sélectionne ; ailleurs, on le désélectionne.
@@ -1049,6 +1136,33 @@ export class MapView implements OnDestroy {
     const sel = selectStreet(id, ctx);
     this.selection.set(sel);
     if (sel) this.fitToSelection(sel.halo.geometry.coordinates, 'app-street-card', 17.5);
+  }
+
+  /** Récap d'une marche : attendre l'examen des trésors frôlés, puis poser la question « vu / pas vu ». */
+  protected recapGate(walkId: string): 'wait' | 'ask' | 'ready' {
+    if (this.treasures.unavailable()) return 'ready';
+    if (!this.treasures.processedWalks().has(walkId)) return 'wait';
+    if (this.askedWalks().includes(walkId)) return 'ready';
+    return this.treasures.pending().some((t) => t.state.graze?.walkId === walkId) ? 'ask' : 'ready';
+  }
+
+  protected markAsked(walkId: string): void {
+    this.askedWalks.update((s) => [...s, walkId]);
+  }
+
+  protected openAlbum(): void {
+    this.treasureUi.family.set(null);
+    this.treasureUi.albumOpen.set(true);
+  }
+
+  protected async answerTreasure(id: string, seen: boolean): Promise<void> {
+    const t = this.treasures.byId().get(id);
+    if (!t) return;
+    await this.treasures.answer(t, seen);
+    if (seen) {
+      this.treasureUi.mapSelection.set(null);
+      this.treasureUi.found.set(this.treasures.byId().get(id) ?? null);
+    }
   }
 
   protected closeRecap(r: WalkRecap): void {
@@ -1141,6 +1255,20 @@ export class MapView implements OnDestroy {
 }
 
 /** Palette douce : une couleur par petit quartier (stable d'une ouverture à l'autre). */
+/** Point dans un polygone (ou multipolygone), trous exclus. */
+function inPolygon([x, y]: [number, number], g: Polygon | MultiPolygon): boolean {
+  const inRing = (r: number[][]) => {
+    let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i], [xj, yj] = r[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  return polys.some((pl) => inRing(pl[0]) && !pl.slice(1).some(inRing));
+}
+
 /**
  * Épaisseur d'un trait selon le zoom (base = épaisseur au zoom 15). Avec `scaled`,
  * les tronçons dont l'id est dans la liste sont FILTER_SCALE fois plus épais.

@@ -155,7 +155,7 @@ public class ExportPlugin extends Plugin {
         }, "Import").start();
     }
 
-    /** Zippe files/walks/ + un export-info.json. Renvoie le nombre de marches. */
+    /** Zippe files/walks/, l'état des trésors et un export-info.json. Renvoie le nombre de marches. */
     private int writeZip(OutputStream out) throws Exception {
         File walksDir = new File(getContext().getFilesDir(), "walks");
         File[] files = walksDir.listFiles((d, n) -> n.endsWith(".json") || n.endsWith(".jsonl"));
@@ -174,11 +174,21 @@ public class ExportPlugin extends Plugin {
                 }
                 zip.closeEntry();
             }
+            // Trésors : réponses « vu / pas vu » (impossibles à recalculer depuis les traces).
+            File treasures = new File(getContext().getFilesDir(), "treasures-state.json");
+            if (treasures.isFile()) {
+                zip.putNextEntry(new ZipEntry("treasures-state.json"));
+                try (InputStream in = new FileInputStream(treasures)) {
+                    int n;
+                    while ((n = in.read(buf)) != -1) zip.write(buf, 0, n);
+                }
+                zip.closeEntry();
+            }
             JSONObject info = new JSONObject();
             info.put("exportedAt", System.currentTimeMillis());
             info.put("appVersion", appVersion());
             info.put("walkCount", walks);
-            info.put("format", "walks/<id>.json = Walk, walks/<id>.jsonl = TrackPoint par ligne (voir docs/ARCHITECTURE.md)");
+            info.put("format", "walks/<id>.json = Walk, walks/<id>.jsonl = TrackPoint par ligne, treasures-state.json = trésors (voir docs/ARCHITECTURE.md)");
             zip.putNextEntry(new ZipEntry("export-info.json"));
             zip.write(info.toString(2).getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
