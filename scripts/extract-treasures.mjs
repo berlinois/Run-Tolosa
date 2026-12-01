@@ -19,7 +19,7 @@ export const FAMILIES = [
   {
     id: 'pont', name: 'Ponts et passerelles', icon: '⛩️',
     q: 'way(area.t)["bridge"]["name"~"^(Pont|Passerelle)"];way(area.t)["man_made"="bridge"]["name"];',
-    keep: (t) => !/^(motorway|trunk)/.test(t.highway ?? '') && !t.railway,
+    keep: (t) => !/^(motorway|trunk)/.test(t.highway ?? '') && !t.railway && !/autoroutier|ferroviaire/i.test(t.name),
   },
   {
     id: 'hotel', name: 'Hôtels particuliers', icon: '🏛️',
@@ -47,7 +47,11 @@ export const FAMILIES = [
     q: 'nwr(area.t)["historic"~"^(castle|ruins|archaeological_site|city_gate|citywalls|tower|fort)$"];',
   },
   { id: 'canal', name: 'Canal du Midi et de Brienne', icon: '⚓', q: 'nwr(area.t)["lock"="yes"];nwr(area.t)["waterway"="lock_gate"];' },
-  { id: 'place', name: 'Grandes places', icon: '⬜', q: 'nwr(area.t)["place"="square"]["name"];' },
+  {
+    id: 'place', name: 'Grandes places', icon: '⬜', q: 'nwr(area.t)["place"="square"]["name"];',
+    // Les vraies places connues : une « Place … » qui a sa fiche Wikidata / Wikipédia (pas les cours, parvis, petits espaces).
+    keep: (t) => /^Place /.test(t.name) && !!(t.wikidata || t.wikipedia),
+  },
   { id: 'mh', name: 'Patrimoine classé', icon: '🏺', q: 'nwr(area.t)["heritage:operator"="mhs"];nwr(area.t)["ref:mhs"];' },
 ];
 
