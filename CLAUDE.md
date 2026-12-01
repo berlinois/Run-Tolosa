@@ -10,3 +10,8 @@
 - Chaque push sur la branche par défaut publie une Release (APK installé via Obtainium).
   Pour un commit qui ne doit **pas** produire de version (doc, travail intermédiaire),
   ajouter `[skip ci]` au message.
+- **Livraison sur demande uniquement** (règle du 01/12/2026) : coder et committer librement,
+  mais **toujours avec `[skip ci]`**. Aucune nouvelle version (même un patch) n'est publiée
+  sans l'accord explicite de l'utilisateur : lui demander avant, il peut préférer grouper
+  plusieurs changements dans une même livraison. Pour livrer : lancer le workflow
+  « Android APK » sur `main` (workflow_dispatch) une fois l'accord donné.
