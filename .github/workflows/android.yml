@@ -18,11 +18,21 @@ jobs:
     permissions:
       contents: write # nécessaire pour créer la Release
     env:
+      # Le nom de version (ex. 0.2.3) se calcule plus bas : VERSION + nombre de Releases déjà publiées.
       VERSION_CODE: ${{ github.run_number }}
-      VERSION_NAME: 0.1.${{ github.run_number }}
 
     steps:
       - uses: actions/checkout@v5
+
+      # Nom de version : « majeur.mineur » lu dans le fichier VERSION, puis le nombre de Releases
+      # déjà publiées pour cette version mineure (0.2.0, 0.2.1… sans trou). Le versionCode (lu par
+      # Android et Obtainium pour savoir qu'il y a une mise à jour) reste le numéro de run.
+      - name: Numéro de version
+        run: |
+          MM=$(tr -d ' \n' < VERSION)
+          N=$(git ls-remote --tags origin "refs/tags/v$MM.*" | grep -vc '\^{}' || true)
+          echo "VERSION_NAME=$MM.$N" >> "$GITHUB_ENV"
+          echo "Version : $MM.$N"
 
       - uses: actions/setup-node@v6
         with:
