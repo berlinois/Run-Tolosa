@@ -8,7 +8,8 @@
 // Sans réseau : node scripts/extract-treasures.mjs --street-art-seul
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+// Serveur principal, puis miroirs publics quand il est saturé (HTTP 502 / 504 fréquents).
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const AREA = 'area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="31555"]->.t;';
 const UA = 'run-tolosa-treasures/1.0 (personal, non-commercial)';
 const OFFLINE = process.argv.includes('--street-art-seul');
@@ -87,13 +88,14 @@ const quartierOf = (lat, lng) => {
 async function overpass(query) {
   for (let attempt = 1; attempt <= 5; attempt++) {
     try {
-      const res = await fetch(OVERPASS, {
+      const url = OVERPASS[(attempt - 1) % OVERPASS.length];
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'User-Agent': UA, Accept: 'application/json' },
         body: new URLSearchParams({ data: query }),
       });
       if (res.ok) return res.json();
-      console.warn(`Overpass HTTP ${res.status}, tentative ${attempt}/5`);
+      console.warn(`Overpass HTTP ${res.status} (${new URL(url).host}), tentative ${attempt}/5`);
     } catch (e) {
       console.warn(`Overpass injoignable (${e.cause?.code ?? e.message}), tentative ${attempt}/5`);
     }
