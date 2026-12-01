@@ -19,7 +19,9 @@ export type Approach = 0 | 1 | 2;
 export function treasureFeatures(list: readonly TreasureView[], approach: ReadonlyMap<string, Approach>): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
-    features: list.filter((t) => !t.erased).map((t) => ({
+    features: list.filter((t) => !t.erased).map((t) => ({ t, rank: t.state.found ? 9 : approach.get(t.id) ?? 0 }))
+      .sort((a, b) => a.rank - b.rank)
+      .map(({ t }) => ({
       type: 'Feature',
       properties: { id: t.id, f: t.f, found: !!t.state.found, near: t.state.found ? 0 : approach.get(t.id) ?? 0 },
       geometry: { type: 'Point', coordinates: [t.lng, t.lat] },
@@ -96,7 +98,8 @@ export function addTreasureLayers(map: MlMap, families: readonly TreasureFamily[
       'icon-size': ['case', ['get', 'found'], 0.95, ['match', ['get', 'near'], 2, 1.45, 1, 1.05, 0.8]],
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
-      'symbol-sort-key': ['case', ['get', 'found'], 2, ['get', 'near']],
+      // Pas de symbol-sort-key : avec des icônes qui se chevauchent, il force un dessin par icône
+      // (lent sur téléphone). L'ordre des features suffit : trouvés et proches en dernier, donc dessus.
     },
     paint: {
       'icon-opacity': ['case', ['get', 'found'], 1, ['match', ['get', 'near'], 2, 0.8, 1, 0.5, dark ? 0.45 : 0.32]],
