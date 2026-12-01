@@ -19,7 +19,7 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
         @if (!asking()) {
           <div class="hint" role="status">
             <span class="s">✨</span>
-            <div>Un trésor tout près · {{ round(n.d) }} m<small>{{ familyName(n.f) }} · suis le halo doré</small></div>
+            <div>{{ n.name }} · {{ round(n.d) }} m<small>{{ familyName(n.f) }} · suis le halo doré</small></div>
           </div>
         }
       }
@@ -177,7 +177,7 @@ export class TreasureLive {
       const v = views.get(t.id);
       return v && !v.state.found && v.state.graze?.walkId !== id;
     });
-    return hit ? { d: hit.d, f: hit.t.f } : null;
+    return hit ? { d: hit.d, f: hit.t.f, name: hit.t.n } : null;
   });
 
   protected icon(f: string): string {

@@ -275,6 +275,8 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 
 **Frôlé** : `grazesOf()` cherche, pour chaque point GPS précis (≤ 25 m), les trésors à moins de 50 m (index par cases d'environ 500 m). En direct, chaque point reçu est testé ; une marche terminée est réexaminée en entier (`TreasureStore.sync`, avant le calcul des rues). Un trésor frôlé et pas trouvé passe `pending` ; « Je l'ai vu » le débloque, « Pas vu » le laisse à trouver (une prochaine marche le reposera).
 
+**Approche et vibration** : à moins de 80 m pendant une marche, le bandeau et la fiche donnent le nom du trésor. Un nouveau trésor frôlé fait vibrer le téléphone (`@capacitor/haptics`, deux impulsions de 250 ms), seulement quand l'appli est ouverte : écran éteint, le JavaScript ne tourne pas ; il faudrait le faire dans `TrackingService.java`.
+
 **Récap** : la carte n'affiche le récap d'une marche qu'une fois ses trésors examinés, et après la question « vu / pas vu » (`TreasureAsk`) s'il reste des frôlés sans réponse.
 
 **Carte** : source `treasures` (propriétés `f`, `found`, `near`). `near` (1 : moins de 250 m, 2 : moins de 80 m) vient de la dernière position pendant une marche.

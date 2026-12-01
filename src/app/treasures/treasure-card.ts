@@ -49,12 +49,12 @@ import { GRAZE_M } from './treasures';
         }
       } @else {
         <div class="head">
-          <strong>{{ t.state.pending ? 'Trésor frôlé' : 'Trésor mystère' }}</strong>
+          <strong>{{ t.state.pending ? 'Trésor frôlé' : reveal() ? 'Trésor tout près' : 'Trésor mystère' }}</strong>
           <button type="button" class="close" (click)="closed.emit()" aria-label="Fermer">✕</button>
         </div>
         <div class="body mystery">
-          @if (t.state.pending) {
-            <!-- Frôlé : on le montre, pour pouvoir dire si on l'a vu. -->
+          @if (t.state.pending || reveal()) {
+            <!-- Frôlé, ou tout près pendant une marche : on le montre, pour pouvoir le trouver et dire si on l'a vu. -->
             @if (t.t) { <img class="thumb small" [src]="t.t" alt="" /> } @else { <div class="sil shown">{{ fam()?.icon }}</div> }
             <div class="info">
               <b>{{ t.n }}</b>
@@ -134,6 +134,8 @@ export class TreasureCard {
   readonly floating = input(false);
   /** Ma position, pour la distance « à 650 m d'ici ». */
   readonly here = input<{ lat: number; lng: number } | null>(null);
+  /** Pendant une marche, à moins de 80 m : le nom est révélé pour aider à le trouver. */
+  readonly reveal = input(false);
   readonly closed = output<void>();
   readonly seen = output<boolean>();
 

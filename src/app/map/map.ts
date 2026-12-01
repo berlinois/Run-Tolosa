@@ -137,7 +137,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       }
     }
     @if (selectedTreasure(); as t) {
-      <app-treasure-card [treasure]="t" [floating]="true" [here]="here()" (closed)="treasureUi.mapSelection.set(null)" (seen)="answerTreasure(t.id, $event)" />
+      <app-treasure-card [treasure]="t" [floating]="true" [here]="here()" [reveal]="revealSelected()" (closed)="treasureUi.mapSelection.set(null)" (seen)="answerTreasure(t.id, $event)" />
     }
     @if (selectedPark(); as p) {
       <app-park-card [park]="p" (closed)="parkSelection.set(null)" />
@@ -304,6 +304,12 @@ export class MapView implements OnDestroy {
   protected readonly selectedTreasure = computed(() => {
     const id = this.treasureUi.mapSelection();
     return id ? this.treasures.byId().get(id) ?? null : null;
+  });
+  /** Trésor sélectionné à moins de 80 m pendant une marche : son nom est révélé. */
+  protected readonly revealSelected = computed(() => {
+    const t = this.selectedTreasure();
+    const last = this.tracking.status().recording ? this.tracking.liveTrack().at(-1) : undefined;
+    return !!t && !!last && this.treasures.around(last.lat, last.lon, APPROACH_NEAR_M).some((x) => x.t.id === t.id);
   });
   /** Dernière position connue (marche en cours, sinon « me localiser »). */
   protected readonly here = computed(() => {
