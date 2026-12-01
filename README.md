@@ -83,6 +83,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - **Pendant une marche** : la silhouette se marque à moins de 250 m ; à moins de 80 m, **halo doré** sur les rues autour et bandeau « Un trésor tout près »
     - **Frôlé, pas débloqué** : passer à moins de **50 m** fait briller une **icône 💎** (avec un compteur) à l'écran. Un tap : « Tu l'as vu ? » → **Je l'ai vu** (pop-up « Trésor trouvé », progression de la famille et de la série), **Pas vu** (il reste à trouver) ou **Plus tard**. On peut tout ignorer
     - **Fin de marche** : avant le récap, la question « vu / pas vu » revient pour les trésors frôlés sans réponse. Sans réponse, ils attendent dans l'album (« Frôlés, à confirmer »)
+    - **Coups de cœur** : « ♡ J'ai aimé » sur la pop-up « Trésor trouvé » et sur la fiche (se met ou s'enlève à tout moment). Rangée « ❤️ Mes coups de cœur » en haut de l'album, petit cœur sur le médaillon de la carte
     - **Album** (bouton « 💎 Trésors ») : les familles et leur progression, puis chaque famille en grille (trouvés, effacés, silhouettes « ??? » avec leur quartier)
     - **Fiche** : vignette, adresse et quartier, date de découverte, série, badge **Monument historique**, résumé Wikipédia et lien, ou bouton « Voir sur Street Art Cities »
     - **Ailleurs** : légende (« 💎 N trésors trouvés sur M »), carte de quartier (ligne « Trésors » par famille), détail d'une marche dans Mes marches, export et import (les réponses « vu / pas vu » sont dans le zip)

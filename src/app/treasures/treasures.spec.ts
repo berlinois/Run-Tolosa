@@ -1,5 +1,5 @@
 import type { TrackPoint } from '../tracking/model';
-import { TreasureGrid, answer, applyGrazes, distM, grazesOf, mergeStates, type StateFile, type Treasure } from './treasures';
+import { TreasureGrid, answer, applyGrazes, distM, grazesOf, mergeStates, toggleLike, type StateFile, type Treasure } from './treasures';
 
 const t = (id: string, lat: number, lng: number): Treasure => ({ id, f: 'art', n: id, lat, lng });
 const pt = (lat: number, lon: number, time: number, acc = 5): TrackPoint => ({ t: time, lat, lon, acc });
@@ -64,5 +64,17 @@ describe('trésors', () => {
     expect(m.byId['a'].pending).toBe(false);
     expect(m.byId['b'].found?.at).toBe(30);
     expect(m.byId['far'].graze?.distM).toBe(40);
+  });
+
+  it('coup de cœur : seulement sur un trésor trouvé, se met et s\'enlève, gardé à l\'import', () => {
+    let s: StateFile = { walkIds: [], byId: { a: { found: { at: 1, walkId: 'w' } }, b: { pending: true } } };
+    s = toggleLike(s, 'b');
+    expect(s.byId['b'].liked).toBeUndefined();
+    s = toggleLike(s, 'a');
+    expect(s.byId['a'].liked).toBe(true);
+    const merged = mergeStates({ walkIds: [], byId: { a: { found: { at: 1, walkId: 'w' } } } }, s);
+    expect(merged.byId['a'].liked).toBe(true);
+    s = toggleLike(s, 'a');
+    expect(s.byId['a'].liked).toBeUndefined();
   });
 });

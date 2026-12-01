@@ -3,7 +3,7 @@ import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import type { TrackPoint, Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import {
-  APPROACH_FAR_M, GRAZE_M, TreasureGrid, answer, applyGrazes, grazesOf, mergeStates,
+  APPROACH_FAR_M, GRAZE_M, TreasureGrid, answer, applyGrazes, grazesOf, mergeStates, toggleLike,
   type StateFile, type Treasure, type TreasureFamily, type TreasureState, type TreasuresFile,
 } from './treasures';
 
@@ -46,6 +46,8 @@ export class TreasureStore {
   });
   readonly byId = computed(() => new Map(this.all().map((t) => [t.id, t])));
   readonly foundCount = computed(() => this.all().filter((t) => t.state.found).length);
+  /** Coups de cœur, les plus récemment trouvés d'abord. */
+  readonly liked = computed(() => this.all().filter((t) => t.state.found && t.state.liked).sort((a, b) => b.state.found!.at - a.state.found!.at));
   /** Frôlés sans réponse. */
   readonly pending = computed(() => this.all().filter((t) => t.state.pending && !t.state.found));
   /** Marches déjà examinées (pour ne montrer le récap qu'après la question « vu / pas vu »). */
@@ -132,6 +134,11 @@ export class TreasureStore {
       this.state.set({ ...next, walkIds: [...next.walkIds, w.id] });
       await this.save();
     }
+  }
+
+  async toggleLike(id: string): Promise<void> {
+    this.state.set(toggleLike(this.state(), id));
+    await this.save();
   }
 
   async answer(t: Treasure, seen: boolean): Promise<void> {

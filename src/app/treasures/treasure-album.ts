@@ -58,10 +58,22 @@ import { TreasureUiService } from './treasure-ui.service';
           <div class="scroll">
             <div class="sum">
               <div><b>{{ store.foundCount() }}</b><span>trouvés</span></div>
-              <div><b>{{ families().length }}</b><span>familles</span></div>
+              <div><b>❤️ {{ store.liked().length }}</b><span>coups de cœur</span></div>
               <div><b>{{ store.pending().length }}</b><span>frôlés à confirmer</span></div>
             </div>
             @if (store.unavailable()) { <p class="info">La liste des trésors n'a pas pu être chargée.</p> }
+            @if (store.liked().length) {
+              <div class="month love">❤️ MES COUPS DE CŒUR</div>
+              <div class="likes">
+                @for (t of store.liked(); track t.id) {
+                  <button type="button" class="like" (click)="ui.sheet.set(t.id)">
+                    @if (t.t) { <img class="lim" [class.gray]="t.erased" [src]="t.t" alt="" loading="lazy" /> } @else { <span class="lim">{{ icon(t.f) }}</span> }
+                    <span class="hb">❤️</span>
+                    <span class="cap"><b>{{ t.n }}</b><span class="muted">{{ t.q }}</span></span>
+                  </button>
+                }
+              </div>
+            }
             @if (store.pending().length) {
               <div class="month">🔥 FRÔLÉS, À CONFIRMER</div>
               @for (t of store.pending(); track t.id) {
@@ -116,6 +128,12 @@ import { TreasureUiService } from './treasure-ui.service';
     .bar { display: block; height: 7px; border-radius: 4px; background: #eceff1; overflow: hidden; margin-top: 5px; }
     .bar i { display: block; height: 100%; background: #F2B705; }
     .muted { color: #78909c; }
+    .month.love { color: #C2185B; }
+    .likes { display: flex; gap: 8px; padding: 6px 16px 10px; overflow-x: auto; }
+    .like { position: relative; width: 110px; flex: none; border: 0; padding: 0; border-radius: 12px; overflow: hidden; background: #f7f3f4; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; }
+    .lim { display: grid; place-items: center; width: 100%; height: 80px; object-fit: cover; font-size: 32px; background: #fff; }
+    .lim.gray { filter: grayscale(1) opacity(.6); }
+    .hb { position: absolute; right: 6px; top: 6px; font-size: 14px; }
     .subs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 2px; }
     .subs button { border: 0; white-space: nowrap; font-size: 12.5px; padding: 6px 11px; border-radius: 16px; background: #eceff1; font-weight: 600; color: #546e7a; }
     .subs .on { background: #263238; color: #fff; }

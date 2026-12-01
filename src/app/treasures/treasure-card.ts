@@ -36,6 +36,9 @@ import { GRAZE_M } from './treasures';
           </div>
         </div>
         @if (series(); as s) { <div class="chips"><span class="chip">Série {{ s.name }} · {{ s.found }} / {{ s.total }}</span></div> }
+        <button type="button" class="heart" [class.on]="t.state.liked" (click)="store.toggleLike(t.id)" [attr.aria-pressed]="!!t.state.liked">
+          {{ t.state.liked ? '❤️ Coup de cœur · tap pour retirer' : "♡ J'ai aimé" }}
+        </button>
         @if (t.d) { <p class="desc">{{ t.d }}</p> }
         @if (t.h) {
           <a class="btn dark" [href]="t.h">Voir sur Street Art Cities ↗</a>
@@ -106,6 +109,8 @@ import { GRAZE_M } from './treasures';
     .muted { color: #78909c; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip { font-size: 12px; padding: 3px 9px; border-radius: 12px; background: #f3eef0; color: #6E2333; font-weight: 600; }
+    .heart { display: block; width: 100%; border: 0; border-radius: 20px; padding: 9px 0; margin-top: 10px; font-weight: 700; font-size: 14px; background: #fff; color: #C2185B; box-shadow: inset 0 0 0 2px #F8BBD0; }
+    .heart.on { background: #FCE4EC; box-shadow: none; }
     .desc { font-size: 13px; line-height: 1.45; margin: 8px 0 0; color: #37474f; }
     .btn { display: block; text-align: center; text-decoration: none; border-radius: 20px; padding: 9px 0; font-weight: 700; font-size: 14px; margin-top: 10px; }
     .btn.dark { background: #263238; color: #fff; }
@@ -132,7 +137,7 @@ export class TreasureCard {
   readonly closed = output<void>();
   readonly seen = output<boolean>();
 
-  private readonly store = inject(TreasureStore);
+  protected readonly store = inject(TreasureStore);
   protected readonly grazeM = GRAZE_M;
   protected readonly fam = computed(() => this.store.familyById().get(this.treasure().f));
   protected readonly series = computed(() => {

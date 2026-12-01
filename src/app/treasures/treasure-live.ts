@@ -82,6 +82,10 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
             <div class="line"><b>Série {{ s.name }}</b><span>{{ s.found }} / {{ s.total }}</span></div>
             <div class="bar"><i [style.width.%]="pct(s.found, s.total)"></i></div>
           }
+          @let liked = !!store.byId().get(t.id)?.state?.liked;
+          <button type="button" class="heart" [class.on]="liked" (click)="store.toggleLike(t.id)" [attr.aria-pressed]="liked">
+            {{ liked ? '❤️ Coup de cœur' : "♡ J'ai aimé" }}
+          </button>
           <div class="yn">
             <button type="button" class="no" (click)="openSheet(t)">Voir la fiche</button>
             <button type="button" class="yes" (click)="ui.found.set(null)">{{ walkId() ? '▶ Continuer la marche' : 'Super !' }}</button>
@@ -147,11 +151,13 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
     .line { display: flex; justify-content: space-between; font-size: 13px; margin-top: 8px; }
     .bar { height: 7px; border-radius: 4px; background: #eceff1; overflow: hidden; margin-top: 4px; }
     .bar i { display: block; height: 100%; background: #F2B705; }
+    .heart { display: block; width: 100%; border: 0; border-radius: 20px; padding: 10px 0; margin-top: 12px; font-weight: 700; font-size: 14px; background: #fff; color: #C2185B; box-shadow: inset 0 0 0 2px #F8BBD0; }
+    .heart.on { background: #FCE4EC; box-shadow: none; }
   `,
 })
 export class TreasureLive {
   private readonly tracking = inject(TrackingStore);
-  private readonly store = inject(TreasureStore);
+  protected readonly store = inject(TreasureStore);
   protected readonly ui = inject(TreasureUiService);
   protected readonly asking = signal(false);
 

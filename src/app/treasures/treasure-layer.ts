@@ -26,7 +26,7 @@ export function treasureFeatures(list: readonly TreasureView[], approach: Readon
       .sort((a, b) => a.rank - b.rank)
       .map(({ t }) => ({
       type: 'Feature',
-      properties: { id: t.id, f: t.f, found: !!t.state.found, near: t.state.found ? 0 : approach.get(t.id) ?? 0 },
+      properties: { id: t.id, f: t.f, found: !!t.state.found, liked: !!t.state.liked, near: t.state.found ? 0 : approach.get(t.id) ?? 0 },
       geometry: { type: 'Point', coordinates: [t.lng, t.lat] },
     })),
   };
@@ -78,6 +78,10 @@ function addIcons(map: MlMap, families: readonly TreasureFamily[], dark: boolean
       g.textBaseline = 'middle';
       g.fillText(f.icon, S / 2, S / 2 + S * 0.03);
       map.addImage(`med-${f.id}`, g.getImageData(0, 0, S, S), { pixelRatio: 2 });
+      // Coup de cœur : le même médaillon avec un petit cœur en haut à droite.
+      g.font = `${S * 0.3}px sans-serif`;
+      g.fillText('❤️', S * 0.8, S * 0.2);
+      map.addImage(`medh-${f.id}`, g.getImageData(0, 0, S, S), { pixelRatio: 2 });
     }
   }
 }
@@ -108,7 +112,10 @@ export function addTreasureLayers(map: MlMap, families: readonly TreasureFamily[
   dot('treasure-dots', ['all'], { maxzoom: ICON_MIN_ZOOM });
   // Plus près : un rond pour chaque trésor à trouver dont l'icône n'a pas la place (dessous, caché par l'icône sinon).
   dot('treasure-dots-rest', ['all', ['!', ['get', 'found']], ['==', ['get', 'near'], 0]], { minzoom: ICON_MIN_ZOOM });
-  const icon = (near: number) => ['case', ['get', 'found'], ['concat', 'med-', ['get', 'f']], ['concat', `sil${near}-`, ['get', 'f']]];
+  const icon = (near: number) => ['case',
+    ['get', 'liked'], ['concat', 'medh-', ['get', 'f']],
+    ['get', 'found'], ['concat', 'med-', ['get', 'f']],
+    ['concat', `sil${near}-`, ['get', 'f']]];
   // À trouver, loin : icône seulement là où elle ne chevauche pas une autre.
   map.addLayer({
     id: 'treasure-icons', type: 'symbol', source: 'treasures', minzoom: ICON_MIN_ZOOM,

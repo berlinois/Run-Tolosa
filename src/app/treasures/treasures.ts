@@ -52,6 +52,8 @@ export interface TreasureState {
   graze?: { at: number; walkId: string; distM: number };
   /** Frôlé et sans réponse « vu / pas vu ». */
   pending?: boolean;
+  /** Coup de cœur (« J'ai aimé »), pour retrouver ses trésors préférés. */
+  liked?: boolean;
   /** Copie du trésor au moment où il a été trouvé : il reste dans l'album s'il disparaît de la liste (« effacée »). */
   snap?: Treasure;
 }
@@ -155,9 +157,16 @@ export function mergeStates(local: StateFile, imported: StateFile): StateFile {
     const found = !cur.found ? imp.found : !imp.found ? cur.found : cur.found.at <= imp.found.at ? cur.found : imp.found;
     const graze = !cur.graze ? imp.graze : !imp.graze ? cur.graze : cur.graze.at >= imp.graze.at ? cur.graze : imp.graze;
     byId[id] = {
-      ...cur, found, graze, snap: cur.snap ?? imp.snap,
+      ...cur, found, graze, snap: cur.snap ?? imp.snap, liked: cur.liked || imp.liked || undefined,
       pending: found ? false : graze === cur.graze ? cur.pending : imp.pending,
     };
   }
   return { walkIds: local.walkIds, byId };
+}
+
+/** Met ou retire le coup de cœur d'un trésor trouvé. */
+export function toggleLike(state: StateFile, id: string): StateFile {
+  const cur = state.byId[id];
+  if (!cur?.found) return state;
+  return { ...state, byId: { ...state.byId, [id]: { ...cur, liked: !cur.liked || undefined } } };
 }
