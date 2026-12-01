@@ -33,7 +33,7 @@ export function computeStreetCoverage(raw: RawCoverage, index: StreetIndex, stre
   for (const [segId, walks] of Object.entries(raw.segments)) {
     const street = index.streetOf.get(segId);
     const seg = streets.byId.get(segId);
-    if (street === undefined || !seg) continue;
+    if (street === undefined || !seg || index.streets[street].minor) continue; // petit chemin sans nom : pas une rue
     const m = perStreet.get(street) ?? perStreet.set(street, new Map()).get(street)!;
     for (const [walkId, [ratio]] of Object.entries(walks)) m.set(walkId, (m.get(walkId) ?? 0) + ratio * seg.lengthM);
   }

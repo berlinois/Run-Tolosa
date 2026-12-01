@@ -18,13 +18,13 @@ const segs = [b1, b2, b3, far, path1, path2];
 const streets: Streets = { version: 't', segments: segs, byId: new Map(segs.map((s) => [s.id, s])) };
 
 describe('buildStreetIndex', () => {
-  it('regroupe les tronçons voisins de même nom, pas les homonymes éloignés ni les chemins sans nom', () => {
+  it('regroupe les tronçons voisins de même nom, pas les homonymes éloignés ; un chemin sans nom qui se suit reste un seul chemin', () => {
     const idx = buildStreetIndex(streets);
     const of = (id: string) => idx.streetOf.get(id)!;
     expect(of('b1')).toBe(of('b2'));
     expect(of('b2')).toBe(of('b3'));
     expect(of('far')).not.toBe(of('b1'));
-    expect(of('p1')).not.toBe(of('p2'));
+    expect(of('p1')).toBe(of('p2'));
     expect(idx.streets[of('b1')].lengthM).toBe(106);
   });
 });

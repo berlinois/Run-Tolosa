@@ -10,7 +10,7 @@ import { coveredLinesOf } from '../replay/replay-plan';
 import { mergeLines } from './street-selection';
 import { MATCHER_ID, matchWalk } from './matcher';
 import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from './street-coverage';
-import { buildStreetIndex, type StreetIndex } from './street-index';
+import { STREET_INDEX_DEFAULTS, buildStreetIndex, type StreetIndex } from './street-index';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
 /** coverage.json : données DÉRIVÉES des traces, recalculables à tout moment. */
@@ -45,7 +45,7 @@ export class CoverageStore {
 
   private readonly index = computed(() => {
     const streets = this.streets();
-    return streets ? buildStreetIndex(streets) : null;
+    return streets ? buildStreetIndex(streets, STREET_INDEX_DEFAULTS) : null;
   });
 
   /** Couverture complète, recalculée quand les marches ou les rues changent. */
