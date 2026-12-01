@@ -271,7 +271,14 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 
 **Récap** : la carte n'affiche le récap d'une marche qu'une fois ses trésors examinés, et après la question « vu / pas vu » (`TreasureAsk`) s'il reste des frôlés sans réponse.
 
-**Carte** : source `treasures` (propriétés `f`, `found`, `near`), calques `treasure-dots` (zoom < 14), `treasure-icons` (zoom ≥ 14) et `treasure-glow`. Les icônes sont dessinées au chargement depuis les emojis des familles : silhouette (noire, ou claire sur fond sombre) et médaillon blanc cerclé d'or. `near` (1 : moins de 250 m, 2 : moins de 80 m) vient de la dernière position pendant une marche.
+**Carte** : source `treasures` (propriétés `f`, `found`, `near`). `near` (1 : moins de 250 m, 2 : moins de 80 m) vient de la dernière position pendant une marche.
+
+- `treasure-dots` (zoom < 15) : des ronds pour tous les trésors ;
+- `treasure-icons` (zoom ≥ 15, à trouver, loin) : silhouette seulement si elle ne chevauche pas une autre icône (collision MapLibre, `icon-padding` 4) ; `treasure-dots-rest`, dessous, donne un rond à ceux qui n'ont pas la place ;
+- `treasure-found` (zoom ≥ 15) et `treasure-near` (tout zoom) : toujours affichés, par-dessus ;
+- `treasure-glow` : halo doré autour d'un trésor à moins de 80 m.
+
+Les icônes sont dessinées au chargement depuis les emojis des familles : silhouettes **opaques** en trois teintes (loin, 250 m, 80 m), pour qu'un rond dessous ne se voie pas au travers, et médaillon blanc cerclé d'or. Pas de `symbol-sort-key` : avec des icônes qui se chevauchent, il force un dessin par icône (lent sur téléphone) ; l'ordre des features suffit (trouvés et proches en dernier).
 
 **Export / import** : le zip contient `treasures-state.json`. À l'import, il est déposé en `treasures-state.import.json` puis fusionné (`mergeStates` : un trésor trouvé d'un côté l'est dans le résultat, date la plus ancienne).
 

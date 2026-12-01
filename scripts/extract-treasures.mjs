@@ -48,7 +48,8 @@ export const FAMILIES = [
   },
   { id: 'canal', name: 'Canal du Midi et de Brienne', icon: '⚓', q: 'nwr(area.t)["lock"="yes"];nwr(area.t)["waterway"="lock_gate"];' },
   {
-    id: 'place', name: 'Grandes places', icon: '⬜', q: 'nwr(area.t)["place"="square"]["name"];',
+    // Le Capitole, Wilson, Saint-Georges… sont souvent des aires piétonnes (highway) plutôt que place=square.
+    id: 'place', name: 'Grandes places', icon: '⬜', q: 'nwr(area.t)["place"="square"]["name"];nwr(area.t)["name"~"^Place "]["wikidata"];nwr(area.t)["name"~"^Place "]["wikipedia"];',
     // Les vraies places connues : une « Place … » qui a sa fiche Wikidata / Wikipédia (pas les cours, parvis, petits espaces).
     keep: (t) => /^Place /.test(t.name) && !!(t.wikidata || t.wikipedia),
   },

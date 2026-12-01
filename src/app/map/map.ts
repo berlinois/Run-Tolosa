@@ -39,7 +39,7 @@ import { TreasureUiService } from '../treasures/treasure-ui.service';
 import { TreasureCard } from '../treasures/treasure-card';
 import { TreasureAsk } from '../treasures/treasure-ask';
 import { APPROACH_FAR_M, APPROACH_NEAR_M } from '../treasures/treasures';
-import { addTreasureLayers, treasureFeatures, type Approach } from '../treasures/treasure-layer';
+import { TREASURE_TAP_LAYERS, addTreasureLayers, treasureFeatures, type Approach } from '../treasures/treasure-layer';
 import { HIGHLIGHT_SCALE, buildReplayPlan, highlightLines, type ReplayPlan } from '../replay/replay-plan';
 
 const TOULOUSE_CENTER: [number, number] = [1.4442, 43.6045];
@@ -1101,7 +1101,7 @@ export class MapView implements OnDestroy {
     // Tap sur un trésor (icône) : sa fiche, ou « Trésor mystère ».
     if (map?.getLayer('treasure-icons')) {
       const tr = 18;
-      const hit = map.queryRenderedFeatures([[x - tr, y - tr], [x + tr, y + tr]], { layers: ['treasure-icons'] })[0];
+      const hit = map.queryRenderedFeatures([[x - tr, y - tr], [x + tr, y + tr]], { layers: TREASURE_TAP_LAYERS })[0];
       const tid = hit?.properties?.['id'] as string | undefined;
       if (tid) {
         this.selection.set(null);

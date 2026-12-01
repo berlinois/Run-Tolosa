@@ -5,12 +5,15 @@ import type { TreasureView } from './treasure.store';
 
 /**
  * Trésors sur la carte (maquettes A1, A2, B1, B2) :
- *  - vue ville (zoom < 14) : points, gris presque invisibles (à trouver) ou dorés (trouvés) ;
- *  - zoom quartier : silhouette noire très pâle de l'icône de la famille, ou médaillon cerclé d'or ;
+ *  - jusqu'au zoom 15 : des ronds, gris presque invisibles (à trouver) ou dorés (trouvés) ;
+ *  - à partir du zoom 15 : silhouette pâle de l'icône de la famille là où elle a la place (sinon un rond),
+ *    médaillon cerclé d'or pour un trésor trouvé ;
  *  - en marche : silhouette plus marquée à moins de 250 m, plus grosse avec un halo doré à moins de 80 m.
  */
-export const TREASURE_LAYERS = ['treasure-glow', 'treasure-dots', 'treasure-icons'] as const;
-const ICON_MIN_ZOOM = 14;
+/** Calques où un tap ouvre la fiche d'un trésor. */
+export const TREASURE_TAP_LAYERS = ['treasure-near', 'treasure-found', 'treasure-icons'];
+/** Icônes à partir de ce zoom (en dessous : des ronds). */
+const ICON_MIN_ZOOM = 15;
 const GOLD = '#F2B705';
 
 /** Approche : 0 = loin, 1 = moins de 250 m, 2 = moins de 80 m. */
@@ -29,11 +32,21 @@ export function treasureFeatures(list: readonly TreasureView[], approach: Readon
   };
 }
 
-/** Icônes dessinées depuis les emojis : silhouette (« sil-<famille> ») et médaillon (« med-<famille> »). */
+/**
+ * Silhouettes opaques, en trois teintes (loin, à moins de 250 m, à moins de 80 m) : opaques pour
+ * qu'un rond dessous ne se voie pas au travers. Teinte = noir à 32 / 50 / 80 % posé sur le fond
+ * clair (sur fond sombre : gris clair à 45 / 60 / 85 %).
+ */
+const SIL_LIGHT = ['#A9A7A2', '#7B7975', '#353534'];
+const SIL_DARK = ['#6E7072', '#9A9C9E', '#D3D6D8'];
+
+/** Icônes dessinées depuis les emojis : silhouettes (« sil<n>-<famille> ») et médaillon (« med-<famille> »). */
 function addIcons(map: MlMap, families: readonly TreasureFamily[], dark: boolean): void {
   const S = 64;
   for (const f of families) {
-    if (!map.hasImage(`sil-${f.id}`)) {
+    (dark ? SIL_DARK : SIL_LIGHT).forEach((color, near) => {
+      const id = `sil${near}-${f.id}`;
+      if (map.hasImage(id)) return;
       const c = document.createElement('canvas');
       c.width = c.height = S;
       const g = c.getContext('2d')!;
@@ -42,10 +55,10 @@ function addIcons(map: MlMap, families: readonly TreasureFamily[], dark: boolean
       g.textBaseline = 'middle';
       g.fillText(f.icon, S / 2, S / 2 + S * 0.04);
       g.globalCompositeOperation = 'source-in';
-      g.fillStyle = dark ? '#ECEFF1' : '#000'; // fond sombre : silhouette claire
+      g.fillStyle = color;
       g.fillRect(0, 0, S, S);
-      map.addImage(`sil-${f.id}`, g.getImageData(0, 0, S, S), { pixelRatio: 2 });
-    }
+      map.addImage(id, g.getImageData(0, 0, S, S), { pixelRatio: 2 });
+    });
     if (!map.hasImage(`med-${f.id}`)) {
       const c = document.createElement('canvas');
       c.width = c.height = S;
@@ -81,8 +94,8 @@ export function addTreasureLayers(map: MlMap, families: readonly TreasureFamily[
       'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 10, 80 * 1024 / 113_280, 20, 80 * 1_048_576 / 113_280],
     },
   }, before);
-  map.addLayer({
-    id: 'treasure-dots', type: 'circle', source: 'treasures', maxzoom: ICON_MIN_ZOOM,
+  const dot = (id: string, filter: unknown, zoom: { minzoom?: number; maxzoom?: number }) => map.addLayer({
+    id, type: 'circle', source: 'treasures', filter: filter as never, ...zoom,
     paint: {
       'circle-radius': ['case', ['get', 'found'], 3.5, 3],
       'circle-color': ['case', ['get', 'found'], GOLD, dark ? '#CFD8DC' : '#37474F'],
@@ -91,18 +104,29 @@ export function addTreasureLayers(map: MlMap, families: readonly TreasureFamily[
       'circle-stroke-color': '#fff',
     },
   }, before);
+  // Vue ville et quartier : seulement des ronds (décision du 01/12/2026).
+  dot('treasure-dots', ['all'], { maxzoom: ICON_MIN_ZOOM });
+  // Plus près : un rond pour chaque trésor à trouver dont l'icône n'a pas la place (dessous, caché par l'icône sinon).
+  dot('treasure-dots-rest', ['all', ['!', ['get', 'found']], ['==', ['get', 'near'], 0]], { minzoom: ICON_MIN_ZOOM });
+  const icon = (near: number) => ['case', ['get', 'found'], ['concat', 'med-', ['get', 'f']], ['concat', `sil${near}-`, ['get', 'f']]];
+  // À trouver, loin : icône seulement là où elle ne chevauche pas une autre.
   map.addLayer({
     id: 'treasure-icons', type: 'symbol', source: 'treasures', minzoom: ICON_MIN_ZOOM,
+    filter: ['all', ['!', ['get', 'found']], ['==', ['get', 'near'], 0]],
+    layout: { 'icon-image': icon(0) as never, 'icon-size': 0.8, 'icon-padding': 4 },
+  }, before);
+  // Trouvés : toujours affichés (à partir du même zoom).
+  map.addLayer({
+    id: 'treasure-found', type: 'symbol', source: 'treasures', minzoom: ICON_MIN_ZOOM, filter: ['get', 'found'],
+    layout: { 'icon-image': icon(0) as never, 'icon-size': 0.95, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+  }, before);
+  // En marche, à l'approche : toujours affichés, quel que soit le zoom.
+  map.addLayer({
+    id: 'treasure-near', type: 'symbol', source: 'treasures', filter: ['>', ['get', 'near'], 0],
     layout: {
-      'icon-image': ['case', ['get', 'found'], ['concat', 'med-', ['get', 'f']], ['concat', 'sil-', ['get', 'f']]],
-      'icon-size': ['case', ['get', 'found'], 0.95, ['match', ['get', 'near'], 2, 1.45, 1, 1.05, 0.8]],
-      'icon-allow-overlap': true,
-      'icon-ignore-placement': true,
-      // Pas de symbol-sort-key : avec des icônes qui se chevauchent, il force un dessin par icône
-      // (lent sur téléphone). L'ordre des features suffit : trouvés et proches en dernier, donc dessus.
-    },
-    paint: {
-      'icon-opacity': ['case', ['get', 'found'], 1, ['match', ['get', 'near'], 2, 0.8, 1, 0.5, dark ? 0.45 : 0.32]],
+      'icon-image': ['match', ['get', 'near'], 2, ['concat', 'sil2-', ['get', 'f']], ['concat', 'sil1-', ['get', 'f']]] as never,
+      'icon-size': ['match', ['get', 'near'], 2, 1.45, 1.05] as never,
+      'icon-allow-overlap': true, 'icon-ignore-placement': true,
     },
   }, before);
 }
