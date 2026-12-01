@@ -77,3 +77,15 @@ Leur accord écrit couvre un usage personnel non commercial, **vignettes compris
 **Sur la fiche d'un trésor street art** : la vignette, un titre de remplacement pour les œuvres sans titre (par exemple « Fresque du 9 rue du Canard »), un bouton « Voir sur Street Art Cities » et la mention « Source : Street Art Cities ».
 
 **Version** : la feature Trésors ouvrira la **version 1.0** de l'appli.
+
+## Expérience dans l'appli (décisions du 01/12/2026, maquettes)
+
+- **Sur la carte** : un trésor à trouver est discret. En vue ville, c'est un point gris presque invisible. En zoom quartier, c'est la silhouette noire, très pâle, de l'icône de sa famille. Un trésor trouvé est un médaillon blanc cerclé d'or. Un bouton « 💎 Trésors » sous Parcs ouvre l'album.
+- **En approche, pendant une marche** : la silhouette se marque de plus en plus. Tout près, un halo doré apparaît sur les rues autour, avec un bandeau « Un trésor tout près ».
+- **Frôlé, pas débloqué** : passer à **moins de 50 m** d'un trésor ne le débloque pas. Il devient « frôlé » et une icône 💎 brillante apparaît à l'écran (pas sur la carte), avec un compteur s'il y en a plusieurs. Un tap affiche le trésor :
+  - « Je l'ai vu » : il est débloqué (pop-up « Trésor trouvé ») ;
+  - « Pas vu » : il reste à trouver, pour le chercher une autre fois ;
+  - sans réponse : on peut l'ignorer (marche sans chercher de trésor).
+- **Fin de marche** : avant le récap, l'appli redemande « vu / pas vu » pour chaque trésor frôlé sans réponse. Sans réponse, il reste « frôlé » et on pourra répondre depuis l'album.
+- **Récap à deux niveaux** : une feuille compacte en bas avec l'essentiel (rues, trésors, record). Elle s'agrandit en plein écran pour toutes les stats par section : rues, trésors, records et stat rigolote, quartiers, effort.
+- **Icônes des familles** : à valider famille par famille (proposition pré-remplie).
