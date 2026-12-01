@@ -265,6 +265,12 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 - un lieu n'est que dans une famille ; « Patrimoine classé » ne garde que les monuments historiques absents des autres familles (sinon : badge `mh`) ;
 - résumé Wikipédia (fr) via Wikidata, petit quartier par les IRIS.
 
+**Cache des réponses** (`docs/tresors-cache.json`, commité même si l'extraction échoue) : pour ne jamais repartir de zéro quand Overpass ou Wikipédia sont saturés.
+
+- `osm.<famille>` : la requête, sa date et les objets reçus (position, tags utiles). Réutilisé 7 jours si la requête n'a pas changé ; une famille en échec est redemandée au passage suivant (en attendant, celle de la liste précédente est gardée).
+- `wiki.<fiche>` : le résumé et le lien, ou « pas d'article en français ». Gardé ; seules les fiches jamais obtenues (échec réseau) sont redemandées.
+- `--frais` ignore le cache.
+
 **État de l'utilisateur** : `treasures-state.json` (données de l'utilisateur, à ne pas perdre) : par trésor, `found` (date, marche), `graze` (dernier passage à moins de 50 m : date, marche, distance), `pending` (frôlé sans réponse), `liked` (coup de cœur, seulement sur un trésor trouvé ; image `medh-<famille>` sur la carte), `snap` (copie du trésor trouvé : il reste dans l'album s'il disparaît de la liste, « effacée »). `walkIds` : marches déjà examinées.
 
 **Frôlé** : `grazesOf()` cherche, pour chaque point GPS précis (≤ 25 m), les trésors à moins de 50 m (index par cases d'environ 500 m). En direct, chaque point reçu est testé ; une marche terminée est réexaminée en entier (`TreasureStore.sync`, avant le calcul des rues). Un trésor frôlé et pas trouvé passe `pending` ; « Je l'ai vu » le débloque, « Pas vu » le laisse à trouver (une prochaine marche le reposera).

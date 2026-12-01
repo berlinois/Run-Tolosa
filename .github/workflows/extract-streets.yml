@@ -71,15 +71,18 @@ jobs:
         if: ${{ inputs.what == 'streetart' }}
         run: node scripts/probe-street-art.mjs
 
+      # Même si une étape a échoué : le cache des trésors (réponses déjà obtenues) est gardé.
       - name: Commit du référentiel
+        if: ${{ always() }}
         run: |
-          if [ -z "$(git status --porcelain public/streets public/tresors docs/tresors-sonde.json docs/street-art-sonde.json)" ]; then
+          if [ -z "$(git status --porcelain public/streets public/tresors docs/tresors-cache.json docs/tresors-sonde.json docs/street-art-sonde.json)" ]; then
             echo "Aucun changement"; exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/streets
           [ -d public/tresors ] && git add public/tresors
+          [ -f docs/tresors-cache.json ] && git add docs/tresors-cache.json
           [ -f docs/tresors-sonde.json ] && git add docs/tresors-sonde.json
           [ -f docs/street-art-sonde.json ] && git add docs/street-art-sonde.json
           git commit -m "Référentiel OSM de Toulouse régénéré [skip ci]"

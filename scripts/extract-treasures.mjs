@@ -6,6 +6,12 @@
 //  - petit quartier de chaque trésor (IRIS regroupés, comme public/streets/petits-quartiers.geojson).
 // Usage : node scripts/extract-treasures.mjs   (workflow d'extraction, option « tresors-liste »)
 // Sans réseau : node scripts/extract-treasures.mjs --street-art-seul
+// Tout redemander (ignorer le cache) : --frais
+//
+// Cache (docs/tresors-cache.json, commité) : chaque réponse est gardée au fur et à mesure, pour ne
+// jamais repartir de zéro. Overpass : la réponse de chaque famille (avec sa requête), réutilisée
+// 7 jours ; une famille qui échoue sera redemandée au prochain passage. Wikipédia : le résumé de
+// chaque fiche (ou « pas d'article »), gardé ; seules les fiches jamais obtenues sont redemandées.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 // Serveur principal, puis miroirs publics quand il est saturé (HTTP 502 / 504 fréquents).
@@ -13,6 +19,32 @@ const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.k
 const AREA = 'area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="31555"]->.t;';
 const UA = 'run-tolosa-treasures/1.0 (personal, non-commercial)';
 const OFFLINE = process.argv.includes('--street-art-seul');
+const FRESH = process.argv.includes('--frais');
+const CACHE_PATH = 'docs/tresors-cache.json';
+const OSM_MAX_AGE = 7 * 24 * 3_600_000;
+/** Tags OSM gardés dans le cache (ceux que les règles de tri utilisent). */
+const KEEP_TAGS = ['name', 'name:fr', 'wikidata', 'wikipedia', 'ref:mhs', 'heritage', 'heritage:operator', 'highway', 'railway', 'amenity', 'historic', 'tourism', 'artwork_type', 'memorial'];
+let cache = { osm: {}, wiki: {} };
+try {
+  cache = { osm: {}, wiki: {}, ...JSON.parse(readFileSync(CACHE_PATH, 'utf8')) };
+} catch { /* premier passage */ }
+const saveCache = () => writeFileSync(CACHE_PATH, JSON.stringify(cache));
+/** Overpass avec cache : réponse récente gardée, sinon requête (et mise en cache). */
+async function osmCached(key, body) {
+  const q = `[out:json][timeout:180];${AREA}(${body});out tags center;`;
+  const hit = cache.osm[key];
+  if (!FRESH && hit && hit.q === q && Date.now() - hit.at < OSM_MAX_AGE) return { elements: hit.elements, cached: true };
+  const res = await overpass(q);
+  const elements = res.elements.map((e) => {
+    const c = e.center ?? { lat: e.lat, lon: e.lon };
+    const tags = {};
+    for (const k of KEEP_TAGS) if (e.tags?.[k] !== undefined) tags[k] = e.tags[k];
+    return { type: e.type, id: e.id, lat: c.lat, lon: c.lon, tags };
+  });
+  cache.osm[key] = { q, at: Date.now(), elements };
+  saveCache();
+  return { elements, cached: false };
+}
 
 /** Familles : id, nom, icône (validées le 01/12/2026), requête Overpass, filtre sur les tags. */
 export const FAMILIES = [
@@ -108,11 +140,11 @@ async function json(url) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
       if (res.ok) return res.json();
-      if (res.status === 404) return null;
+      if (res.status === 404) return null; // réponse définitive : n'existe pas
     } catch { /* on réessaie */ }
     await new Promise((r) => setTimeout(r, 2000 * attempt));
   }
-  return null;
+  return undefined; // échec réseau : on redemandera au prochain passage
 }
 
 // ---- Street art (Street Art Cities + OSM)
@@ -160,15 +192,14 @@ try {
 if (!OFFLINE) {
   let osmArt = { elements: [] };
   try {
-    osmArt = await overpass(`[out:json][timeout:180];${AREA}(nwr(area.t)["tourism"="artwork"]["artwork_type"~"mural|graffiti"];);out tags center;`);
+    osmArt = await osmCached('art-osm', 'nwr(area.t)["tourism"="artwork"]["artwork_type"~"mural|graffiti"];');
   } catch {
     for (const x of previous.filter((y) => y.f === 'art' && y.id.startsWith('osm-'))) items.push({ ...x });
     report.push('Street art OSM : ÉCHEC Overpass, repris de la liste précédente');
   }
   let addedArt = 0;
   for (const e of osmArt.elements) {
-    const c = e.center ?? { lat: e.lat, lon: e.lon };
-    const p = { lat: c.lat, lng: c.lon };
+    const p = { lat: e.lat, lng: e.lon };
     if (items.some((x) => x.f === 'art' && distM(x, p) < 25)) continue; // déjà dans Street Art Cities
     const t = e.tags ?? {};
     items.push({ id: `osm-${e.type[0]}${e.id}`, f: 'art', n: t.name ?? 'Fresque', lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), a: null, s: null, wd: t.wikidata, wp: t.wikipedia });
@@ -180,7 +211,7 @@ if (!OFFLINE) {
     await new Promise((r) => setTimeout(r, 8000)); // laisser souffler Overpass
     let osm;
     try {
-      osm = await overpass(`[out:json][timeout:180];${AREA}(${fam.q});out tags center;`);
+      osm = await osmCached(fam.id, fam.q);
     } catch {
       // Overpass saturé pour cette famille : on garde celle de la liste précédente plutôt que tout perdre.
       const old = previous.filter((x) => x.f === fam.id);
@@ -194,9 +225,8 @@ if (!OFFLINE) {
       const t = e.tags ?? {};
       const name = t.name ?? t['name:fr'];
       if (!name || (fam.keep && !fam.keep({ ...t, name }))) continue;
-      const c = e.center ?? { lat: e.lat, lon: e.lon };
       const cur = byName.get(name) ?? { pts: [], wd: null, wp: null, mh: false, id: `osm-${e.type[0]}${e.id}` };
-      cur.pts.push({ lat: c.lat, lng: c.lon });
+      cur.pts.push({ lat: e.lat, lng: e.lon });
       cur.wd ??= t.wikidata ?? null;
       cur.wp ??= t.wikipedia ?? null;
       cur.mh ||= !!(t['ref:mhs'] || t['heritage:operator'] === 'mhs');
@@ -213,26 +243,40 @@ if (!OFFLINE) {
       items.push({ id: v.id, f: fam.id, n: name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), mh: v.mh || undefined, wd: v.wd, wp: v.wp });
       n++;
     }
-    report.push(`${fam.name} : ${n}`);
+    report.push(`${fam.name} : ${n}${osm.cached ? ' (cache)' : ''}`);
   }
 
   // ---- Descriptions : Wikidata → article Wikipédia fr → résumé.
   const withSheet = items.filter((x) => x.wd || x.wp);
+  let asked = 0;
   for (const x of withSheet) {
+    const key = x.wp ?? x.wd;
+    const hit = cache.wiki[key];
+    if (hit && !FRESH) {
+      if (hit.d) { x.d = hit.d; x.w = hit.w; }
+      continue;
+    }
     let title = x.wp?.startsWith('fr:') ? x.wp.slice(3) : null;
+    let failed = false;
     if (!title && x.wd) {
       const wd = await json(`https://www.wikidata.org/wiki/Special:EntityData/${x.wd}.json`);
+      if (wd === undefined) failed = true;
       title = wd?.entities?.[x.wd]?.sitelinks?.frwiki?.title ?? null;
     }
     if (title) {
       const s = await json(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
+      if (s === undefined) failed = true;
       if (s?.extract) {
         x.d = s.extract.length > 420 ? `${s.extract.slice(0, 400).replace(/\s+\S*$/, '')}…` : s.extract;
         x.w = s.content_urls?.mobile?.page ?? `https://fr.wikipedia.org/wiki/${encodeURIComponent(title)}`;
       }
     }
+    // Résultat définitif (résumé, ou pas d'article en français) : gardé. Échec réseau : redemandé la prochaine fois.
+    if (!failed) cache.wiki[key] = x.d ? { d: x.d, w: x.w, at: Date.now() } : { none: true, at: Date.now() };
+    if (++asked % 20 === 0) saveCache();
     await new Promise((r) => setTimeout(r, 150));
   }
+  saveCache();
   report.push(`Descriptions Wikipédia : ${items.filter((x) => x.d).length} / ${withSheet.length} fiches`);
 }
 
