@@ -226,6 +226,7 @@ android/app/src/main/java/fr/runtolosa/app/
 android/app/src/main/java/fr/runtolosa/app/tracking/
   TrackingPlugin.java      API exposée à Angular                 ✅ Phase 1
   TrackingService.java     foreground service GPS                ✅ Phase 1
+  TreasureProximity.java   trésor frôlé (< 50 m) → vibration, écran éteint compris ✅
   WalkStore.java           fichiers walks/*.json(l)              ✅ Phase 1
 scripts/
   extract-streets.mjs      OSM (Overpass) → tronçons             ✅ Phase 2
@@ -275,7 +276,7 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 
 **Frôlé** : `grazesOf()` cherche, pour chaque point GPS précis (≤ 25 m), les trésors à moins de 50 m (index par cases d'environ 500 m). En direct, chaque point reçu est testé ; une marche terminée est réexaminée en entier (`TreasureStore.sync`, avant le calcul des rues). Un trésor frôlé et pas trouvé passe `pending` ; « Je l'ai vu » le débloque, « Pas vu » le laisse à trouver (une prochaine marche le reposera).
 
-**Approche et vibration** : à moins de 80 m pendant une marche, le bandeau et la fiche donnent le nom du trésor. Un nouveau trésor frôlé fait vibrer le téléphone (`@capacitor/haptics`, deux impulsions de 250 ms), seulement quand l'appli est ouverte : écran éteint, le JavaScript ne tourne pas ; il faudrait le faire dans `TrackingService.java`.
+**Approche et vibration** : à moins de 80 m pendant une marche, le bandeau et la fiche donnent le nom du trésor. La vibration d'un trésor frôlé est faite par le **service GPS** (`TreasureProximity.java` appelé par `TrackingService.java` à chaque point), donc aussi écran éteint ou appli fermée : il lit la liste embarquée (`assets/public/tresors/tresors.json`) et `treasures-state.json` (trésors déjà trouvés ou déjà frôlés pendant cette marche), applique la même règle (point ≤ 25 m de précision, trésor à moins de 50 m), et vibre deux fois (250 ms). Les trésors déjà signalés pendant la marche sont gardés dans les préférences du service, pour ne pas revibrer après un redémarrage. L'appli, elle, enregistre le frôlement et pose la question « vu / pas vu ».
 
 **Récap** : la carte n'affiche le récap d'une marche qu'une fois ses trésors examinés, et après la question « vu / pas vu » (`TreasureAsk`) s'il reste des frôlés sans réponse.
 

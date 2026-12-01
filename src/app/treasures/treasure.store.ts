@@ -1,7 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import { Haptics } from '@capacitor/haptics';
 import type { TrackPoint, Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import {
@@ -111,18 +109,10 @@ export class TreasureStore {
     const before = this.state().byId;
     const next = applyGrazes(this.state(), walkId, g);
     if (JSON.stringify(next.byId) !== JSON.stringify(before)) {
-      // Un trésor vient d'être frôlé : le téléphone vibre (appli ouverte).
-      if ([...g.keys()].some((id) => next.byId[id]?.pending && !before[id]?.pending)) this.vibrate();
+      // La vibration d'un trésor frôlé est faite par le service GPS (TrackingService.java), même écran éteint.
       this.state.set(next);
       void this.save();
     }
-  }
-
-  private vibrate(): void {
-    if (!Capacitor.isNativePlatform()) return;
-    // Deux impulsions courtes : différent d'une notification.
-    void Haptics.vibrate({ duration: 250 }).catch(() => undefined);
-    setTimeout(() => void Haptics.vibrate({ duration: 250 }).catch(() => undefined), 450);
   }
 
   /** Marches terminées pas encore examinées : leurs trésors frôlés (sérialisé). */

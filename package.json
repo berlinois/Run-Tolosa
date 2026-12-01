@@ -22,7 +22,6 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/geolocation": "^8.2.5",
-    "@capacitor/haptics": "^8.0.2",
     "maplibre-gl": "^6.19.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

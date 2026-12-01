@@ -19,6 +19,9 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.util.Log;
 
 import androidx.core.app.ActivityCompat;
@@ -33,9 +36,16 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedWriter;
+import java.io.File;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
@@ -58,6 +68,8 @@ public class TrackingService extends Service {
     private static final int NOTIFICATION_ID = 42;
     private static final String PREFS = "tracking";
     private static final String PREF_CURRENT_WALK = "currentWalkId";
+    /** Trésors déjà signalés (vibration) pendant la marche en cours : pas deux fois, même après un redémarrage du service. */
+    private static final String PREF_ALERTED = "treasuresAlerted";
 
     /** Points moins précis que ça : écrits (donnée brute) mais exclus du calcul de distance. */
     private static final float MAX_ACCURACY_FOR_DISTANCE_M = 25f;
@@ -79,6 +91,8 @@ public class TrackingService extends Service {
     private BufferedWriter writer;
     private JSONObject meta;
     private Location lastAccepted;
+    /** Trésors frôlés : détection ici, pour vibrer même écran éteint ou appli fermée. */
+    private TreasureProximity treasures;
 
     // ---- Capteurs : podomètre matériel et baromètre (données brutes pour de futures features).
     private SensorManager sensors;
@@ -178,6 +192,7 @@ public class TrackingService extends Service {
                 writer = new BufferedWriter(new OutputStreamWriter(
                         new FileOutputStream(store.trackFile(walkId), true), StandardCharsets.UTF_8));
             }
+            treasures = loadTreasures(meta.optString("id"));
             requestLocationUpdates();
             startSensors();
         } catch (Exception e) {
@@ -307,8 +322,94 @@ public class TrackingService extends Service {
             }
         }
         updateNotification();
+        checkTreasures(location);
         Listener l = listener;
         if (l != null) l.onPoint(point, metaCopy);
+    }
+
+    /**
+     * Liste des trésors (embarquée dans l'appli) moins ceux déjà trouvés (treasures-state.json,
+     * écrit par l'appli) et ceux déjà signalés pendant cette marche. Null si la liste est illisible.
+     */
+    private TreasureProximity loadTreasures(String walkId) {
+        try {
+            JSONArray items;
+            try (InputStream in = getAssets().open("public/tresors/tresors.json")) {
+                items = new JSONObject(readAll(in)).getJSONArray("items");
+            }
+            String[] ids = new String[items.length()];
+            double[] lats = new double[items.length()], lons = new double[items.length()];
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject t = items.getJSONObject(i);
+                ids[i] = t.getString("id");
+                lats[i] = t.getDouble("lat");
+                lons[i] = t.getDouble("lng");
+            }
+            Set<String> ignored = new HashSet<>();
+            File state = new File(getFilesDir(), "treasures-state.json");
+            if (state.isFile()) {
+                JSONObject byId;
+                try (InputStream in = new java.io.FileInputStream(state)) {
+                    byId = new JSONObject(readAll(in)).optJSONObject("byId");
+                }
+                if (byId != null) {
+                    for (java.util.Iterator<String> it = byId.keys(); it.hasNext(); ) {
+                        String id = it.next();
+                        JSONObject s = byId.getJSONObject(id);
+                        JSONObject graze = s.optJSONObject("graze");
+                        boolean grazedNow = graze != null && walkId.equals(graze.optString("walkId"));
+                        if (s.has("found") || grazedNow) ignored.add(id);
+                    }
+                }
+            }
+            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String alerted = prefs.getString(PREF_ALERTED, "");
+            if (alerted.startsWith(walkId + "|")) {
+                for (String id : alerted.substring(walkId.length() + 1).split(",")) if (!id.isEmpty()) ignored.add(id);
+            }
+            return new TreasureProximity(ids, lats, lons, ignored);
+        } catch (Exception e) {
+            Log.w(TAG, "Trésors indisponibles pour la vibration", e);
+            return null;
+        }
+    }
+
+    /** Nouveau trésor frôlé : deux vibrations courtes (l'appli posera « vu / pas vu »). */
+    private void checkTreasures(Location location) {
+        TreasureProximity t = treasures;
+        if (t == null) return;
+        List<String> hits = t.check(location.getLatitude(), location.getLongitude(), location.getAccuracy());
+        if (hits.isEmpty()) return;
+        String walkId = meta != null ? meta.optString("id") : "";
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String cur = prefs.getString(PREF_ALERTED, "");
+        List<String> list = new ArrayList<>();
+        if (cur.startsWith(walkId + "|")) for (String id : cur.substring(walkId.length() + 1).split(",")) if (!id.isEmpty()) list.add(id);
+        list.addAll(hits);
+        prefs.edit().putString(PREF_ALERTED, walkId + "|" + String.join(",", list)).apply();
+        vibrate();
+    }
+
+    private static String readAll(InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[64 * 1024];
+        int n;
+        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+        return out.toString("UTF-8");
+    }
+
+    private void vibrate() {
+        try {
+            Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+                    : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            long[] pattern = {0, 250, 200, 250};
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            else v.vibrate(pattern, -1);
+        } catch (Exception e) {
+            Log.w(TAG, "Vibration impossible", e);
+        }
     }
 
     private void stopWalk() {
@@ -339,6 +440,7 @@ public class TrackingService extends Service {
             }
             meta = null;
             lastAccepted = null;
+            treasures = null;
         }
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(PREF_CURRENT_WALK).apply();
         running = null;
