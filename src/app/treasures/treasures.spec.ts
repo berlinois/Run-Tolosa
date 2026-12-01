@@ -1,5 +1,5 @@
 import type { TrackPoint } from '../tracking/model';
-import { TreasureGrid, answer, applyGrazes, distM, grazesOf, mergeStates, toggleLike, type StateFile, type Treasure } from './treasures';
+import { TreasureGrid, answer, applyGrazes, distM, grazesOf, mergeStates, nearPhrase, nearestStreetName, shortFamily, toggleLike, withArticle, type StateFile, type Treasure } from './treasures';
 
 const t = (id: string, lat: number, lng: number): Treasure => ({ id, f: 'art', n: id, lat, lng });
 const pt = (lat: number, lon: number, time: number, acc = 5): TrackPoint => ({ t: time, lat, lon, acc });
@@ -76,5 +76,27 @@ describe('trésors', () => {
     expect(merged.byId['a'].liked).toBe(true);
     s = toggleLike(s, 'a');
     expect(s.byId['a'].liked).toBeUndefined();
+  });
+
+  it('situer un trésor : « près de la rue … » avec le bon article', () => {
+    expect(withArticle('Rue Saint-Aubin')).toBe('la rue Saint-Aubin');
+    expect(withArticle('Allées Jean Jaurès')).toBe('les allées Jean Jaurès');
+    expect(withArticle('Avenue de Muret')).toBe("l'avenue de Muret");
+    expect(withArticle('Boulevard Riquet')).toBe('le boulevard Riquet');
+    expect(withArticle('Port Saint-Étienne')).toBe('le port Saint-Étienne');
+    expect(withArticle('Esplanade Compans Caffarelli')).toBe("l'esplanade Compans Caffarelli");
+    expect(nearPhrase(withArticle('Boulevard de la Gare'))).toBe('du boulevard de la Gare');
+    expect(nearPhrase(withArticle('Allées Jean Jaurès'))).toBe('des allées Jean Jaurès');
+    expect(nearPhrase(withArticle('Rue Saint-Aubin'))).toBe('de la rue Saint-Aubin');
+    expect(shortFamily('Street art')).toBe('Street art');
+    expect(shortFamily('Églises, chapelles et couvents')).toBe('Églises');
+    expect(shortFamily('Ponts et passerelles')).toBe('Ponts');
+    const segs = [
+      { name: 'Rue Proche', coords: [[1.45, 43.6], [1.451, 43.6]] as [number, number][], bbox: [1.45, 43.6, 1.451, 43.6] as [number, number, number, number] },
+      { name: 'Rue Loin', coords: [[1.45, 43.601], [1.451, 43.601]] as [number, number][], bbox: [1.45, 43.601, 1.451, 43.601] as [number, number, number, number] },
+      { name: '', coords: [[1.4505, 43.6001], [1.4506, 43.6001]] as [number, number][], bbox: [1.4505, 43.6001, 1.4506, 43.6001] as [number, number, number, number] },
+    ];
+    expect(nearestStreetName(segs, 43.6002, 1.4505)).toBe('Rue Proche'); // 22 m ; le chemin sans nom, plus près, est ignoré
+    expect(nearestStreetName(segs, 43.62, 1.4505)).toBeNull();
   });
 });

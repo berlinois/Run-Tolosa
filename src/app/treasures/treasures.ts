@@ -136,9 +136,16 @@ export function answer(state: StateFile, t: Treasure, seen: boolean, now = Date.
   return { ...state, byId: { ...state.byId, [t.id]: next } };
 }
 
-/** Titre court d'une famille dans les listes (« Églises » pour « Églises, chapelles et couvents »). */
+/** Titre court d'une famille dans les listes (« Églises » pour « Églises, chapelles et couvents », « Street art » inchangé). */
 export function shortFamily(name: string): string {
-  return name.split(/[ ,]/)[0];
+  return name.split(',')[0].split(' et ')[0];
+}
+
+/** « de la rue … », « du boulevard … », « des allées … », « de l'avenue … », « de Machin ». */
+export function nearPhrase(withArt: string): string {
+  if (withArt.startsWith('le ')) return `du ${withArt.slice(3)}`;
+  if (withArt.startsWith('les ')) return `des ${withArt.slice(4)}`;
+  return `de ${withArt}`;
 }
 
 /**
@@ -169,4 +176,43 @@ export function toggleLike(state: StateFile, id: string): StateFile {
   const cur = state.byId[id];
   if (!cur?.found) return state;
   return { ...state, byId: { ...state.byId, [id]: { ...cur, liked: !cur.liked || undefined } } };
+}
+
+/** « la rue Saint-Aubin », « les allées Jean-Jaurès », « l'avenue de Muret »… (nom inchangé si le type est inconnu). */
+export function withArticle(name: string): string {
+  const [first, ...rest] = name.split(' ');
+  const low = first.toLowerCase();
+  const tail = rest.length ? ` ${rest.join(' ')}` : '';
+  const elided = ['avenue', 'allée', 'impasse', 'esplanade'];
+  const fem = ['rue', 'place', 'promenade', 'route', 'passerelle', 'cité', 'voie', 'descente', 'montée', 'traverse', 'ruelle', 'cour'];
+  const masc = ['boulevard', 'chemin', 'quai', 'pont', 'port', 'square', 'cours', 'passage', 'parvis', 'sentier', 'rond-point', 'carrefour', 'jardin', 'parc', 'faubourg'];
+  if (low === 'allées') return `les allées${tail}`;
+  if (elided.includes(low)) return `l'${low}${tail}`;
+  if (fem.includes(low)) return `la ${low}${tail}`;
+  if (masc.includes(low)) return `le ${low}${tail}`;
+  return name;
+}
+
+/** Nom de la rue nommée la plus proche d'un point (à moins de `maxM`), pour situer un trésor sans adresse. */
+export function nearestStreetName(
+  segments: readonly { name: string; coords: [number, number][]; bbox: [number, number, number, number] }[],
+  lat: number, lng: number, maxM = 80,
+): string | null {
+  const kx = Math.cos((lat * Math.PI) / 180) * 111_320, ky = 111_320;
+  const pad = maxM / ky;
+  let best: { name: string; d: number } | null = null;
+  for (const s of segments) {
+    if (!s.name) continue;
+    const [x0, y0, x1, y1] = s.bbox;
+    if (lng < x0 - pad * 1.5 || lng > x1 + pad * 1.5 || lat < y0 - pad || lat > y1 + pad) continue;
+    for (let i = 1; i < s.coords.length; i++) {
+      const ax = (s.coords[i - 1][0] - lng) * kx, ay = (s.coords[i - 1][1] - lat) * ky;
+      const bx = (s.coords[i][0] - lng) * kx, by = (s.coords[i][1] - lat) * ky;
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      const u = len2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+      const d = Math.hypot(ax + u * dx, ay + u * dy);
+      if (d <= maxM && (!best || d < best.d)) best = { name: s.name, d };
+    }
+  }
+  return best?.name ?? null;
 }

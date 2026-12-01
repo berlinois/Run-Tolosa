@@ -291,6 +291,8 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 
 **Approche et vibration** : à moins de 80 m pendant une marche, le bandeau et la fiche donnent le nom du trésor. La vibration d'un trésor frôlé est faite par le **service GPS** (`TreasureProximity.java` appelé par `TrackingService.java` à chaque point), donc aussi écran éteint ou appli fermée : il lit la liste embarquée (`assets/public/tresors/tresors.json`) et `treasures-state.json` (trésors déjà trouvés ou déjà frôlés pendant cette marche), applique la même règle (point ≤ 25 m de précision, trésor à moins de 50 m), et vibre deux fois (250 ms). Les trésors déjà signalés pendant la marche sont gardés dans les préférences du service, pour ne pas revibrer après un redémarrage. L'appli, elle, enregistre le frôlement et pose la question « vu / pas vu ».
 
+**« Où est-il ? »** (question de fin de marche) : un tap sur un trésor réduit la feuille (`TreasureAsk`, mode compact) et la carte (`locateTreasure`) affiche le trésor en clair (repère HTML, styles globaux `.ask-pin`), la trace du récap (source `ask-trace`) et cadre le trésor avec le point de passage le plus proche, au-dessus de la feuille. « près de la rue … » : rue nommée la plus proche à moins de 80 m (`nearestStreetName`, avec l'article : `withArticle`, `nearPhrase`), ou l'adresse Street Art Cities.
+
 **Récap** : la carte n'affiche le récap d'une marche qu'une fois ses trésors examinés, et après la question « vu / pas vu » (`TreasureAsk`) s'il reste des frôlés sans réponse.
 
 **Carte** : source `treasures` (propriétés `f`, `found`, `near`). `near` (1 : moins de 250 m, 2 : moins de 80 m) vient de la dernière position pendant une marche.

@@ -38,7 +38,8 @@ import { TreasureStore } from '../treasures/treasure.store';
 import { TreasureUiService } from '../treasures/treasure-ui.service';
 import { TreasureCard } from '../treasures/treasure-card';
 import { TreasureAsk } from '../treasures/treasure-ask';
-import { APPROACH_FAR_M, APPROACH_NEAR_M } from '../treasures/treasures';
+import { APPROACH_FAR_M, APPROACH_NEAR_M, nearestStreetName, withArticle } from '../treasures/treasures';
+import type { TreasureView } from '../treasures/treasure.store';
 import { TREASURE_TAP_LAYERS, addTreasureLayers, treasureFeatures, type Approach } from '../treasures/treasure-layer';
 import { HIGHLIGHT_SCALE, buildReplayPlan, highlightLines, type ReplayPlan } from '../replay/replay-plan';
 
@@ -131,7 +132,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     @if (recaps.pending(); as r) {
       @if (!tracking.shortWalk()) {
         @switch (recapGate(r.walkId)) {
-          @case ('ask') { <app-treasure-ask [walkId]="r.walkId" (done)="markAsked(r.walkId)" /> }
+          @case ('ask') { <app-treasure-ask [walkId]="r.walkId" [nearStreet]="nearStreet" (done)="markAsked(r.walkId)" (locate)="locateTreasure($event, r.trace)" /> }
           @case ('ready') { <app-recap-card [recap]="r" (closed)="closeRecap(r)" (showOnMap)="showRecapOnMap(r)" /> }
         }
       }
@@ -1150,6 +1151,65 @@ export class MapView implements OnDestroy {
     if (!this.treasures.processedWalks().has(walkId)) return 'wait';
     if (this.askedWalks().includes(walkId)) return 'ready';
     return this.treasures.pending().some((t) => t.state.graze?.walkId === walkId) ? 'ask' : 'ready';
+  }
+
+  /** « la rue Saint-Aubin » la plus proche d'un trésor (question de fin de marche). */
+  protected readonly nearStreet = (t: TreasureView): string | null => {
+    const ctx = this.coverage.context();
+    const name = ctx ? nearestStreetName(ctx.streets.segments, t.lat, t.lng) : null;
+    return name ? withArticle(name) : null;
+  };
+  private askMarker?: Marker;
+
+  /**
+   * Fin de marche, « 📍 Où est-il ? » : le trésor en clair (halo doré, nom), la trace de la marche,
+   * et un cadrage sur le trésor et le point de passage le plus proche, au-dessus de la feuille.
+   * null : on efface tout.
+   */
+  protected locateTreasure(t: TreasureView | null, trace: [number, number][]): void {
+    const map = this.map;
+    if (!map) return;
+    this.askMarker?.remove();
+    this.askMarker = undefined;
+    if (!map.getSource('ask-trace')) {
+      map.addSource('ask-trace', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({ id: 'ask-trace', type: 'line', source: 'ask-trace', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': LIVE_COLOR, 'line-width': 4 } });
+    }
+    const src = this.source('ask-trace');
+    if (!t) {
+      src?.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+    src?.setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: trace } });
+    const el = document.createElement('div');
+    el.className = 'ask-pin';
+    const icon = this.treasures.familyById().get(t.f)?.icon ?? '💎';
+    const name = document.createElement('div');
+    name.className = 'ask-name';
+    name.textContent = t.n;
+    const small = document.createElement('small');
+    small.textContent = `à ${t.state.graze?.distM ?? '?'} m de ton passage`;
+    name.append(small);
+    const dot = document.createElement('div');
+    dot.className = 'ask-dot';
+    dot.textContent = icon;
+    el.append(name, dot);
+    this.askMarker = new Marker({ element: el, anchor: 'bottom', offset: [0, 23] }).setLngLat([t.lng, t.lat]).addTo(map);
+    // Point de la trace le plus proche du trésor : il entre dans le cadrage.
+    let near = trace[0];
+    let best = Infinity;
+    for (const p of trace) {
+      const d = Math.hypot((p[0] - t.lng) * 80_500, (p[1] - t.lat) * 111_320);
+      if (d < best) { best = d; near = p; }
+    }
+    const bounds = new LngLatBounds([t.lng, t.lat], [t.lng, t.lat]);
+    if (near) bounds.extend(near);
+    afterNextRender(() => {
+      const container = map.getContainer().getBoundingClientRect();
+      const sheet = document.querySelector('app-treasure-ask .pop')?.getBoundingClientRect();
+      const bottom = Math.max(120, sheet ? container.bottom - sheet.top : 0) + 30;
+      map.fitBounds(bounds, { padding: { top: 140, bottom, left: 50, right: 80 }, maxZoom: 17.5, duration: 700 });
+    }, { injector: this.injector });
   }
 
   protected markAsked(walkId: string): void {
