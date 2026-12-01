@@ -86,7 +86,7 @@ const quartierOf = (lat, lng) => {
 
 // ---- Réseau
 async function overpass(query) {
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  for (let attempt = 1; attempt <= 8; attempt++) {
     try {
       const url = OVERPASS[(attempt - 1) % OVERPASS.length];
       const res = await fetch(url, {
@@ -95,11 +95,11 @@ async function overpass(query) {
         body: new URLSearchParams({ data: query }),
       });
       if (res.ok) return res.json();
-      console.warn(`Overpass HTTP ${res.status} (${new URL(url).host}), tentative ${attempt}/5`);
+      console.warn(`Overpass HTTP ${res.status} (${new URL(url).host}), tentative ${attempt}/8`);
     } catch (e) {
-      console.warn(`Overpass injoignable (${e.cause?.code ?? e.message}), tentative ${attempt}/5`);
+      console.warn(`Overpass injoignable (${e.cause?.code ?? e.message}), tentative ${attempt}/8`);
     }
-    await new Promise((r) => setTimeout(r, 30_000 * attempt));
+    await new Promise((r) => setTimeout(r, 20_000 * attempt));
   }
   throw new Error('Overpass indisponible');
 }
@@ -152,8 +152,19 @@ for (const i of sac.items) {
 
 // ---- Familles OSM
 const report = [];
+/** Liste précédente : secours pour une famille si Overpass ne répond pas. */
+let previous = [];
+try {
+  previous = JSON.parse(readFileSync('public/tresors/tresors.json', 'utf8')).items;
+} catch { /* première extraction */ }
 if (!OFFLINE) {
-  const osmArt = await overpass(`[out:json][timeout:180];${AREA}(nwr(area.t)["tourism"="artwork"]["artwork_type"~"mural|graffiti"];);out tags center;`);
+  let osmArt = { elements: [] };
+  try {
+    osmArt = await overpass(`[out:json][timeout:180];${AREA}(nwr(area.t)["tourism"="artwork"]["artwork_type"~"mural|graffiti"];);out tags center;`);
+  } catch {
+    for (const x of previous.filter((y) => y.f === 'art' && y.id.startsWith('osm-'))) items.push({ ...x });
+    report.push('Street art OSM : ÉCHEC Overpass, repris de la liste précédente');
+  }
   let addedArt = 0;
   for (const e of osmArt.elements) {
     const c = e.center ?? { lat: e.lat, lon: e.lon };
@@ -167,7 +178,16 @@ if (!OFFLINE) {
 
   for (const fam of FAMILIES.filter((x) => x.q)) {
     await new Promise((r) => setTimeout(r, 8000)); // laisser souffler Overpass
-    const osm = await overpass(`[out:json][timeout:180];${AREA}(${fam.q});out tags center;`);
+    let osm;
+    try {
+      osm = await overpass(`[out:json][timeout:180];${AREA}(${fam.q});out tags center;`);
+    } catch {
+      // Overpass saturé pour cette famille : on garde celle de la liste précédente plutôt que tout perdre.
+      const old = previous.filter((x) => x.f === fam.id);
+      for (const x of old) items.push({ ...x });
+      report.push(`${fam.name} : ÉCHEC Overpass, ${old.length} repris de la liste précédente`);
+      continue;
+    }
     // Un lieu peut être découpé en plusieurs objets (un pont en tronçons) : regroupement par nom.
     const byName = new Map();
     for (const e of osm.elements) {
