@@ -1,4 +1,4 @@
-import { PINK_MIN_METERS, PINK_MIN_RATIO, statusFor, type StreetStatus } from './matcher';
+import { PINK_MIN_METERS, PINK_MIN_RATIO, sampleCounts, statusFor, type StreetStatus } from './matcher';
 import type { StreetIndex } from './street-index';
 import type { Streets } from './streets';
 
@@ -27,8 +27,104 @@ export interface StreetCoverage {
   lastAt: number | null;
 }
 
-/** Calcule la couverture de toutes les rues touchées par au moins une marche. */
-export function computeStreetCoverage(raw: RawCoverage, index: StreetIndex, streets: Streets): Map<number, StreetCoverage> {
+/**
+ * Trou bouché (validé le 02/12/2026) : pendant une même marche, un morceau de rue non compté
+ * de GAP_FILL_M mètres au plus, avec du fait juste avant et juste après, compte comme fait
+ * (GPS un peu à côté, trottoir éloigné, détour de travaux). Dans un tronçon, à cheval sur une
+ * jonction, ou un petit tronçon entier coincé entre deux tronçons faits de la même rue.
+ */
+export const GAP_FILL_M = 20;
+
+/** Couverture brute avec les petits trous bouchés (les masques et les parts parcourues changent). */
+export function fillGaps(raw: RawCoverage, index: StreetIndex, streets: Streets, gapM = GAP_FILL_M): RawCoverage {
+  const segments: RawCoverage['segments'] = {};
+  for (const [id, walks] of Object.entries(raw.segments)) segments[id] = { ...walks };
+  const len = (id: string) => streets.byId.get(id)?.lengthM ?? 0;
+  const samples = (id: string) => {
+    const s = streets.byId.get(id);
+    return s ? Math.max(1, sampleCounts(s.coords).reduce((a, b) => a + b, 0)) : 1;
+  };
+  /** Remplace le masque d'un tronçon pour une marche ; la part parcourue suit les échantillons ajoutés. */
+  const setMask = (id: string, walk: string, mask: string) => {
+    const old = segments[id]?.[walk];
+    const added = [...mask].filter((c, i) => c === '1' && old?.[1][i] !== '1').length;
+    const ratio = Math.min(1, (old?.[0] ?? 0) + added / mask.length);
+    segments[id] = { ...(segments[id] ?? {}), [walk]: [Math.round(ratio * 1000) / 1000, mask] };
+  };
+  const maskOf = (id: string, walk: string) => segments[id]?.[walk]?.[1] ?? null;
+  const step = (id: string, mask: string) => len(id) / Math.max(mask.length, 1);
+
+  // 1) Trous à l'intérieur d'un tronçon.
+  for (const [id, walks] of Object.entries(segments)) {
+    for (const [walk, [, mask]] of Object.entries(walks)) {
+      const st = step(id, mask);
+      const filled = mask.replace(/1(0+)(?=1)/g, (m, z: string) => (z.length * st <= gapM + 1e-6 ? '1'.repeat(z.length + 1) : m));
+      if (filled !== mask) setMask(id, walk, filled);
+    }
+  }
+
+  // 2) Jonctions et petits tronçons entre deux tronçons faits, rue par rue.
+  const key = (p: [number, number]) => `${p[0]},${p[1]}`;
+  const touched = new Set<number>();
+  for (const id of Object.keys(segments)) {
+    const st = index.streetOf.get(id);
+    if (st !== undefined && !index.streets[st].minor && index.streets[st].segmentIds.length > 1) touched.add(st);
+  }
+  const walksOf = (ids: string[]) => new Set(ids.flatMap((id) => Object.keys(segments[id] ?? {})));
+  for (const st of touched) {
+    const ids = index.streets[st].segmentIds;
+    const ends = new Map<string, { id: string; atEnd: boolean }[]>();
+    for (const id of ids) {
+      const c = streets.byId.get(id)!.coords;
+      for (const atEnd of [false, true]) {
+        const k = key(atEnd ? c[c.length - 1] : c[0]);
+        (ends.get(k) ?? ends.set(k, []).get(k)!).push({ id, atEnd });
+      }
+    }
+    for (const walk of walksOf(ids)) {
+      const done = (id: string) => !!maskOf(id, walk)?.includes('1');
+      /** Mètres non faits au bout d'un tronçon fait. */
+      const zeros = (id: string, atEnd: boolean) => {
+        const m = maskOf(id, walk)!;
+        const k = (atEnd ? [...m].reverse().join('') : m).indexOf('1');
+        return k * step(id, m);
+      };
+      const fillEnd = (id: string, atEnd: boolean) => {
+        const arr = [...maskOf(id, walk)!];
+        if (atEnd) for (let i = arr.length - 1; i >= 0 && arr[i] === '0'; i--) arr[i] = '1';
+        else for (let i = 0; i < arr.length && arr[i] === '0'; i++) arr[i] = '1';
+        setMask(id, walk, arr.join(''));
+      };
+      // Jonction entre deux tronçons faits.
+      for (const list of ends.values()) {
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+          const a = list[i], b = list[j];
+          if (a.id === b.id || !done(a.id) || !done(b.id)) continue;
+          const gap = zeros(a.id, a.atEnd) + zeros(b.id, b.atEnd);
+          if (gap > 0 && gap <= gapM + 1e-6) { fillEnd(a.id, a.atEnd); fillEnd(b.id, b.atEnd); }
+        }
+      }
+      // Petit tronçon pas fait, entre deux tronçons faits.
+      for (const id of ids) {
+        if (done(id)) continue;
+        const c = streets.byId.get(id)!.coords;
+        const sides = [c[0], c[c.length - 1]].map((p) => (ends.get(key(p)) ?? []).filter((x) => x.id !== id && done(x.id)));
+        if (sides.some((x) => x.length === 0)) continue;
+        const za = Math.min(...sides[0].map((x) => zeros(x.id, x.atEnd)));
+        const zb = Math.min(...sides[1].map((x) => zeros(x.id, x.atEnd)));
+        if (za + len(id) + zb <= gapM + 1e-6) {
+          setMask(id, walk, '1'.repeat(samples(id)));
+          for (const x of [...sides[0], ...sides[1]]) fillEnd(x.id, x.atEnd);
+        }
+      }
+    }
+  }
+  return { ...raw, segments };
+}
+
+/** Calcule la couverture de toutes les rues touchées par au moins une marche (petits trous bouchés). */
+export function computeStreetCoverage(rawIn: RawCoverage, index: StreetIndex, streets: Streets): Map<number, StreetCoverage> {
+  const raw = fillGaps(rawIn, index, streets);
   const perStreet = new Map<number, Map<string, number>>();
   for (const [segId, walks] of Object.entries(raw.segments)) {
     const street = index.streetOf.get(segId);

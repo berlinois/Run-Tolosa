@@ -166,6 +166,12 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
      aux allées des parcs.
    Ce regroupement se calcule à l'ouverture depuis la couverture brute : le
    changer ne demande ni nouvelle extraction ni nouvelle association GPS.
+   **Trous bouchés** (validé le 02/12/2026, `fillGaps` dans `street-coverage.ts`, `GAP_FILL_M` = 20 m) :
+   pendant une même marche, un morceau non compté de 20 m au plus, entouré de parties faites, compte
+   comme fait : trou dans un tronçon, trou à cheval sur une jonction (fin d'un tronçon + début du
+   suivant), ou petit tronçon entier coincé entre deux tronçons faits de la même rue. Jamais entre
+   deux marches. Appliqué à la volée sur la couverture brute (rien à recalculer depuis les traces) ;
+   le « contournement parallèle » (rue longée à plus de 12 m) a été écarté, trop risqué.
 5. **Le statut**, calculé sur **la rue entière et la meilleure marche**, sans
    cumul entre marches (`street-coverage.ts`) :
    - **doré** (rue validée) : sur une même marche, la partie non parcourue de

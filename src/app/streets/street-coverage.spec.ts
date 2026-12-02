@@ -1,4 +1,5 @@
-import { computeStreetCoverage, type RawCoverage } from './street-coverage';
+import { sampleCounts } from './matcher';
+import { computeStreetCoverage, fillGaps, type RawCoverage } from './street-coverage';
 import { buildStreetIndex } from './street-index';
 import type { StreetSegment, Streets } from './streets';
 
@@ -86,5 +87,38 @@ describe('buildStreetIndex : petits chemins sans nom (réglages du 01/12/2026)',
   it("un bout retiré n'est ni coloré ni compté", () => {
     const raw: RawCoverage = { walkDates: { w: 1 }, segments: { escalier: { w: [1, '1'] } } };
     expect(computeStreetCoverage(raw, idx, { version: 't', segments: all, byId: new Map(all.map((s) => [s.id, s])) }).size).toBe(0);
+  });
+});
+
+describe('fillGaps : trous de 20 m au plus bouchés (02/12/2026)', () => {
+  // Rue droite en 3 tronçons de 40 m, 12 m et 40 m (≈ 4 m par échantillon).
+  const r1 = seg('r1', 'Rue du Trou', [1.45, 43.6], [1.4505, 43.6], 40);
+  const r2 = seg('r2', 'Rue du Trou', [1.4505, 43.6], [1.45065, 43.6], 12);
+  const r3 = seg('r3', 'Rue du Trou', [1.45065, 43.6], [1.45115, 43.6], 40);
+  const all = [r1, r2, r3];
+  const st: Streets = { version: 't', segments: all, byId: new Map(all.map((s) => [s.id, s])) };
+  const idx = buildStreetIndex(st);
+  const n = (id: string) => sampleCounts(st.byId.get(id)!.coords).reduce((a, b) => a + b, 0);
+  const full = (id: string) => '1'.repeat(n(id));
+
+  it('trou de 8 m au milieu d\'un tronçon : bouché ; trou de 24 m : gardé', () => {
+    const m8 = '1111' + '00' + '1'.repeat(n('r1') - 6);
+    const m24 = '11' + '000000' + '1'.repeat(n('r3') - 8);
+    const raw: RawCoverage = { walkDates: { w: 1 }, segments: { r1: { w: [0.8, m8] }, r3: { w: [0.8, m24] } } };
+    const out = fillGaps(raw, idx, st);
+    expect(out.segments['r1']['w'][1]).toBe(full('r1'));
+    expect(out.segments['r3']['w'][1]).toBe(m24);
+  });
+
+  it('petit tronçon pas fait entre deux tronçons faits : compté', () => {
+    const raw: RawCoverage = { walkDates: { w: 1 }, segments: { r1: { w: [1, full('r1')] }, r3: { w: [1, full('r3')] } } };
+    const out = fillGaps(raw, idx, st);
+    expect(out.segments['r2']['w'][1]).toBe(full('r2'));
+    expect(computeStreetCoverage(raw, idx, st).get(idx.streetOf.get('r1')!)!.status).toBe('gold');
+  });
+
+  it('jamais entre deux marches différentes', () => {
+    const raw: RawCoverage = { walkDates: { a: 1, b: 2 }, segments: { r1: { a: [1, full('r1')] }, r3: { b: [1, full('r3')] } } };
+    expect(fillGaps(raw, idx, st).segments['r2']).toBeUndefined();
   });
 });

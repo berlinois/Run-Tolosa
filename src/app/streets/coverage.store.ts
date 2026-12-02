@@ -9,7 +9,7 @@ import { ELEVATION_VERSION, elevationFromPressure } from '../tracking/elevation'
 import { coveredLinesOf } from '../replay/replay-plan';
 import { mergeLines } from './street-selection';
 import { MATCHER_ID, matchWalk } from './matcher';
-import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from './street-coverage';
+import { computeStreetCoverage, fillGaps, type RawCoverage, type StreetCoverage } from './street-coverage';
 import { STREET_INDEX_DEFAULTS, buildStreetIndex, type StreetIndex } from './street-index';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
@@ -52,7 +52,9 @@ export class CoverageStore {
   readonly context = computed<CoverageContext | null>(() => {
     const streets = this.streets(), index = this.index(), raw = this.file();
     if (!streets || !index || !raw) return null;
-    return { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
+    // Petits trous bouchés (fillGaps) : les masques affichés (parties parcourues) suivent aussi.
+    const filled = fillGaps(raw, index, streets);
+    return { streets, index, raw: filled, byStreet: computeStreetCoverage(filled, index, streets) };
   });
 
   /** Tronçons des rues roses ou dorées, colorés selon le statut de LEUR RUE. */
