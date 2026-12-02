@@ -34,7 +34,8 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
   for (const id of segmentIds) {
     const s = ctx.streets.byId.get(id);
     const street = ctx.index.streetOf.get(id);
-    if (!s || street === undefined || ctx.index.streets[street].minor) continue; // petit chemin retiré : pas compté
+    // Petit chemin retiré, allée de parc (pas dans le % des quartiers) : pas compté.
+    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.index.streets[street].park) continue;
     const cov = ctx.byStreet.get(street);
     const status = cov?.status ?? null;
     stats.totalM += s.lengthM;
@@ -63,7 +64,7 @@ export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageCo
   for (const id of segmentIds) {
     const s = ctx.streets.byId.get(id);
     const street = ctx.index.streetOf.get(id);
-    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.byStreet.get(street)?.status) continue;
+    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.index.streets[street].park || ctx.byStreet.get(street)?.status) continue;
     features.push({ type: 'Feature', properties: { id }, geometry: { type: 'LineString', coordinates: s.coords } });
   }
   return { type: 'FeatureCollection', features };

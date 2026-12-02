@@ -61,11 +61,20 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
       - **À faire** : le fond est grisé, les rues restantes du quartier sont dessinées en gris (liseré foncé), 1,6 fois plus épaisses. Les rues dorées et roses restent visibles
 - ✅ **Parcs**
   - **117 parcs** de Toulouse qui ont des allées (OpenStreetMap, `scripts/extract-parks.mjs` → `public/streets/parcs.geojson`)
-  - Un parc est **validé en entier** dès que **50 % de la longueur de ses allées** est faite, **toutes marches cumulées** (contrairement aux rues)
-  - **Bouton « 🌳 Parcs »** sous Quartiers : dézoom sur Toulouse, tous les parcs en vert (**vert sapin** = validé, vert clair = à faire), noms des quartiers masqués, frontières gardées
-  - **Nom de chaque parc** au-dessus de lui : « ✓ » si validé, sinon le % fait. En vue d'ensemble, seuls les parcs avec au moins 2 km d'allées ; tous à partir du zoom 14
-  - **Tap sur un parc** (ou son nom) : zoom dessus, ses allées tronçon par tronçon (**vert** = fait, **gris** = à faire) et une carte d'avancement (%, mètres faits, ce qu'il reste pour le valider)
-  - Hors mode Parcs, les parcs validés restent visibles, en vert sapin discret
+  - 🧪 **Exception des parcs** (02/12/2026) : à l'intérieur d'un parc, ses **allées** (toutes les voies piétonnes, nommées ou non) ne sont pas des rues :
+    - toutes les allées du parc forment **un seul ensemble**, jugé sur **toutes tes marches cumulées** (contrairement aux rues) : **rose** dès **30 %** de la longueur des allées, **doré** dès **80 %** (parc validé en entier). Pas de plancher en mètres ;
+    - **toutes les allées du parc prennent la couleur du parc**, y compris celles pas encore faites ;
+    - ni minimum de 50 m, ni rattachement à une rue, ni règle des trottoirs : une allée qui longe une rue ne compte plus pour cette rue ;
+    - une **vraie rue** qui traverse un parc reste une rue ;
+    - les allées ne comptent **jamais comme des rues** : ni dans les compteurs de rues, ni dans le % des quartiers et de Toulouse, ni dans les records et stats rigolotes. Elles restent dans les **km validés et parcourus** de la légende ;
+    - **compteur des parcs** (🌳, avec l'icône du passage gris › rose, rose › or ou gris › or) dans le récap, l'animation et la barre de fin de marche, **seulement** si la marche a fait changer la couleur d'un parc ;
+    - pendant l'animation, un parc s'allume **à la fin du passage de la comète dans le parc**, toutes ses allées d'un coup ;
+    - un tap sur une allée ouvre la **fiche du parc** ;
+    - les anciens récaps restent figés
+  - **Bouton « 🌳 Parcs »** sous Quartiers : dézoom sur Toulouse, tous les parcs en vert (**vert sapin** = allées roses ou dorées, vert clair = à faire), noms des quartiers masqués, frontières gardées
+  - **Nom de chaque parc** au-dessus de lui : « ✓ » si doré, sinon le % fait. En vue d'ensemble, seuls les parcs avec au moins 2 km d'allées ; tous à partir du zoom 14
+  - **Tap sur un parc** (ou son nom) : zoom dessus, ses allées tronçon par tronçon (**vert** = fait, **gris** = à faire) et une carte d'avancement (badge « ✓ Doré » ou « En cours », %, mètres faits, ce qu'il reste pour passer au rose ou au doré)
+  - Hors mode Parcs, les parcs aux allées roses ou dorées restent visibles, en vert sapin discret
 - ✅ **Mes marches**
   - **Menu « ⋯ »** (bouton rond de la colonne de droite) : **Mes marches** et **Exporter**
   - **Liste des marches** : totaux (km, temps, rues gagnées), puis un tableau par mois avec la **date**, la **durée**, la **distance** et les **rues gagnées** (rose / doré). Les **faux départs** sont signalés

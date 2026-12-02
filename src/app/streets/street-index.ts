@@ -11,6 +11,19 @@ export interface StreetInfo {
    * ni compté comme une rue. Ses tronçons servent encore aux parcs.
    */
   minor: boolean;
+  /**
+   * Allées d'un parc (exception validée le 02/12/2026) : toutes les voies piétonnes à l'intérieur
+   * du parc forment UNE « rue » à part, jugée sur le cumul des marches (street-coverage.ts).
+   * Ni minimum de longueur, ni rattachement, ni règle des trottoirs. Jamais comptée comme une rue.
+   */
+  park?: string;
+}
+
+/** Allées d'un parc : voies piétonnes (pas les vraies rues) dont le milieu est dans le parc. */
+export interface ParkAllees {
+  id: string;
+  name: string;
+  segmentIds: string[];
 }
 
 export interface StreetIndex {
@@ -56,15 +69,24 @@ const M_PER_DEG_LON = 80_500; // à la latitude de Toulouse
  *  - un chemin sans nom de moins de `minPathM` est marqué `minor`.
  */
 /** `precomputedSides` : voies d'accompagnement lues dans trottoirs.json (sinon calculées ici, ~1 s). */
-export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = STREET_INDEX_DEFAULTS, precomputedSides?: SideMap | null): StreetIndex {
+export function buildStreetIndex(
+  streets: Streets,
+  opts: StreetIndexOptions = STREET_INDEX_DEFAULTS,
+  precomputedSides?: SideMap | null,
+  parks: readonly ParkAllees[] = [],
+): StreetIndex {
   const segs = streets.segments;
+  // Allées des parcs : à part, regroupées par parc à la fin.
+  const parkOf = new Map<string, ParkAllees>();
+  for (const p of parks) for (const id of p.segmentIds) if (!parkOf.has(id)) parkOf.set(id, p);
   const parent = segs.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
   const union = (a: number, b: number) => { parent[find(a)] = find(b); };
   const key = (p: [number, number]) => `${p[0]},${p[1]}`;
   // Trottoirs et pistes le long d'une rue : à part, cachés ; leur parcours compte pour la rue.
-  const sides = precomputedSides ?? findSidePaths(streets, opts.side);
-  const isSide = segs.map((s) => sides.has(s.id));
+  // Une allée de parc n'est jamais le trottoir d'une rue.
+  const sides: SideMap = new Map([...(precomputedSides ?? findSidePaths(streets, opts.side))].filter(([id]) => !parkOf.has(id)));
+  const isSide = segs.map((s) => sides.has(s.id) || parkOf.has(s.id));
   const union0 = union;
   const unionNoSide = (a: number, b: number) => { if (!isSide[a] && !isSide[b]) union0(a, b); };
 
@@ -128,7 +150,7 @@ export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = ST
     });
     const attached = new Set<number>(); // un chemin n'est rattaché qu'à une seule rue (sinon il en souderait deux)
     segs.forEach((u, i) => {
-      if (u.name || attached.has(find(i)) || (chainLen.get(find(i)) ?? 0) >= opts.minPathM) return;
+      if (u.name || isSide[i] || attached.has(find(i)) || (chainLen.get(find(i)) ?? 0) >= opts.minPathM) return;
       let best: { j: number; dist: number } | null = null;
       for (const uEnd of [false, true]) {
         const p = uEnd ? u.coords[u.coords.length - 1] : u.coords[0];
@@ -154,22 +176,24 @@ export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = ST
     });
   }
 
-  const byRoot = new Map<number, number>();
+  const byRoot = new Map<number | string, number>();
   const out: StreetInfo[] = [];
   const streetOf = new Map<string, number>();
   segs.forEach((s, i) => {
-    const root = find(i);
+    const park = parkOf.get(s.id);
+    const root: number | string = park ? `parc:${park.id}` : find(i);
     let idx = byRoot.get(root);
     if (idx === undefined) {
       idx = out.length;
       byRoot.set(root, idx);
-      out.push({ name: s.name, segmentIds: [], lengthM: 0, minor: false });
+      out.push(park ? { name: park.name, segmentIds: [], lengthM: 0, minor: false, park: park.id } : { name: s.name, segmentIds: [], lengthM: 0, minor: false });
     }
     out[idx].segmentIds.push(s.id);
     out[idx].lengthM += s.lengthM;
     streetOf.set(s.id, idx);
   });
   for (const st of out) {
+    if (st.park) continue;
     st.minor = (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
   }
   return { streets: out, streetOf, sides };

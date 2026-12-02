@@ -510,7 +510,8 @@ export class MapView implements OnDestroy {
       const progress = this.parkProgress();
       this.source('parks')?.setData({
         type: 'FeatureCollection',
-        features: this.parks().map((f) => ({ ...f, properties: { ...f.properties, validated: progress.get(f.properties.id)?.validated ?? false } })),
+        // Teinte verte dès que les allées du parc sont roses ou dorées (« validated » : nom du calque).
+        features: this.parks().map((f) => ({ ...f, properties: { ...f.properties, validated: !!progress.get(f.properties.id)?.status } })),
       } as never);
     });
     // Mode Parcs : tous les parcs (sinon seulement les validés, discrets), noms des parcs.
@@ -1225,6 +1226,14 @@ export class MapView implements OnDestroy {
     const id = hit?.properties?.['id'] as string | undefined;
     if (!id) {
       this.selection.set(null);
+      return;
+    }
+    // Allée d'un parc : la fiche du parc, pas une fiche de rue.
+    const street = ctx.index.streetOf.get(id);
+    const park = street !== undefined ? ctx.index.streets[street].park : undefined;
+    if (park) {
+      this.selection.set(null);
+      this.selectPark(park);
       return;
     }
     const sel = selectStreet(id, ctx);

@@ -138,6 +138,34 @@ export function fillGaps(raw: RawCoverage, index: StreetIndex, streets: Streets,
   return { ...raw, segments };
 }
 
+/**
+ * Parcs (validé le 02/12/2026) : toutes les allées du parc, toutes marches cumulées.
+ * Rose dès 30 % de la longueur des allées, doré dès 80 %. Pas de plancher en mètres.
+ */
+export const PARK_PINK_RATIO = 0.3;
+export const PARK_GOLD_RATIO = 0.8;
+
+export function parkStatus(ratio: number): StreetStatus | null {
+  return ratio >= PARK_GOLD_RATIO - 1e-9 ? 'gold' : ratio >= PARK_PINK_RATIO - 1e-9 ? 'pink' : null;
+}
+
+/** Masque cumulé d'un tronçon : un échantillon est fait si au moins une marche l'a fait. */
+export function unionMask(walks: SegmentWalks | undefined): string {
+  let out = '';
+  for (const [, mask] of Object.values(walks ?? {})) {
+    if (!out) { out = mask; continue; }
+    let m = '';
+    for (let i = 0; i < Math.max(out.length, mask.length); i++) m += out[i] === '1' || mask[i] === '1' ? '1' : '0';
+    out = m;
+  }
+  return out;
+}
+
+/** Part faite d'un masque (0 à 1). */
+export function maskShare(mask: string): number {
+  return mask.length ? [...mask].filter((c) => c === '1').length / mask.length : 0;
+}
+
 /** Calcule la couverture de toutes les rues touchées par au moins une marche (petits trous bouchés). */
 export function computeStreetCoverage(rawIn: RawCoverage, index: StreetIndex, streets: Streets): Map<number, StreetCoverage> {
   const raw = fillGaps(rawIn, index, streets);
@@ -151,7 +179,20 @@ export function computeStreetCoverage(rawIn: RawCoverage, index: StreetIndex, st
   }
   const out = new Map<number, StreetCoverage>();
   for (const [street, perWalkM] of perStreet) {
-    const lengthM = index.streets[street].lengthM;
+    const info = index.streets[street];
+    const lengthM = info.lengthM;
+    if (info.park) {
+      // Allées d'un parc : le cumul de toutes les marches.
+      let doneM = 0, lastAt: number | null = null, bestWalkId = '', best = -1;
+      for (const id of info.segmentIds) doneM += maskShare(unionMask(raw.segments[id])) * (streets.byId.get(id)?.lengthM ?? 0);
+      for (const [walkId, m] of perWalkM) {
+        if (m > best) { best = m; bestWalkId = walkId; }
+        lastAt = Math.max(lastAt ?? 0, raw.walkDates[walkId] ?? 0);
+      }
+      const status = lengthM > 0 ? parkStatus(doneM / lengthM) : null;
+      out.set(street, { street, status, lengthM, bestWalkId, bestM: doneM, perWalkM, passages: perWalkM.size, lastAt });
+      continue;
+    }
     let bestWalkId = '', bestM = -1, passages = 0, lastAt: number | null = null;
     for (const [walkId, m] of perWalkM) {
       if (m > bestM) { bestM = m; bestWalkId = walkId; }

@@ -10,7 +10,8 @@ import { coveredLinesOf } from '../replay/replay-plan';
 import { mergeLines } from './street-selection';
 import { MATCHER_ID, matchWalk } from './matcher';
 import { computeStreetCoverage, fillGaps, type RawCoverage, type StreetCoverage } from './street-coverage';
-import { STREET_INDEX_DEFAULTS, buildStreetIndex, type StreetIndex } from './street-index';
+import { STREET_INDEX_DEFAULTS, buildStreetIndex, type ParkAllees, type StreetIndex } from './street-index';
+import { parkAllees, type ParkFeature } from '../parks/park-progress';
 import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
@@ -39,6 +40,8 @@ export class CoverageStore {
   private readonly streets = signal<Streets | null>(null);
   /** Voies d'accompagnement précalculées (trottoirs.json), null si absentes ou périmées. */
   private sidePaths: SidePathsFile | null = null;
+  /** Allées de chaque parc (parcs.geojson), lues avec les rues. */
+  private parkAllees: ParkAllees[] = [];
   private readonly file = signal<CoverageFile | null>(null);
   private running: Promise<void> = Promise.resolve();
   private readonly recaps = inject(RecapStore);
@@ -50,7 +53,7 @@ export class CoverageStore {
     const streets = this.streets();
     if (!streets) return null;
     const sides = this.sidePaths ? decodeSidePaths(this.sidePaths, streets, STREET_INDEX_DEFAULTS.side) : null;
-    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides);
+    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, this.parkAllees);
   });
 
   /** Couverture complète, recalculée quand les marches ou les rues changent. */
@@ -78,7 +81,7 @@ export class CoverageStore {
     const names = new Set<string>();
     for (const cov of ctx?.byStreet.values() ?? []) {
       const info = ctx!.index.streets[cov.street];
-      if (!cov.status || !info.name) continue;
+      if (!cov.status || !info.name || info.park) continue;
       names.add(info.name);
       const coords = info.segmentIds.map((id) => ctx!.streets.byId.get(id)?.coords).filter((c) => !!c);
       for (const line of mergeLines(coords)) {
@@ -244,6 +247,11 @@ export class CoverageStore {
         this.sidePaths = await fetch('streets/trottoirs.json')
           .then((r) => (r.ok ? (r.json() as Promise<SidePathsFile>) : null))
           .catch(() => null);
+        // Parcs : leurs allées sont jugées à part (exception des parcs, street-index.ts).
+        const parks = await fetch('streets/parcs.geojson')
+          .then((r) => (r.ok ? (r.json() as Promise<{ features: ParkFeature[] }>) : null))
+          .catch(() => null);
+        this.parkAllees = (parks?.features ?? []).map((f) => ({ id: f.properties.id, name: f.properties.name, segmentIds: parkAllees(f.properties, streets) }));
         this.streets.set(streets);
         return streets;
       });

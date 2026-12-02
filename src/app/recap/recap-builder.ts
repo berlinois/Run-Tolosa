@@ -4,7 +4,7 @@ import { computeStreetCoverage, type RawCoverage } from '../streets/street-cover
 import type { StreetIndex } from '../streets/street-index';
 import type { Streets } from '../streets/streets';
 import { pickFunFact, pickRecord, type FunContext } from './fun-facts';
-import type { WalkRecap } from './recap.model';
+import type { ParkChanges, WalkRecap } from './recap.model';
 
 export interface RecapInputs {
   walk: Walk;
@@ -24,7 +24,7 @@ export interface RecapInputs {
 /** Part de Toulouse parcourue : mètres faits (meilleure marche) des rues colorées / longueur totale du réseau. */
 function toulouseShare(raw: RawCoverage, streets: Streets, index: StreetIndex, totalM: number): number {
   let done = 0;
-  for (const cov of computeStreetCoverage(raw, index, streets).values()) if (cov.status) done += cov.bestM;
+  for (const cov of computeStreetCoverage(raw, index, streets).values()) if (cov.status && !index.streets[cov.street].park) done += cov.bestM;
   return totalM > 0 ? done / totalM : 0;
 }
 
@@ -50,10 +50,18 @@ export function buildRecap(i: RecapInputs): WalkRecap {
   const after = computeStreetCoverage(i.after, index, streets);
 
   let noneToPink = 0, noneToGold = 0, pinkToGold = 0, goldTotal = 0;
+  const parks: ParkChanges = { np: 0, pg: 0, ng: 0 };
   const newGoldLengths: { name: string; lengthM: number }[] = [];
   for (const [street, cov] of after) {
-    if (cov.status === 'gold') goldTotal++;
     const was = before.get(street)?.status ?? null;
+    // Allées d'un parc : compteur des parcs, jamais celui des rues.
+    if (index.streets[street].park) {
+      if (!was && cov.status === 'pink') parks.np++;
+      if (!was && cov.status === 'gold') parks.ng++;
+      if (was === 'pink' && cov.status === 'gold') parks.pg++;
+      continue;
+    }
+    if (cov.status === 'gold') goldTotal++;
     const name = index.streets[street].name;
     if (!was && cov.status === 'pink') noneToPink++;
     if (!was && cov.status === 'gold') noneToGold++;
@@ -68,7 +76,8 @@ export function buildRecap(i: RecapInputs): WalkRecap {
     const r = walks[walk.id]?.[0];
     if (r === undefined || r < 0.3) continue;
     const name = streets.byId.get(segId)?.name;
-    if (name) streetNames.add(name);
+    const st = index.streetOf.get(segId);
+    if (name && (st === undefined || !index.streets[st].park)) streetNames.add(name);
     const q = i.quartierOf.get(segId);
     if (q) quartierHits.set(q, (quartierHits.get(q) ?? 0) + 1);
   }
@@ -87,7 +96,7 @@ export function buildRecap(i: RecapInputs): WalkRecap {
     for (const s of streets.segments) {
       if (i.quartierOf.get(s.id) !== quartiers[0] || !s.name) continue;
       const st = index.streetOf.get(s.id);
-      if (st !== undefined) inQuartier.add(st);
+      if (st !== undefined && !index.streets[st].park) inQuartier.add(st);
     }
     let remaining = 0;
     for (const st of inQuartier) if (after.get(st)?.status !== 'gold') remaining++;
@@ -95,7 +104,8 @@ export function buildRecap(i: RecapInputs): WalkRecap {
   }
 
   // Réseau compté : sans les petits chemins sans nom retirés (minor).
-  const totalM = index.streets.reduce((s, x) => s + (x.minor ? 0 : x.lengthM), 0);
+  // Sans les allées des parcs non plus (elles ont leur propre suivi).
+  const totalM = index.streets.reduce((s, x) => s + (x.minor || x.park ? 0 : x.lengthM), 0);
   const toulouseBefore = toulouseShare(i.before, streets, index, totalM);
   const toulouseAfter = toulouseShare(i.after, streets, index, totalM);
 
@@ -145,6 +155,7 @@ export function buildRecap(i: RecapInputs): WalkRecap {
     noneToPink,
     noneToGold,
     pinkToGold,
+    parks,
     quartiers,
     newQuartiers,
     toulouseBefore,

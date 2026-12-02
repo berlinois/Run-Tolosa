@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { recapDistance, recapDuration } from '../recap/recap-format';
 import { WalkEndService } from '../recap/walk-end.service';
 import type { WalkRecap } from '../recap/recap.model';
-import { COLORS, KINDS } from '../replay/replay-overlay';
-import type { PopKind } from '../replay/replay-plan';
+import { COLORS, countersOf, type Counter } from '../replay/replay-overlay';
 import { TreasureStore } from '../treasures/treasure.store';
 import { WalksUiService } from '../walks/walks-ui.service';
 import { formatDistance, formatDuration } from './track-geo';
@@ -40,10 +39,10 @@ import { TrackingStore } from './tracking.store';
               </div>
               <!-- Mêmes indicateurs que pendant « Revivre la marche ». -->
               <div class="pills">
-                @for (k of kinds; track k.key) {
+                @for (k of counters(r); track k.id) {
                   <div class="pill">
-                    <span class="ico"><i [style.background]="colors[k.from][0]"></i>›<i [style.background]="colors[k.to][0]"></i></span>
-                    <b>+{{ count(r, k.key) }}</b>
+                    <span class="ico">@if (k.park) { 🌳 }<i [style.background]="colors[k.from][0]"></i>›<i [style.background]="colors[k.to][0]"></i></span>
+                    <b>+{{ k.count }}</b>
                     <small>{{ k.label }}</small>
                   </div>
                 }
@@ -121,8 +120,8 @@ import { TrackingStore } from './tracking.store';
     .eb { font-size: 18px; font-weight: 800; }
     .ehead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
     .ct { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 12px; white-space: nowrap; background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
-    .pills { display: flex; gap: 6px; margin-top: 8px; }
-    .pill { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f5f6f7; border-radius: 12px; padding: 6px 2px 5px; }
+    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+    .pill { flex: 0 0 calc((100% - 12px) / 3); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f5f6f7; border-radius: 12px; padding: 6px 2px 5px; }
     .ico { display: flex; align-items: center; gap: 3px; font-size: 10px; color: #90a4ae; }
     .ico i { display: inline-block; width: 14px; height: 5px; border-radius: 3px; }
     .pill b { font-size: 18px; line-height: 1.1; }
@@ -175,10 +174,10 @@ export class WalkControls {
     const id = this.walkEnd.bar()?.walkId;
     return id ? this.treasures.all().filter((t) => t.state.found?.walkId === id).length : 0;
   });
-  protected readonly kinds = KINDS;
   protected readonly colors = COLORS;
-  protected count(r: WalkRecap, k: PopKind): number {
-    return k === 'np' ? r.noneToPink : k === 'pg' ? r.pinkToGold : r.noneToGold;
+  /** Les 3 compteurs des rues, plus ceux des parcs qui valent au moins 1. */
+  protected counters(r: WalkRecap): Counter[] {
+    return countersOf({ np: r.noneToPink, pg: r.pinkToGold, ng: r.noneToGold }, r.parks);
   }
   protected readonly endDuration = recapDuration;
   protected readonly endDistance = recapDistance;

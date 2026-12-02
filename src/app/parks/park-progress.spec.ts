@@ -15,14 +15,31 @@ describe('parkProgress', () => {
     const raw: RawCoverage = { walkDates: { w1: 1, w2: 2 }, segments: { a: { w1: [0.5, half], w2: [0.5, otherHalf] }, b: { w2: [1, full] } } };
     const p = parkProgress(park, raw, streets);
     expect(p.doneM).toBeCloseTo(200);
-    expect(p.validated).toBe(true); // 200 / 400 = 50 %
+    expect(p.status).toBe('pink'); // 50 % : rose (30 %), pas encore doré (80 %)
+    expect(p.validated).toBe(false);
   });
 
-  it('moins de la moitié des allées : pas validé', () => {
-    const raw: RawCoverage = { walkDates: { w1: 1 }, segments: { a: { w1: [1, full] }, b: { w1: [0.5, half] }, c: { w1: [0, none] } } };
+  it('moins de 30 % des allées : pas de couleur', () => {
+    const raw: RawCoverage = { walkDates: { w1: 1 }, segments: { a: { w1: [1, full] } } };
+    expect(parkProgress(park, raw, streets).status).toBeNull();
+  });
+
+  it('80 % des allées, en plusieurs marches : doré, parc validé', () => {
+    const raw: RawCoverage = {
+      walkDates: { w1: 1, w2: 2 },
+      segments: { a: { w1: [1, full] }, b: { w1: [1, full] }, c: { w2: [1, full] }, d: { w2: [0.2, '1'.repeat(2) + '0'.repeat(8)] } },
+    };
     const p = parkProgress(park, raw, streets);
-    expect(p.ratio).toBeCloseTo(0.375);
-    expect(p.validated).toBe(false);
+    expect(p.ratio).toBeCloseTo(0.8);
+    expect(p.status).toBe('gold');
+    expect(p.validated).toBe(true);
+  });
+
+  it("une vraie rue qui traverse le parc n'est pas une allée", () => {
+    const road: StreetSegment = { ...seg('r', 100, 1.44), highway: 'residential', name: 'Rue du Parc' };
+    const st: Streets = { version: 't', segments: [...segs, road], byId: new Map([...segs, road].map((s) => [s.id, s])) };
+    const p = parkProgress({ ...park, segmentIds: [...park.segmentIds, 'r'] }, { walkDates: {}, segments: {} }, st);
+    expect(p.pathM).toBe(400);
   });
 
   it('allées pour la sélection : chaque tronçon, plus ses morceaux faits', () => {

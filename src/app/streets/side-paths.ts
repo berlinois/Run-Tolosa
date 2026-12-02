@@ -22,7 +22,7 @@ export const SIDE_PATH_OFF: SidePathOptions = { maxM: 0, angleDeg: 0, minShare: 
 export type SideMap = Map<string, ([string, number] | null)[]>;
 
 /** Voies qui peuvent être un trottoir ou une piste. */
-const PATHS = new Set(['footway', 'cycleway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
+export const PATHS = new Set(['footway', 'cycleway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 /** Voies « rue » qui peuvent avoir des trottoirs. */
 const ROADS = new Set(['primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street', 'road']);
 

@@ -19,6 +19,8 @@ export interface ReplayPop {
   lines: LngLat[][];
   /** Moment où la rue s'allume : position le long de la trace, de 0 (départ) à 1 (arrivée). */
   at: number;
+  /** Allées d'un parc (toutes s'allument ensemble, à la sortie du parc). */
+  park?: boolean;
 }
 
 export interface ReplayPlan {
@@ -29,6 +31,8 @@ export interface ReplayPlan {
   /** Rues qui changent de couleur, dans l'ordre de la marche. */
   pops: ReplayPop[];
   counts: Record<PopKind, number>;
+  /** Parcs qui changent de couleur (compteurs à part, montrés seulement s'ils valent au moins 1). */
+  parkCounts: Record<PopKind, number>;
 }
 
 export interface ReplayInputs {
@@ -96,13 +100,14 @@ export function buildReplayPlan(walkId: string, trace: LngLat[], ctx: ReplayInpu
   };
 
   const counts: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
+  const parkCounts: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
   const pops: ReplayPop[] = [];
   for (const [street, cov] of afterCov) {
     const was = beforeCov.get(street)?.status ?? null;
     const kind: PopKind | null = !was && cov.status === 'pink' ? 'np' : !was && cov.status === 'gold' ? 'ng' : was === 'pink' && cov.status === 'gold' ? 'pg' : null;
     if (!kind || !cov.status) continue;
-    counts[kind]++;
     const info = index.streets[street];
+    (info.park ? parkCounts : counts)[kind]++;
     const segs = info.segmentIds.map((id) => streets.byId.get(id)).filter((s) => !!s);
     // Moment : quand on a parcouru l'essentiel des morceaux de la rue faits pendant cette marche.
     const times: number[] = [];
@@ -115,11 +120,13 @@ export function buildReplayPlan(walkId: string, trace: LngLat[], ctx: ReplayInpu
       }
     }
     times.sort((a, b) => a - b);
-    const at = times.length ? times[Math.min(times.length - 1, Math.floor(times.length * DONE_SHARE))] : 1;
-    pops.push({ name: info.name, kind, status: cov.status, lines: mergeLines(segs.map((s) => s.coords)), at });
+    // Un parc s'allume à la fin du passage de la comète dans le parc (toutes ses allées d'un coup).
+    const share = info.park ? 1 : DONE_SHARE;
+    const at = times.length ? times[Math.min(times.length - 1, Math.floor(times.length * share))] : 1;
+    pops.push({ name: info.name, kind, status: cov.status, lines: mergeLines(segs.map((s) => s.coords)), at, ...(info.park ? { park: true } : {}) });
   }
   pops.sort((a, b) => a.at - b.at);
-  return { walkId, trace, before: coveredLinesOf(beforeCov, index, streets), pops, counts };
+  return { walkId, trace, before: coveredLinesOf(beforeCov, index, streets), pops, counts, parkCounts };
 }
 
 /** Durées de l'animation (secondes), et instant où chaque rue s'allume. */

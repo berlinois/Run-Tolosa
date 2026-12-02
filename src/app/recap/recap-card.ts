@@ -5,6 +5,7 @@ import { TreasureStore } from '../treasures/treasure.store';
 import { TreasureUiService } from '../treasures/treasure-ui.service';
 import type { WalkRecap } from './recap.model';
 import { recapDistance, recapDuration } from './recap-format';
+import { countersOf } from '../replay/replay-overlay';
 
 /**
  * Récapitulatif de fin de marche, à deux niveaux (maquettes E1 / E2) : une feuille compacte
@@ -43,6 +44,9 @@ import { recapDistance, recapDuration } from './recap-format';
           <div class="tile gold"><div class="n">+{{ r.noneToGold }}</div><div class="l">{{ r.noneToGold > 1 ? 'rues' : 'rue' }}<br />validée{{ r.noneToGold > 1 ? 's' : '' }}</div></div>
           <div class="tile up"><div class="n">+{{ r.pinkToGold }}</div><div class="l">rose<br />→ or</div></div>
           <div class="tile tr"><div class="n">💎 {{ found().length }}</div><div class="l">trésor{{ found().length > 1 ? 's' : '' }}<br />trouvé{{ found().length > 1 ? 's' : '' }}</div></div>
+          @for (p of parkChanges(); track p.id) {
+            <div class="tile park"><div class="n">🌳 +{{ p.count }}</div><div class="l">{{ p.label }}</div></div>
+          }
         </div>
         @if (r.record; as rec) {
           <div class="fact record"><span class="emo">{{ rec.icon }}</span><span><b>Record !</b> {{ rec.text }}</span></div>
@@ -60,6 +64,9 @@ import { recapDistance, recapDuration } from './recap-format';
           <div><b>+{{ r.noneToGold }}</b><span>{{ r.noneToGold > 1 ? 'rues validées' : 'rue validée' }} du premier coup</span></div>
           <div><b>+{{ r.pinkToGold }}</b><span>{{ r.pinkToGold > 1 ? 'rues passées' : 'rue passée' }} du rose à l'or</span></div>
           <div><b>+{{ pct(r.toulouseAfter - r.toulouseBefore) }} %</b><span>de Toulouse (total {{ pct(r.toulouseAfter) }} %)</span></div>
+          @for (p of parkChanges(); track p.id) {
+            <div><b>🌳 +{{ p.count }}</b><span>{{ p.label }}{{ p.kind === 'pg' ? ' (rose → or)' : '' }}</span></div>
+          }
         </div>
 
         <div class="sec">💎 TRÉSORS</div>
@@ -132,6 +139,7 @@ import { recapDistance, recapDuration } from './recap-format';
     .pink { background: #fde7ef; color: #a3305a; } .gold { background: #fff4cf; color: #7a5600; }
     .up { background: linear-gradient(135deg, #fde7ef, #fff4cf); color: #6d3b12; }
     .tr { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
+    .park { background: #e3f1e6; color: #095228; }
     .fact { display: flex; gap: 10px; align-items: flex-start; margin: 8px 14px 0; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; }
     .fact .emo { font-size: 20px; line-height: 1; }
     .record { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
@@ -174,6 +182,8 @@ export class RecapCard {
   protected readonly expanded = signal(false);
   private readonly treasures = inject(TreasureStore);
   protected readonly ui = inject(TreasureUiService);
+  /** Parcs qui ont changé de couleur pendant la marche (rien si aucun). */
+  protected readonly parkChanges = computed(() => countersOf({ np: 0, pg: 0, ng: 0 }, this.recap().parks).filter((c) => c.park));
   /** Trésors trouvés pendant cette marche, et ceux frôlés sans être vus. */
   protected readonly found = computed(() => this.treasures.all().filter((t) => t.state.found?.walkId === this.recap().walkId));
   protected readonly missed = computed(() => this.treasures.all().filter((t) => !t.state.found && t.state.graze?.walkId === this.recap().walkId));

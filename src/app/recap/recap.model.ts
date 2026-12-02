@@ -15,6 +15,11 @@ export interface WalkRecap {
   noneToPink: number;
   noneToGold: number;
   pinkToGold: number;
+  /**
+   * Parcs passés de rien → rose (np), rose → doré (pg), rien → doré (ng), comptés à part des rues.
+   * Absent sur les récaps d'avant l'exception des parcs (02/12/2026).
+   */
+  parks?: ParkChanges;
   /** Petits quartiers traversés, et ceux où tu n'étais jamais passé. */
   quartiers: string[];
   newQuartiers: string[];
@@ -27,6 +32,12 @@ export interface WalkRecap {
   fun: FunFact;
   /** Déjà affiché à l'écran. */
   shown: boolean;
+}
+
+export interface ParkChanges {
+  np: number;
+  pg: number;
+  ng: number;
 }
 
 export type FunFamily = 'equivalence' | 'defi' | 'record' | 'cumul' | 'rues';

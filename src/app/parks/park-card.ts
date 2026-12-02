@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { PARK_DONE_RATIO, type ParkProgress } from './park-progress';
+import { PARK_GOLD_RATIO, PARK_PINK_RATIO } from '../streets/street-coverage';
+import type { ParkProgress } from './park-progress';
 
 /** Carte compacte en bas de l'écran : avancement du parc sélectionné. */
 @Component({
@@ -11,7 +12,7 @@ import { PARK_DONE_RATIO, type ParkProgress } from './park-progress';
       <div class="head">
         <div class="title">
           <strong>{{ p.name || 'Parc sans nom' }}</strong>
-          @if (p.validated) { <span class="badge">✓ Validé</span> }
+          @if (p.status === 'gold') { <span class="badge">✓ Doré</span> } @else if (p.status === 'pink') { <span class="badge pink">En cours</span> }
         </div>
         <button type="button" class="close" (click)="closed.emit()" aria-label="Fermer">✕</button>
       </div>
@@ -24,7 +25,9 @@ import { PARK_DONE_RATIO, type ParkProgress } from './park-progress';
         <span class="muted">{{ m(p.doneM) }} / {{ m(p.pathM) }}</span>
       </div>
       <div class="hint">
-        @if (p.validated) { Parc validé en entier 🌳 } @else { Encore {{ m(left()) }} d'allées pour le valider (50 %) }
+        @if (p.status === 'gold') { Parc validé en entier 🌳 }
+        @else if (p.status === 'pink') { Encore {{ m(left(gold)) }} d'allées pour le passer en doré (80 %) }
+        @else { Encore {{ m(left(pink)) }} d'allées pour le passer en rose (30 %) }
       </div>
     </div>
   `,
@@ -38,6 +41,7 @@ import { PARK_DONE_RATIO, type ParkProgress } from './park-progress';
     .head { display: flex; align-items: flex-start; gap: 8px; }
     .title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
     .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #095228; color: #fff; }
+    .badge.pink { background: #EC6A9C; }
     .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
     .bar { position: relative; height: 8px; margin-top: 10px; border-radius: 4px; background: #eceff1; }
     .bar .done { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #43A047; }
@@ -50,14 +54,16 @@ import { PARK_DONE_RATIO, type ParkProgress } from './park-progress';
 export class ParkCard {
   readonly park = input.required<ParkProgress>();
   readonly closed = output<void>();
-  protected readonly goal = PARK_DONE_RATIO * 100;
+  protected readonly goal = PARK_GOLD_RATIO * 100;
+  protected readonly gold = PARK_GOLD_RATIO;
+  protected readonly pink = PARK_PINK_RATIO;
 
   protected pct(): number {
     return Math.min(100, Math.round(this.park().ratio * 100));
   }
-  protected left(): number {
+  protected left(ratio: number): number {
     const p = this.park();
-    return Math.max(0, p.pathM * PARK_DONE_RATIO - p.doneM);
+    return Math.max(0, p.pathM * ratio - p.doneM);
   }
   protected m(v: number): string {
     return v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(v)} m`;

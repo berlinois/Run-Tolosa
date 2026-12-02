@@ -217,7 +217,7 @@ src/app/
     side-paths.ts          trottoirs et pistes le long d'une rue ✅
     big-district-names.ts  nom court des 20 grands quartiers     ✅
   parks/
-    park-progress.ts       avancement d'un parc (cumul), allées  ✅
+    park-progress.ts       avancement d'un parc (cumul), allées  ✅ (exception des parcs 🧪)
     park-card.ts           carte « avancement d'un parc »        ✅
   map/map.ts               carte MapLibre + calques de l'appli   ✅
   map/basemaps.ts          fonds : OpenFreeMap + IGN (WMTS)      ✅
@@ -273,11 +273,13 @@ scripts/
 
 `scripts/extract-parks.mjs` (workflow d'extraction, option `parcs`) récupère les `leisure=park` de la commune. Il garde ceux qui contiennent au moins 150 m de tronçons du référentiel : un tronçon appartient au parc si son milieu est dans le contour. Le fichier produit, `public/streets/parcs.geojson`, contient le contour, la longueur des allées (`pathM`) et la liste `segmentIds`.
 
-`parks/park-progress.ts` calcule l'avancement d'un parc :
+**Allées** d'un parc (`parkAllees`) : ses tronçons de voies piétonnes (`PATHS` de `side-paths.ts` : footway, path, cycleway, pedestrian, steps…), nommés ou non. Une vraie rue qui traverse le parc n'en fait pas partie.
 
-- masque cumulé de chaque tronçon (OU des masques de toutes les marches) ;
-- somme des mètres faits, divisée par `pathM` ;
-- validé à partir de 50 %.
+**Exception des parcs** (02/12/2026) : `CoverageStore` charge `parcs.geojson` avec les rues et passe les allées à `buildStreetIndex`. Les allées de chaque parc y forment **une seule « rue »** (`StreetInfo.park` = id du parc), à part de tout le reste : ni regroupement avec d'autres tronçons, ni minimum `minPathM`, ni rattachement, ni voie d'accompagnement (elles sont retirées de `sides`). `computeStreetCoverage` juge cette « rue » sur le **cumul** des marches (`unionMask`) : rose dès 30 %, doré dès 80 % (`parkStatus`). Comme pour une rue, tous ses tronçons prennent sa couleur.
+
+Ces « rues » de parc sont exclues de tout ce qui compte des rues : compteurs du récap (comptés à part dans `WalkRecap.parks`), % des quartiers (`district-stats.ts`), part de Toulouse, records et stats rigolotes, noms écrits sur la carte. Dans « Revivre la marche », elles ont leurs propres compteurs (`ReplayPlan.parkCounts`, montrés seulement s'ils valent au moins 1) et s'allument au dernier passage de la trace dans le parc.
+
+`parks/park-progress.ts` calcule la même chose pour la fiche du parc et le mode Parcs (masque cumulé, somme des mètres faits / longueur des allées, `parkStatus`). Le parc est teinté en vert dès qu'il est rose ou doré.
 
 Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées aux Argoulets) se fait en plusieurs sorties.
 

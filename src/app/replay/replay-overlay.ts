@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRender, computed, input, output, viewChild } from '@angular/core';
 import type { Map as MlMap } from 'maplibre-gl';
 import { HIGHLIGHT_SCALE, POP_S, replayTimeline, type PopKind, type ReplayPlan } from './replay-plan';
 
@@ -9,6 +9,31 @@ export const KINDS: { key: PopKind; from: 'none' | 'pink'; to: 'pink' | 'gold'; 
   { key: 'pg', from: 'pink', to: 'gold', label: "passées à l'or" },
   { key: 'ng', from: 'none', to: 'gold', label: "validées d'un coup" },
 ];
+
+/** Un compteur : les 3 des rues, toujours ; ceux des parcs (🌳), seulement s'ils valent au moins 1. */
+export interface Counter {
+  id: string;
+  kind: PopKind;
+  park: boolean;
+  from: 'none' | 'pink';
+  to: 'pink' | 'gold';
+  label: string;
+  count: number;
+}
+
+/** Libellé d'un compteur de parcs : « parc rose », « parcs dorés »… */
+function parkLabel(to: 'pink' | 'gold', n: number): string {
+  return `parc${n > 1 ? 's' : ''} ${to === 'gold' ? 'doré' : 'rose'}${n > 1 ? 's' : ''}`;
+}
+
+export function countersOf(streets: Record<PopKind, number>, parks: Partial<Record<PopKind, number>> | undefined): Counter[] {
+  const out: Counter[] = KINDS.map((k) => ({ id: k.key, kind: k.key, park: false, from: k.from, to: k.to, label: k.label, count: streets[k.key] }));
+  for (const k of KINDS) {
+    const n = parks?.[k.key] ?? 0;
+    if (n > 0) out.push({ id: `p${k.key}`, kind: k.key, park: true, from: k.from, to: k.to, label: parkLabel(k.to, n), count: n });
+  }
+  return out;
+}
 const COMET = '#7C4DFF';
 /** Trace réelle laissée par la comète : le bleu de la marche en cours (clair sur fond sombre). */
 const TRAIL = ['#1E88E5', '#4FC3F7'] as const;
@@ -29,10 +54,10 @@ type Px = [number, number];
   template: `
     <canvas #canvas></canvas>
     <div class="pills" #pills>
-      @for (k of kinds; track k.key) {
+      @for (k of counters(); track k.id) {
         <div class="pill">
-          <span class="ico"><i [style.background]="colors[k.from][0]"></i>›<i [style.background]="colors[k.to][0]"></i></span>
-          <b [attr.data-kind]="k.key">+0</b>
+          <span class="ico">@if (k.park) { 🌳 }<i [style.background]="colors[k.from][0]"></i>›<i [style.background]="colors[k.to][0]"></i></span>
+          <b [attr.data-kind]="k.id">+0</b>
           <small>{{ k.label }}</small>
         </div>
       }
@@ -43,7 +68,7 @@ type Px = [number, number];
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .pills {
       position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 100px);
-      display: flex; justify-content: center; gap: 8px; transition: opacity .4s;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; transition: opacity .4s;
     }
     .pill {
       display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 0 1 112px;
@@ -61,8 +86,9 @@ export class ReplayOverlay implements OnDestroy {
   readonly dark = input(false);
   readonly done = output<void>();
 
-  protected readonly kinds = KINDS;
   protected readonly colors = COLORS;
+  /** Compteurs de l'animation (ceux des parcs seulement si la marche en a changé un). */
+  protected readonly counters = computed(() => countersOf(this.plan().counts, this.plan().parkCounts));
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly pills = viewChild.required<ElementRef<HTMLDivElement>>('pills');
   private frame = 0;
@@ -112,10 +138,13 @@ export class ReplayOverlay implements OnDestroy {
     const z = map.getZoom();
     const w = lineWidth(z, 6), wc = lineWidth(z, 8);
     const dark = this.dark();
-    const counters = new Map<PopKind, HTMLElement>();
-    for (const el of this.pills().nativeElement.querySelectorAll<HTMLElement>('b[data-kind]')) counters.set(el.dataset['kind'] as PopKind, el);
-    const shown: Record<PopKind, number> = { np: -1, pg: -1, ng: -1 };
-    const lastStyle: Record<PopKind, string> = { np: '', pg: '', ng: '' };
+    // Compteurs : « np », « pg », « ng » pour les rues, « pnp »… pour les parcs.
+    const list = this.counters();
+    const counters = new Map<string, HTMLElement>();
+    for (const el of this.pills().nativeElement.querySelectorAll<HTMLElement>('b[data-kind]')) counters.set(el.dataset['kind']!, el);
+    const shown = new Map<string, number>();
+    const lastStyle = new Map<string, string>();
+    const keyOf = (p: { kind: PopKind; park?: boolean }) => `${p.park ? 'p' : ''}${p.kind}`;
 
     const drawStreet = (ctx: CanvasRenderingContext2D, p: (typeof pops)[number], local: number) => {
       const reveal = easeOut(local / 0.3);
@@ -145,13 +174,14 @@ export class ReplayOverlay implements OnDestroy {
     const draw = (t: number) => {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
-      const counts: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
-      const bump: Record<PopKind, number> = { np: 0, pg: 0, ng: 0 };
+      const counts = new Map<string, number>();
+      const bump = new Map<string, number>();
       for (const p of pops) {
         const local = t - p.t0;
         if (local < 0) continue;
-        counts[p.kind]++;
-        bump[p.kind] = Math.max(bump[p.kind], 1 - local / 0.35);
+        const key = keyOf(p);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        bump.set(key, Math.max(bump.get(key) ?? 0, 1 - local / 0.35));
         if (p.done) continue;
         if (local > 1) {
           drawStreet(gs, p, 10); // état final, une fois pour toutes
@@ -182,17 +212,18 @@ export class ReplayOverlay implements OnDestroy {
       }
       this.drawComet(g, glowSprite, trace, t, tl.start, tl.travel);
       // Compteurs : un petit bond et la couleur de la rue à chaque nouvelle rue.
-      for (const k of KINDS) {
-        const el = counters.get(k.key);
+      for (const k of list) {
+        const el = counters.get(k.id);
         if (!el) continue;
-        if (shown[k.key] !== counts[k.key]) {
-          el.textContent = `+${counts[k.key]}`;
-          shown[k.key] = counts[k.key];
+        const n = counts.get(k.id) ?? 0;
+        if (shown.get(k.id) !== n) {
+          el.textContent = `+${n}`;
+          shown.set(k.id, n);
         }
-        const b = Math.max(0, bump[k.key]);
+        const b = Math.max(0, bump.get(k.id) ?? 0);
         const style = `${(1 + 0.45 * Math.sin(Math.PI * b) * b).toFixed(3)}|${b > 0 ? COLORS[k.to][1] : ''}`;
-        if (style === lastStyle[k.key]) continue;
-        lastStyle[k.key] = style;
+        if (style === lastStyle.get(k.id)) continue;
+        lastStyle.set(k.id, style);
         const [scale, color] = style.split('|');
         el.style.transform = `scale(${scale})`;
         el.style.color = color;
