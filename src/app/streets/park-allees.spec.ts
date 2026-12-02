@@ -40,3 +40,25 @@ describe('exception des parcs', () => {
     expect(computeStreetCoverage(two, index, streets).get(parkStreet)?.status).toBe('gold');
   });
 });
+
+describe('terrains fermés au public', () => {
+  // Une rue, un trottoir qui la longe et une allée interne de 120 m, tous deux dans le terrain.
+  const rue = seg('r', 1.41, 43.61, 200, 'residential', 'Avenue de Rangueil');
+  const trottoir = seg('t', 1.41, 43.61008, 200);
+  const interne = seg('i', 1.42, 43.62, 120);
+  const segs = [rue, trottoir, interne];
+  const st: Streets = { version: 't', segments: segs, byId: new Map(segs.map((s) => [s.id, s])) };
+  const index = buildStreetIndex(st, STREET_INDEX_DEFAULTS, null, [], new Set(['t', 'i']));
+
+  it("une allée interne n'est plus une rue (ni colorée ni comptée)", () => {
+    expect(index.streets[index.streetOf.get('i')!].minor).toBe(true);
+    expect(index.streets[index.streetOf.get('r')!].minor).toBe(false);
+  });
+
+  it('un chemin retiré qui longe une rue reste son trottoir : le marcher compte pour elle', () => {
+    expect(index.sides.has('t')).toBe(true);
+    const n = 50;
+    const raw: RawCoverage = { walkDates: { w1: 1 }, segments: { t: { w1: [1, '1'.repeat(n)] } } };
+    expect(computeStreetCoverage(raw, index, st).get(index.streetOf.get('r')!)?.status).toBe('gold');
+  });
+});

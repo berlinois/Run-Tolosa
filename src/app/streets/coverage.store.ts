@@ -15,6 +15,13 @@ import { parkAllees, type ParkFeature } from '../parks/park-progress';
 import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
+/** terrains.json (scripts/extract-closed-grounds.mjs) : tronçon → indice de sa catégorie. */
+interface ClosedGroundsFile {
+  version: string;
+  categories: { id: string; label: string; kind: 'ferme' | 'chemins' }[];
+  segments: Record<string, number>;
+}
+
 /** coverage.json : données DÉRIVÉES des traces, recalculables à tout moment. */
 interface CoverageFile extends RawCoverage {
   /** Algo + version des rues : s'il change, tout est recalculé depuis les traces. */
@@ -42,6 +49,8 @@ export class CoverageStore {
   private sidePaths: SidePathsFile | null = null;
   /** Allées de chaque parc (parcs.geojson), lues avec les rues. */
   private parkAllees: ParkAllees[] = [];
+  /** Tronçons des terrains fermés au public (terrains.json), lus avec les rues. */
+  private closed: ReadonlySet<string> = new Set();
   private readonly file = signal<CoverageFile | null>(null);
   private running: Promise<void> = Promise.resolve();
   private readonly recaps = inject(RecapStore);
@@ -53,7 +62,7 @@ export class CoverageStore {
     const streets = this.streets();
     if (!streets) return null;
     const sides = this.sidePaths ? decodeSidePaths(this.sidePaths, streets, STREET_INDEX_DEFAULTS.side) : null;
-    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, this.parkAllees);
+    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, this.parkAllees, this.closed);
   });
 
   /** Couverture complète, recalculée quand les marches ou les rues changent. */
@@ -251,6 +260,11 @@ export class CoverageStore {
         const parks = await fetch('streets/parcs.geojson')
           .then((r) => (r.ok ? (r.json() as Promise<{ features: ParkFeature[] }>) : null))
           .catch(() => null);
+        // Terrains fermés au public : tronçons retirés (scripts/extract-closed-grounds.mjs).
+        const closed = await fetch('streets/terrains.json')
+          .then((r) => (r.ok ? (r.json() as Promise<ClosedGroundsFile>) : null))
+          .catch(() => null);
+        this.closed = new Set(closed && closed.version === streets.version ? Object.keys(closed.segments) : []);
         this.parkAllees = (parks?.features ?? []).map((f) => ({ id: f.properties.id, name: f.properties.name, segmentIds: parkAllees(f.properties, streets) }));
         this.streets.set(streets);
         return streets;

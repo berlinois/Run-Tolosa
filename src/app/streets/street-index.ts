@@ -7,8 +7,8 @@ export interface StreetInfo {
   segmentIds: string[];
   lengthM: number;
   /**
-   * Petit chemin sans nom (bout de trottoir, de piste cyclable, marches…) : ni coloré,
-   * ni compté comme une rue. Ses tronçons servent encore aux parcs.
+   * Petit chemin sans nom (bout de trottoir, de piste cyclable, marches…), ou voie d'un terrain
+   * fermé au public (terrains.json) : ni coloré, ni compté comme une rue.
    */
   minor: boolean;
   /**
@@ -74,6 +74,7 @@ export function buildStreetIndex(
   opts: StreetIndexOptions = STREET_INDEX_DEFAULTS,
   precomputedSides?: SideMap | null,
   parks: readonly ParkAllees[] = [],
+  closed: ReadonlySet<string> = new Set(),
 ): StreetIndex {
   const segs = streets.segments;
   // Allées des parcs : à part, regroupées par parc à la fin.
@@ -86,7 +87,10 @@ export function buildStreetIndex(
   // Trottoirs et pistes le long d'une rue : à part, cachés ; leur parcours compte pour la rue.
   // Une allée de parc n'est jamais le trottoir d'une rue.
   const sides: SideMap = new Map([...(precomputedSides ?? findSidePaths(streets, opts.side))].filter(([id]) => !parkOf.has(id)));
-  const isSide = segs.map((s) => sides.has(s.id) || parkOf.has(s.id));
+  // Terrains fermés au public (terrains.json) : tronçons à part, jamais une rue. S'ils longent une
+  // rue, ils restent ses trottoirs (sides) : les marcher compte pour elle.
+  const isClosed = segs.map((s) => closed.has(s.id) && !parkOf.has(s.id));
+  const isSide = segs.map((s, i) => sides.has(s.id) || parkOf.has(s.id) || isClosed[i]);
   const union0 = union;
   const unionNoSide = (a: number, b: number) => { if (!isSide[a] && !isSide[b]) union0(a, b); };
 
@@ -194,7 +198,7 @@ export function buildStreetIndex(
   });
   for (const st of out) {
     if (st.park) continue;
-    st.minor = (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
+    st.minor = st.segmentIds.some((id) => closed.has(id)) || (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
   }
   return { streets: out, streetOf, sides };
 }

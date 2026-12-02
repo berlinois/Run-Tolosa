@@ -73,15 +73,15 @@ jobs:
         if: ${{ inputs.what == 'streetart' }}
         run: node scripts/probe-street-art.mjs
 
-      - name: Terrains fermés au public (sonde, lecture seule)
-        if: ${{ inputs.what == 'terrains' }}
-        run: node scripts/probe-closed-grounds.mjs
+      - name: Terrains fermés au public (après les rues et les parcs)
+        if: ${{ inputs.what == 'tout' || inputs.what == 'terrains' }}
+        run: node scripts/extract-closed-grounds.mjs
 
       # Même si une étape a échoué : le cache des trésors (réponses déjà obtenues) est gardé.
       - name: Commit du référentiel
         if: ${{ always() }}
         run: |
-          if [ -z "$(git status --porcelain public/streets public/tresors docs/tresors-cache.json docs/tresors-sonde.json docs/street-art-sonde.json docs/terrains-sonde.json)" ]; then
+          if [ -z "$(git status --porcelain public/streets public/tresors docs/tresors-cache.json docs/tresors-sonde.json docs/street-art-sonde.json)" ]; then
             echo "Aucun changement"; exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -91,7 +91,6 @@ jobs:
           [ -f docs/tresors-cache.json ] && git add docs/tresors-cache.json
           [ -f docs/tresors-sonde.json ] && git add docs/tresors-sonde.json
           [ -f docs/street-art-sonde.json ] && git add docs/street-art-sonde.json
-          [ -f docs/terrains-sonde.json ] && git add docs/terrains-sonde.json
           git commit -m "Référentiel OSM de Toulouse régénéré [skip ci]"
           git pull --rebase --quiet
           git push
