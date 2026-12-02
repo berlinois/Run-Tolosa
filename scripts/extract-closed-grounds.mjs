@@ -6,7 +6,8 @@
 // Un tronçon est « dans » un terrain si son milieu est dans le contour. Deux sortes de terrains :
 //  - sites fermés : on retire les chemins ET les rues internes (une rue qui ressort du terrain,
 //    même nom hors du contour, ou une grande route, reste) ;
-//  - chemins seulement : on retire les chemins (footway, path…), les vraies rues restent.
+//  - chemins seulement : on retire les chemins sans nom (footway, path…), les vraies rues et les
+//    chemins nommés (passerelle, promenade, chemin de halage) restent.
 // Les campus universitaires (amenity=university) restent ouverts. Les allées des parcs gardent
 // leur propre règle (exception des parcs) et ne sont jamais retirées ici.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -138,7 +139,9 @@ for (const [ci, [id, label, selectors, kind, filter]] of CATEGORIES.entries()) {
     let here = 0;
     for (const s of segs) {
       if (removed[s.id] !== undefined || parkSegs.has(s.id) || !inside(s)) continue;
-      let drop = PATHS.has(s.highway);
+      // Un chemin nommé reste dans un terrain « chemins seulement » (passerelle, promenade, chemin
+      // de halage : publics) ; ses trottoirs nommés comme la rue comptent déjà pour elle.
+      let drop = PATHS.has(s.highway) && (kind === 'ferme' || !s.name);
       // Site fermé : une rue interne aussi, sauf grande route ou rue qui ressort du terrain.
       if (!drop && kind === 'ferme' && !MAJOR.has(s.highway)) drop = !s.name || (byName.get(s.name) ?? []).every((o) => inside(o));
       if (!drop) continue;
