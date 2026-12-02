@@ -41,6 +41,12 @@ try {
   cache = { osm: {}, wiki: {}, search: {}, ...JSON.parse(readFileSync(CACHE_PATH, 'utf8')) };
 } catch { /* premier passage */ }
 const saveCache = () => writeFileSync(CACHE_PATH, JSON.stringify(cache));
+// v2 : les « pas d'article » obtenus avant la gestion de la continuation de l'API (extraits manquants
+// dans un lot) peuvent être faux : on les redemande une fois.
+if ((cache.wikiV ?? 1) < 2) {
+  for (const sec of ['wiki', 'search']) for (const [k, v] of Object.entries(cache[sec] ?? {})) if (v.none) delete cache[sec][k];
+  cache.wikiV = 2;
+}
 /**
  * Tous les objets OSM utiles. Ce qui est déjà en cache (par famille, ou la requête complète) est
  * réutilisé tel quel ; seules les familles manquantes sont demandées, en UNE requête.
@@ -141,7 +147,7 @@ export const FAMILIES = [
     id: 'place', name: 'Grandes places', icon: '⬜', q: 'nwr(area.t)["place"="square"]["name"];nwr(area.t)["name"~"^Place "]["wikidata"];nwr(area.t)["name"~"^Place "]["wikipedia"];',
     match: (t) => (t.place === 'square' && !!t.name) || (/^Place /.test(t.name ?? '') && !!(t.wikidata || t.wikipedia)),
     // Les vraies places connues : une « Place … » qui a sa fiche Wikidata / Wikipédia (pas les cours, parvis, petits espaces).
-    keep: (t) => /^Place /.test(t.name) && !!(t.wikidata || t.wikipedia),
+    keep: (t) => /^Place /.test(t.name) && !!(t.wikidata || t.wikipedia), // puis : seulement celles qui ont un article (voir plus bas)
   },
   { id: 'mh', name: 'Patrimoine classé', icon: '🏺', q: 'nwr(area.t)["heritage:operator"="mhs"];nwr(area.t)["ref:mhs"];', match: (t) => t['heritage:operator'] === 'mhs' || !!t['ref:mhs'] },
 ];
@@ -225,11 +231,21 @@ async function summaries(titles) {
   const out = new Map();
   for (let k = 0; k < titles.length; k += 20) {
     const batch = titles.slice(k, k + 20);
-    const res = await json(`${WIKI}&action=query&prop=extracts|coordinates|info&exintro=1&explaintext=1&exlimit=20&colimit=max&inprop=url&redirects=1&titles=${encodeURIComponent(batch.join('|'))}`);
-    if (res === undefined) return undefined;
+    // L'API ne renvoie pas toujours tous les extraits d'un coup : on suit la « continuation ».
     const alias = new Map();
-    for (const n of [...(res?.query?.normalized ?? []), ...(res?.query?.redirects ?? [])]) alias.set(n.from, n.to);
-    const pages = new Map((res?.query?.pages ?? []).map((pg) => [pg.title, pg]));
+    const pages = new Map();
+    let cont = '';
+    for (let guard = 0; guard < 25; guard++) {
+      const res = await json(`${WIKI}&action=query&prop=extracts|coordinates|info&exintro=1&explaintext=1&exlimit=20&colimit=max&inprop=url&redirects=1${cont}&titles=${encodeURIComponent(batch.join('|'))}`);
+      if (res === undefined) return undefined;
+      for (const n of [...(res?.query?.normalized ?? []), ...(res?.query?.redirects ?? [])]) alias.set(n.from, n.to);
+      for (const pg of res?.query?.pages ?? []) {
+        const cur = pages.get(pg.title) ?? {};
+        pages.set(pg.title, { ...cur, ...pg, extract: pg.extract ?? cur.extract, coordinates: pg.coordinates ?? cur.coordinates });
+      }
+      if (!res?.continue) break;
+      cont = Object.entries(res.continue).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
+    }
     for (const t of batch) {
       let cur = t;
       for (let i = 0; i < 3 && alias.has(cur); i++) cur = alias.get(cur);
@@ -408,6 +424,9 @@ if (!OFFLINE) {
   for (const lim of [150, 300, 500, 1000]) report.push(`  articles trouvés à moins de ${lim} m : ${found.filter((h) => h.distM <= lim).length}`);
 }
 
+// Grandes places : seulement celles qui ont un article Wikipédia (beaucoup de rues « Place … » ont
+// une fiche Wikidata de nom de voie, sans article : ce ne sont pas de grandes places).
+for (let i = items.length - 1; i >= 0; i--) if (items[i].f === 'place' && !items[i].d) items.splice(i, 1);
 for (const x of items) {
   x.q = quartierOf(x.lat, x.lng);
   delete x.wd; delete x.wp;
