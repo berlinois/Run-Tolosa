@@ -32,7 +32,7 @@ const OFFLINE = process.argv.includes('--street-art-seul');
 const FRESH = process.argv.includes('--frais');
 const CACHE_PATH = 'docs/tresors-cache.json';
 const OSM_MAX_AGE = 7 * 24 * 3_600_000;
-/** Article trouvé par recherche gardé s'il est géolocalisé à moins de cette distance du trésor (à valider). */
+/** Article trouvé par recherche gardé s'il est géolocalisé à moins de cette distance du trésor (validé le 02/12/2026). */
 const SEARCH_MAX_M = 300;
 /** Tags OSM gardés dans le cache (ceux que les règles de tri utilisent). */
 const KEEP_TAGS = ['name', 'name:fr', 'wikidata', 'wikipedia', 'ref:mhs', 'heritage', 'heritage:operator', 'highway', 'railway', 'amenity', 'historic', 'tourism', 'artwork_type', 'memorial', 'bridge', 'man_made', 'lock', 'waterway', 'place'];

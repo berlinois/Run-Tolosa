@@ -50,6 +50,8 @@ const STREET_CASING = '#9A6B00';
 const PINK_COLOR = '#EC6A9C';
 const PINK_CASING = '#8E2450';
 const LIVE_COLOR = '#1E88E5';
+/** Contour du quartier sélectionné : violet, pour ne pas le confondre avec la marche en cours (bleue). */
+const DISTRICT_SELECTION_COLOR = '#7B1FA2';
 /** Parcs : vert sapin = validé (≥ 50 % des allées), vert clair = à faire ; allées faites en vert vif. */
 const PARK_DONE = '#095228';
 const PARK_TODO = '#66BB6A';
@@ -517,11 +519,14 @@ export class MapView implements OnDestroy {
   }
 
   private initMap(): void {
+    // Départ sur la dernière position connue (sinon le centre de Toulouse) : si l'accueil glisse
+    // avant que le GPS réponde (démarrage lent, 9 s au plus), on ne voit pas le Capitole.
+    const last = loadLastPosition();
     const map = new MlMap({
       container: this.mapEl().nativeElement,
       style: this.basemap().style,
-      center: TOULOUSE_CENTER,
-      zoom: 15,
+      center: last ?? TOULOUSE_CENTER,
+      zoom: last ? 16 : 15,
       attributionControl: { compact: true },
     });
     this.map = map;
@@ -551,6 +556,7 @@ export class MapView implements OnDestroy {
       const pos = await this.firstPosition;
       if (pos) {
         const lngLat: [number, number] = [pos.coords.longitude, pos.coords.latitude];
+        saveLastPosition(lngLat);
         this.myPosition.set({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: lngLat } });
         map.jumpTo({ center: lngLat, zoom: 16 });
       }
@@ -761,7 +767,7 @@ export class MapView implements OnDestroy {
         type: 'line',
         source: 'district-selection',
         layout: { 'line-join': 'round' },
-        paint: { 'line-color': '#1E88E5', 'line-width': 5, 'line-opacity': 0.7, 'line-blur': 1 },
+        paint: { 'line-color': DISTRICT_SELECTION_COLOR, 'line-width': 5, 'line-opacity': 0.7, 'line-blur': 1 },
       },
       beforeLabels,
     );
@@ -1300,6 +1306,7 @@ export class MapView implements OnDestroy {
     try {
       const { coords } = await this.location.currentPosition();
       const lngLat: [number, number] = [coords.longitude, coords.latitude];
+      saveLastPosition(lngLat);
       this.myPosition.set({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: lngLat } });
       // À l'ouverture, pas d'animation : la carte est déjà au bon endroit quand l'accueil glisse.
       if (animate) this.map?.flyTo({ center: lngLat, zoom: 16 });
@@ -1321,6 +1328,26 @@ export class MapView implements OnDestroy {
 }
 
 /** Palette douce : une couleur par petit quartier (stable d'une ouverture à l'autre). */
+const LAST_POSITION_KEY = 'run-tolosa.last-position';
+
+/** Dernière position connue (localStorage), pour ouvrir la carte au bon endroit. */
+function loadLastPosition(): [number, number] | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_POSITION_KEY) ?? 'null') as [number, number] | null;
+    return Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number' && isFinite(x)) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastPosition(lngLat: [number, number]): void {
+  try {
+    localStorage.setItem(LAST_POSITION_KEY, JSON.stringify(lngLat));
+  } catch {
+    /* stockage indisponible : on repartira du centre de Toulouse */
+  }
+}
+
 /** Point dans un polygone (ou multipolygone), trous exclus. */
 function inPolygon([x, y]: [number, number], g: Polygon | MultiPolygon): boolean {
   const inRing = (r: number[][]) => {

@@ -53,7 +53,7 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
       position: absolute; z-index: 8; left: 12px; right: 84px;
       bottom: calc(env(safe-area-inset-bottom) + 92px);
       padding: 12px 14px; border-radius: 14px; background: #fff; color: #263238;
-      box-shadow: 0 4px 14px #0003; border-left: 4px solid #1E88E5;
+      box-shadow: 0 4px 14px #0003; border-left: 4px solid #7B1FA2;
     }
     .head { display: flex; align-items: flex-start; gap: 8px; }
     .title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
