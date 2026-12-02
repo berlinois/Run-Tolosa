@@ -1,6 +1,8 @@
 # Run Tolosa : consignes pour Claude
 
-- Échanges et documentation en **français**.
+- Échanges et documentation en **français**, **sans exception** : chaque message à l'utilisateur,
+  même un court message d'avancement (« je compile… »), et chaque description de commande.
+  Ne jamais basculer en anglais, même après un long travail technique ou une reprise de contexte.
 - **README, section « Features »** : la mettre à jour à **chaque** nouvelle feature.
   - Une **grosse feature** = une puce de premier niveau, avec son statut
     (✅ fait · 🧪 en test · ⏳ prévu · 💡 idée).
