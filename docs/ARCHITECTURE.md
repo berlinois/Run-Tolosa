@@ -283,6 +283,17 @@ Ces « rues » de parc sont exclues de tout ce qui compte des rues : compteurs d
 
 Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées aux Argoulets) se fait en plusieurs sorties.
 
+### Terrains fermés au public
+
+`scripts/extract-closed-grounds.mjs` (workflow d'extraction, option `terrains`, après les rues et les parcs) liste les tronçons du référentiel qui ne comptent pas comme des rues : `public/streets/terrains.json` = `{ version, categories, segments: { idTronçon: indiceCatégorie } }`. Un tronçon est dans un terrain si son milieu est dans le contour OSM. Deux sortes de catégories :
+
+- **sites fermés** (`ferme`) : écoles, grandes écoles (`amenity=college`), militaire, prisons, sites d'entreprises (`landuse=industrial` nommé hors « Zone / Parc d'activités… », ou `man_made=works`), aéroport, zones `access=private|no`. Tous les chemins, et les rues internes : une rue n'est gardée que si c'est une grande route (primary à tertiary) ou si un tronçon du même nom est hors du terrain ;
+- **chemins seulement** (`chemins`) : hôpitaux, cimetières, emprises ferroviaires, zones d'activité, stades et centres sportifs. Les chemins sans nom seulement.
+
+Les campus universitaires (`amenity=university`) ne sont pas retirés, ni les allées des parcs (exception des parcs).
+
+`CoverageStore` lit le fichier (ignoré si sa `version` n'est pas celle de `toulouse.json`) et le passe à `buildStreetIndex` : ces tronçons sont isolés (jamais regroupés) et `minor`, donc ni colorés ni comptés. Ils restent dans `sides` : un chemin retiré qui longe une rue compte toujours pour elle.
+
 ### Quartier filtré (Faites / À faire)
 
 La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).

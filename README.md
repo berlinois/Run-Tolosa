@@ -37,7 +37,12 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - Chaque **rue entière** (tronçons voisins de même nom) est jugée sur ta **meilleure marche**, sans cumul entre marches
   - **Trottoirs et pistes le long d'une rue** : un trottoir ou une piste qui longe une rue (parallèle, à 30 m au plus, sans nom ou du même nom) n'est plus une rue à part ni coloré ; le marcher compte comme marcher la rue. Le tour du Grand Rond par le trottoir extérieur valide le Boulingrin, sans arcs dorés à trous. Précalculé une fois pour toutes (`public/streets/trottoirs.json`)
   - **Petits trous bouchés** : pendant une même marche, un morceau non compté de 20 m au plus, avec du fait juste avant et juste après (GPS un peu à côté, trottoir éloigné, détour de travaux), compte comme fait, y compris à cheval sur une jonction ou un petit tronçon entier coincé entre deux tronçons faits
-  - ⏳ **Terrains fermés au public** : ne plus proposer les allées internes des écoles, sites militaires, entreprises… (chemins sans marque « privé » dans OpenStreetMap, mais sur un terrain fermé). Analyse des catégories à exclure à faire d'abord, puis liste de tronçons retirés par l'appli
+  - 🧪 **Terrains fermés au public** (02/12/2026) : les voies où l'on n'entre pas ne sont plus des rues (ni colorées, ni comptées). Calcul fait une fois pour toutes (`scripts/extract-closed-grounds.mjs` → `public/streets/terrains.json`) ; une voie est dans un terrain si son milieu est dans le contour :
+    - **sites fermés** (on retire les chemins **et** les rues internes ; une rue qui ressort du terrain, ou une grande route, reste) : écoles, maternelles et crèches, **grandes écoles** (INSA, ENVT, ISAE-Supaéro, ENAC…), sites militaires, prisons, **sites d'entreprises** (CNES, Thales, Airbus…), aéroport, zones marquées « accès privé » ;
+    - **chemins seulement** (on retire les chemins sans nom ; les vraies rues et les chemins nommés, passerelles, promenades, chemin de halage, restent) : hôpitaux et maisons de retraite, cimetières, emprises ferroviaires, zones d'activité, stades et centres sportifs ;
+    - **gardés** pour l'instant : les campus universitaires (Paul Sabatier, Jean Jaurès, Capitole) ;
+    - un chemin retiré qui longe une rue reste son **trottoir** : le marcher compte toujours pour la rue ;
+    - les allées des parcs gardent leur propre règle
   - **Petits chemins sans nom** : un chemin sans nom compte à partir de 50 m. Plus court, il est rattaché à la rue qu'il prolonge (dans son axe, à moins de 12 m de son bout), sinon il est retiré : plus d'amas jaunes autour des bouches de métro et des ponts
   - **Doré** (validée) : la partie manquante fait au plus 10 m + 3 % de la longueur de la rue
   - **Rose** (parcourue) : au moins 30 % de la rue, ou au moins 300 m
