@@ -348,7 +348,9 @@ if (!OFFLINE) {
       const lng = v.pts.reduce((s, q) => s + q.lng, 0) / v.pts.length;
       const p = { lat, lng };
       // Même lieu déjà rangé dans une autre famille (ex. une église classée) : on ne garde que le badge.
-      const dup = items.find((x) => x.f !== 'art' && (x.n === name || distM(x, p) < 15));
+      // Par la distance, seulement pour le patrimoine classé (un monument historique est souvent un objet
+      // OSM à part, au même endroit) : sinon une grande place serait absorbée par le monument en son centre.
+      const dup = items.find((x) => x.f !== 'art' && (x.n === name || (fam.id === 'mh' && distM(x, p) < 15)));
       if (dup) { dup.mh ||= v.mh; continue; }
       items.push({ id: v.id, f: fam.id, n: name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), mh: v.mh || undefined, wd: v.wd, wp: v.wp });
       n++;
