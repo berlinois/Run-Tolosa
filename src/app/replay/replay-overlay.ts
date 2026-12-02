@@ -9,6 +9,8 @@ const KINDS: { key: PopKind; from: 'none' | 'pink'; to: 'pink' | 'gold'; label: 
   { key: 'ng', from: 'none', to: 'gold', label: "validées d'un coup" },
 ];
 const COMET = '#7C4DFF';
+/** Trace réelle laissée par la comète : le bleu de la marche en cours (clair sur fond sombre). */
+const TRAIL = ['#1E88E5', '#4FC3F7'] as const;
 /** Longueur de la queue de la comète, en pixels. */
 const TAIL_PX = 70;
 
@@ -88,6 +90,14 @@ export class ReplayOverlay implements OnDestroy {
     const gs = settled.getContext('2d')!;
     gs.setTransform(dpr, 0, 0, dpr, 0, 0);
     const glowSprite = cometSprite();
+    // Trace bleue derrière la comète : chaque morceau parcouru est ajouté UNE fois à son calque.
+    const trail = document.createElement('canvas');
+    trail.width = canvas.width;
+    trail.height = canvas.height;
+    const gt = trail.getContext('2d')!;
+    gt.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gt.lineCap = gt.lineJoin = 'round';
+    let trailUpTo = 0; // indice du dernier point déjà tracé
     // La carte ne bouge pas pendant l'animation : on projette une seule fois.
     const project = (p: [number, number]): Px => {
       const q = map.project(p);
@@ -152,6 +162,22 @@ export class ReplayOverlay implements OnDestroy {
       for (const p of pops) {
         const local = t - p.t0;
         if (local >= 0 && !p.done) drawStreet(g, p, local);
+      }
+      // Trace réelle : de la tête de la comète vers l'arrière, au-dessus des rues.
+      if (trace.length > 1 && t >= tl.start) {
+        const x = Math.min(1, (t - tl.start) / tl.travel) * (trace.length - 1);
+        const i = Math.floor(x);
+        if (i > trailUpTo) {
+          stroke(gt, trace.slice(trailUpTo, i + 1), TRAIL[dark ? 1 : 0], 3.5, 1);
+          trailUpTo = i;
+        }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(trail, 0, 0);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const j = Math.min(trace.length - 1, i + 1), r = x - i;
+        const head: Px = [trace[i][0] + (trace[j][0] - trace[i][0]) * r, trace[i][1] + (trace[j][1] - trace[i][1]) * r];
+        g.lineCap = 'round';
+        stroke(g, [trace[i], head], TRAIL[dark ? 1 : 0], 3.5, 1);
       }
       this.drawComet(g, glowSprite, trace, t, tl.start, tl.travel);
       // Compteurs : un petit bond et la couleur de la rue à chaque nouvelle rue.

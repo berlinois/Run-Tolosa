@@ -366,6 +366,10 @@ Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'a
 
 `replay-overlay.ts` dessine sur un canevas au-dessus de la carte, qui reste immobile (projection faite une seule fois). Le calque de rues de la carte montre l'état « avant » pendant l'animation, puis revient à l'état courant.
 
+La trace bleue derrière la comète est dessinée par morceaux sur un calque fixe (chaque morceau une seule fois), puis recopiée à chaque image. À la fin, le calque `walk-trace` de la carte prend le relais.
+
+Pendant l'animation et tant que des rues sont mises en valeur, la carte estompe le reste : calque `walk-veil` (fond voilé, sous les rues), rues `streets` / `streets-casing` à 18 % d'opacité (`DIM_OPACITY`), noms des rues masqués.
+
 ### Fin de marche
 
 `WalkEndService` garde l'identifiant de la marche en « fin de marche » (`localStorage`, clé `run-tolosa.walkEnd`), posé à la fermeture du récap (« Voir sur la carte » ou fermeture simple). Tant qu'il est posé et que le récap existe :

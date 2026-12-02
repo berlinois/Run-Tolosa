@@ -53,6 +53,8 @@ const STREET_CASING = '#9A6B00';
 const PINK_COLOR = '#EC6A9C';
 const PINK_CASING = '#8E2450';
 const LIVE_COLOR = '#1E88E5';
+/** Opacité des autres rues pendant « Revivre la marche » et en fin de marche (maquette M2 validée). */
+const DIM_OPACITY = 0.18;
 /** Contour du quartier sélectionné : violet, pour ne pas le confondre avec la marche en cours (bleue). */
 const DISTRICT_SELECTION_COLOR = '#7B1FA2';
 /** Parcs : vert sapin = validé (≥ 50 % des allées), vert clair = à faire ; allées faites en vert vif. */
@@ -380,8 +382,18 @@ export class MapView implements OnDestroy {
       // Pendant « Revivre la marche », les rues partent de leur état d'avant la marche.
       const rp = this.replay();
       this.source('streets')?.setData(rp ? rp.plan.before : this.coverage.coveredLines());
-      // Les noms des rues colorées reviennent une fois l'animation finie.
-      if (this.map?.getLayer('street-names')) this.map.setLayoutProperty('street-names', 'visibility', rp ? 'none' : 'visible');
+    });
+    // Marche revécue ou en fin de marche : tout le reste s'estompe (voile, autres rues pâlies,
+    // noms masqués) pour que la trace et les rues gagnées ressortent.
+    effect(() => {
+      const map = this.map;
+      if (!this.styleReady() || !map?.getLayer('walk-veil')) return;
+      const on = this.replay() !== null || this.walkHighlight() !== null;
+      const dark = this.basemap().dark;
+      map.setLayoutProperty('walk-veil', 'visibility', on ? 'visible' : 'none');
+      map.setPaintProperty('streets', 'line-opacity', on ? DIM_OPACITY : 0.92);
+      map.setPaintProperty('streets-casing', 'line-opacity', on ? DIM_OPACITY : dark ? 0.6 : 0.5);
+      if (map.getLayer('street-names')) map.setLayoutProperty('street-names', 'visibility', on ? 'none' : 'visible');
     });
     // Noms des rues colorées : écrits par l'appli (blanc, liseré de la couleur foncée de la rue),
     // et masqués sur le fond de carte pour ne pas apparaître deux fois.
@@ -662,6 +674,16 @@ export class MapView implements OnDestroy {
         type: 'background',
         layout: { visibility: 'none' },
         paint: { 'background-color': dark ? '#101315' : '#E6E8EA', 'background-opacity': dark ? 0.75 : 0.82 },
+      },
+      beforeLabels,
+    );
+    // Voile de la marche mise en valeur : éclaircit le fond (assombrit en sombre), sous les rues.
+    map.addLayer(
+      {
+        id: 'walk-veil',
+        type: 'background',
+        layout: { visibility: 'none' },
+        paint: { 'background-color': dark ? '#101315' : '#F3F1EC', 'background-opacity': dark ? 0.6 : 0.55 },
       },
       beforeLabels,
     );

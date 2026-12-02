@@ -73,13 +73,15 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Suppression** (🗑 en fin de ligne ou dans le détail), toujours confirmée. Elle est définitive et la couverture est recalculée
   - Les rues gagnées des **anciennes marches** sont recalculées une fois, à la première ouverture de la liste
 - ✅ **Revivre la marche** (animation sur la carte)
-  - Se lance avec **Voir sur la carte** dans le récap de fin de marche, et avec **✨ Revivre la marche** dans le détail d'une marche (y compris une ancienne)
+  - Se lance avec le gros bouton doré **✨ Revivre ma marche** du récap de fin de marche (« Plus tard » reste possible), avec **✨ Revoir** en fin de marche, et avec **✨ Revivre la marche** dans le détail d'une marche (y compris une ancienne)
+  - 🧪 **Tout le reste s'estompe**, pendant l'animation et après : voile clair sur le fond, autres rues roses et dorées très pâles, noms des rues masqués. Seules la comète, la trace et les rues gagnées ressortent
+  - 🧪 La comète laisse derrière elle **le trajet réellement fait, en bleu**, qui reste affiché à la fin
   - La carte se **cadre sur toute la marche**, avec les rues dans leur état **d'avant** la marche
   - Une **comète** (tête blanche, halo et queue violets) parcourt la trace
   - Chaque rue gagnée **s'allume quand la comète y passe**, directement dans sa couleur finale : effet ressort et halo lumineux. Une rue rose qui passe à l'or se transforme sur place
   - Chaque rue gagnée se pose **50 % plus épaisse**, avec une **ombre légère** (sombre, floue, un peu décalée vers le bas), et **le reste à la fin** de l'animation pour mettre la marche en valeur. Un tap, un déplacement ou un zoom de la carte la remet à la normale. Seules les rues qui **changent de statut** grossissent : une rue déjà rose ou dorée, reparcourue, ne bouge pas
   - **3 compteurs** côte à côte (gris › rose « parcourues », rose › or « passées à l'or », gris › or « validées d'un coup ») avancent au fil de la marche, avec un petit bond à chaque rue
-  - Durée de 3 à 8 s selon le nombre de rues. Aucune vibration, et **rien ne l'interrompt** : un tap fortuit est ignoré
+  - Durée de 3 à 8 s selon le nombre de rues. Aucune vibration, et **rien ne l'interrompt** : un tap fortuit est ignoré. Les boutons du bas s'effacent pendant l'animation
 - ✅ **Mes données**
   - **Extraire mes marches** : menu « ⋯ », puis Exporter et une popup de confirmation. Le zip des traces brutes va dans **Téléchargements** par défaut, ou à un autre emplacement au choix
   - **Remettre mes marches** : menu « ⋯ », puis Importer et le choix d'un zip créé par Exporter. Les marches absentes du téléphone sont ajoutées, celles déjà présentes ne sont jamais écrasées, et les rues se recalculent toutes seules

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
@@ -12,6 +13,7 @@ import { recapDistance, recapDuration } from './recap-format';
  */
 @Component({
   selector: 'app-recap-card',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let r = recap();
@@ -45,9 +47,10 @@ import { recapDistance, recapDuration } from './recap-format';
         @if (r.record; as rec) {
           <div class="fact record"><span class="emo">{{ rec.icon }}</span><span><b>Record !</b> {{ rec.text }}</span></div>
         }
-        <div class="foot two">
-          <button type="button" class="btn light" (click)="showOnMap.emit()">Voir sur la carte</button>
-          <button type="button" class="btn dark" (click)="expanded.set(true)">Toutes les stats ⌃</button>
+        <ng-container *ngTemplateOutlet="cta" />
+        <div class="links">
+          <button type="button" (click)="closed.emit()">Plus tard</button>
+          <button type="button" (click)="expanded.set(true)">Toutes les stats ⌃</button>
         </div>
       } @else {
         <!-- Niveau 2 : toutes les stats, par section. -->
@@ -91,11 +94,16 @@ import { recapDistance, recapDuration } from './recap-format';
           <div><b>{{ r.steps !== undefined ? r.steps.toLocaleString('fr-FR') : '–' }}</b><span>pas</span></div>
           <div><b>{{ r.ascentM !== undefined ? '+' + round(r.ascentM) + ' m' : '–' }}</b><span>{{ r.ascentM !== undefined ? '/ −' + round(r.descentM ?? 0) + ' m' : 'dénivelé' }}</span></div>
         </div>
-        <div class="foot">
-          <button type="button" class="btn light" (click)="showOnMap.emit()">Voir sur la carte</button>
-        </div>
+        <ng-container *ngTemplateOutlet="cta" />
+        <div class="links"><button type="button" (click)="closed.emit()">Plus tard</button></div>
       }
     </div>
+    <!-- Le moment le plus gratifiant : revivre la marche, rues qui s'allument une à une. -->
+    <ng-template #cta>
+      <button type="button" class="cta" (click)="showOnMap.emit()">
+        ✨ Revivre ma marche<small>tes nouvelles rues s'allument une à une</small>
+      </button>
+    </ng-template>
   `,
   styles: `
     .backdrop { position: fixed; inset: 0; z-index: 30; background: #1b0a1066; }
@@ -140,11 +148,16 @@ import { recapDistance, recapDuration } from './recap-format';
     .pad { padding: 4px 16px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; }
     .chip { font-size: 12.5px; background: #f3eef0; color: #6E2333; border-radius: 20px; padding: 6px 10px; font-weight: 600; }
-    .foot { padding: 14px 14px 16px; }
-    .foot.two { display: flex; gap: 8px; }
-    .btn { width: 100%; border: 0; border-radius: 18px; padding: 13px; font-size: 15px; font-weight: 700; }
-    .btn.light { background: #eceff1; color: #263238; }
-    .btn.dark { background: #263238; color: #fff; }
+    .cta {
+      display: flex; flex-direction: column; align-items: center; gap: 2px; width: calc(100% - 28px); margin: 14px 14px 2px;
+      border: 0; border-radius: 18px; padding: 14px 10px; font-size: 18px; font-weight: 800; color: #3e2c00;
+      background: linear-gradient(135deg, #FFD66B, #F2B705 50%, #E0A800); box-shadow: 0 4px 14px #F2B70588;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    .cta small { font-size: 12px; font-weight: 600; opacity: .85; }
+    @keyframes pulse { 50% { transform: scale(1.025); box-shadow: 0 6px 22px #F2B705bb; } }
+    .links { display: flex; justify-content: center; gap: 28px; padding: 4px 14px 14px; }
+    .links button { border: 0; background: none; padding: 8px 4px; font-size: 13.5px; font-weight: 600; color: #78909c; }
   `,
 })
 export class RecapCard {
