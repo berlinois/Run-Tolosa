@@ -166,6 +166,15 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
      aux allées des parcs.
    Ce regroupement se calcule à l'ouverture depuis la couverture brute : le
    changer ne demande ni nouvelle extraction ni nouvelle association GPS.
+   **Voies d'accompagnement** (validé le 02/12/2026, `side-paths.ts`, 30 m / 30° / 60 %) :
+   un trottoir ou une piste (footway, cycleway, path…) sans nom, ou du même nom que la rue, dont
+   au moins 60 % des échantillons sont à 30 m au plus d'un échantillon d'une rue nommée (primary
+   à residential) et parallèles à 30° près, est une voie d'accompagnement : hors des rues (`minor`),
+   et chacun de ses échantillons parcourus marque l'échantillon de la rue le plus proche (première
+   étape de `fillGaps`). Précalculé par `scripts/build-side-paths.ts` dans
+   `public/streets/trottoirs.json` (paires [tronçon de la rue, échantillon] par trottoir, ~660 Ko) ;
+   si le fichier ne correspond pas à la version de `toulouse.json` ou aux réglages, l'appli le
+   recalcule (~1 s). À relancer après chaque nouvelle extraction des rues.
    **Trous bouchés** (validé le 02/12/2026, `fillGaps` dans `street-coverage.ts`, `GAP_FILL_M` = 20 m) :
    pendant une même marche, un morceau non compté de 20 m au plus, entouré de parties faites, compte
    comme fait : trou dans un tronçon, trou à cheval sur une jonction (fin d'un tronçon + début du
@@ -193,6 +202,7 @@ automatiquement à partir des traces brutes.
 src/app/
   core/
     location.service.ts    position ponctuelle                   ✅ Phase 0
+    back.service.ts        bouton retour d'Android : ferme l'écran du dessus ✅
   streets/
     streets.ts             format du référentiel des tronçons    ✅ Phase 2
     matcher.ts             points GPS → tronçons validés         ✅ Phase 2
@@ -204,6 +214,7 @@ src/app/
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
     district-mask.ts       voile autour du quartier filtré       ✅
+    side-paths.ts          trottoirs et pistes le long d'une rue ✅
     big-district-names.ts  nom court des 20 grands quartiers     ✅
   parks/
     park-progress.ts       avancement d'un parc (cumul), allées  ✅
@@ -253,6 +264,7 @@ scripts/
   build-splash.mjs         données → écran d'accueil (splash.svg) ✅
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
   extract-treasures.mjs    trésors : familles OSM, street art, Wikipédia ✅
+  build-side-paths.ts      trottoirs précalculés → trottoirs.json ✅
 ```
 
 ### Parcs

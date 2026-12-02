@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from '../walks/walks-ui.service';
@@ -136,6 +137,10 @@ type Destination = 'downloads' | 'picker';
   `,
 })
 export class ExportButton {
+  /** Retour : la fenêtre d'export, puis le menu ⋯. */
+  private readonly backDialog = onBack(46, () => (this.dialogOpen() ? (this.dialogOpen.set(false), true) : false));
+  private readonly backMenu = onBack(45, () => (this.menuOpen() ? (this.menuOpen.set(false), true) : false));
+
   protected readonly tracking = inject(TrackingStore);
   private readonly treasures = inject(TreasureStore);
 

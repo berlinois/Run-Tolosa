@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { onBack } from '../core/back.service';
 import { TreasureStore, type TreasureView } from './treasure.store';
 import { nearPhrase, shortFamily } from './treasures';
 
@@ -82,6 +83,12 @@ import { nearPhrase, shortFamily } from './treasures';
   `,
 })
 export class TreasureAsk {
+  /** Retour : la carte réduite remonte la liste ; la question elle-même ne se ferme qu'avec « Voir mon récap ». */
+  private readonly backAsk = onBack(41, () => {
+    if (this.compact()) this.expand();
+    return true;
+  });
+
   readonly walkId = input.required<string>();
   /** « près de la rue … » pour un trésor (calculé par la carte, qui a les rues). */
   readonly nearStreet = input<(t: TreasureView) => string | null>(() => null);

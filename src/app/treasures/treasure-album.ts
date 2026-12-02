@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { onBack } from '../core/back.service';
 import { TreasureCard } from './treasure-card';
 import { TreasureStore, type TreasureView } from './treasure.store';
 import { TreasureUiService } from './treasure-ui.service';
@@ -149,6 +150,11 @@ import { TreasureUiService } from './treasure-ui.service';
   `,
 })
 export class TreasureAlbum {
+  /** Retour : la fiche, puis la famille, puis l'album. */
+  private readonly backSheet = onBack(80, () => (this.ui.sheet() ? (this.ui.sheet.set(null), true) : false));
+  private readonly backFamily = onBack(60, () => (this.ui.albumOpen() && this.ui.family() ? (this.ui.family.set(null), true) : false));
+  private readonly backAlbum = onBack(55, () => (this.ui.albumOpen() ? (this.ui.albumOpen.set(false), true) : false));
+
   protected readonly store = inject(TreasureStore);
   protected readonly ui = inject(TreasureUiService);
   protected readonly sub = signal<string | null>(null);

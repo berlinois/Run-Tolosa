@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { App } from '@capacitor/app';
+import { onBack } from '../core/back.service';
 import { Capacitor } from '@capacitor/core';
 import { LngLatBounds, Map as MlMap, Marker, type GeoJSONSource } from 'maplibre-gl';
 import type { Feature, FeatureCollection, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson';
@@ -228,6 +229,16 @@ const PARK_LABEL_MIN_PATH_M = 2000;
   `,
 })
 export class MapView implements OnDestroy {
+  /** Retour sur la carte : fonds de carte, fiche d'un trésor, rue, parc, quartier sélectionnés. */
+  private readonly backMap = onBack(30, () => {
+    if (this.layersOpen()) { this.layersOpen.set(false); return true; }
+    if (this.treasureUi.mapSelection()) { this.treasureUi.mapSelection.set(null); return true; }
+    if (this.selection()) { this.selection.set(null); return true; }
+    if (this.parkSelection()) { this.parkSelection.set(null); return true; }
+    if (this.districtSelection()) { this.districtSelection.set(null); return true; }
+    return false;
+  });
+
   private readonly mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
   private readonly location = inject(LocationService);
   protected readonly tracking = inject(TrackingStore);

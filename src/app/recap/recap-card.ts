@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TreasureUiService } from '../treasures/treasure-ui.service';
 import type { WalkRecap } from './recap.model';
@@ -146,6 +147,13 @@ import type { WalkRecap } from './recap.model';
   `,
 })
 export class RecapCard {
+  /** Retour : le récap agrandi se réduit, puis se ferme. */
+  private readonly backRecap = onBack(42, () => {
+    if (this.expanded()) this.expanded.set(false);
+    else this.closed.emit();
+    return true;
+  });
+
   readonly recap = input.required<WalkRecap>();
   readonly closed = output<void>();
   readonly showOnMap = output<void>();

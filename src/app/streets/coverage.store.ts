@@ -11,6 +11,7 @@ import { mergeLines } from './street-selection';
 import { MATCHER_ID, matchWalk } from './matcher';
 import { computeStreetCoverage, fillGaps, type RawCoverage, type StreetCoverage } from './street-coverage';
 import { STREET_INDEX_DEFAULTS, buildStreetIndex, type StreetIndex } from './street-index';
+import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
 /** coverage.json : données DÉRIVÉES des traces, recalculables à tout moment. */
@@ -36,6 +37,8 @@ export interface CoverageContext {
 export class CoverageStore {
   private streetsPromise?: Promise<Streets>;
   private readonly streets = signal<Streets | null>(null);
+  /** Voies d'accompagnement précalculées (trottoirs.json), null si absentes ou périmées. */
+  private sidePaths: SidePathsFile | null = null;
   private readonly file = signal<CoverageFile | null>(null);
   private running: Promise<void> = Promise.resolve();
   private readonly recaps = inject(RecapStore);
@@ -45,7 +48,9 @@ export class CoverageStore {
 
   private readonly index = computed(() => {
     const streets = this.streets();
-    return streets ? buildStreetIndex(streets, STREET_INDEX_DEFAULTS) : null;
+    if (!streets) return null;
+    const sides = this.sidePaths ? decodeSidePaths(this.sidePaths, streets, STREET_INDEX_DEFAULTS.side) : null;
+    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides);
   });
 
   /** Couverture complète, recalculée quand les marches ou les rues changent. */
@@ -233,8 +238,12 @@ export class CoverageStore {
         if (!r.ok) throw new Error(`rues introuvables (HTTP ${r.status})`);
         return r.json() as Promise<StreetsFile>;
       })
-      .then((f) => {
+      .then(async (f) => {
         const streets = parseStreets(f);
+        // Trottoirs précalculés (sinon l'appli les recalcule, plus lentement).
+        this.sidePaths = await fetch('streets/trottoirs.json')
+          .then((r) => (r.ok ? (r.json() as Promise<SidePathsFile>) : null))
+          .catch(() => null);
         this.streets.set(streets);
         return streets;
       });

@@ -54,6 +54,22 @@ export function fillGaps(raw: RawCoverage, index: StreetIndex, streets: Streets,
   const maskOf = (id: string, walk: string) => segments[id]?.[walk]?.[1] ?? null;
   const step = (id: string, mask: string) => len(id) / Math.max(mask.length, 1);
 
+  // 0) Voies d'accompagnement : chaque échantillon parcouru du trottoir compte pour la rue qu'il longe.
+  for (const [sideId, map] of index.sides) {
+    for (const [walk, [, mask]] of Object.entries(raw.segments[sideId] ?? {})) {
+      const add = new Map<string, Set<number>>();
+      for (let i = 0; i < mask.length; i++) {
+        const target = mask[i] === '1' ? map[i] : null;
+        if (target) (add.get(target[0]) ?? add.set(target[0], new Set()).get(target[0])!).add(target[1]);
+      }
+      for (const [roadId, idxs] of add) {
+        const arr = [...(maskOf(roadId, walk) ?? '0'.repeat(samples(roadId)))];
+        for (const i of idxs) if (i < arr.length) arr[i] = '1';
+        setMask(roadId, walk, arr.join(''));
+      }
+    }
+  }
+
   // 1) Trous à l'intérieur d'un tronçon.
   for (const [id, walks] of Object.entries(segments)) {
     for (const [walk, [, mask]] of Object.entries(walks)) {

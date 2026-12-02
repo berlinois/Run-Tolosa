@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { onBack } from '../core/back.service';
 import { TrackingStore } from '../tracking/tracking.store';
 import { TreasureStore, type TreasureView } from './treasure.store';
 import { TreasureUiService } from './treasure-ui.service';
@@ -156,6 +157,10 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
   `,
 })
 export class TreasureLive {
+  /** Retour : pop-up « Trésor trouvé », puis la liste des frôlés. */
+  private readonly backFound = onBack(90, () => (this.ui.found() ? (this.ui.found.set(null), true) : false));
+  private readonly backAsk = onBack(85, () => (this.asking() ? (this.asking.set(false), true) : false));
+
   private readonly tracking = inject(TrackingStore);
   protected readonly store = inject(TreasureStore);
   protected readonly ui = inject(TreasureUiService);

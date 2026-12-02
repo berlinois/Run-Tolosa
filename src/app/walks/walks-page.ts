@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { onBack } from '../core/back.service';
 import type { WalkRecap } from '../recap/recap.model';
 import { RecapStore } from '../recap/recap.store';
 import { CoverageStore } from '../streets/coverage.store';
@@ -198,6 +199,11 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
   `,
 })
 export class WalksPage {
+  /** Retour : la confirmation de suppression, le détail d'une marche, puis la page. */
+  private readonly backDelete = onBack(75, () => (this.toDelete() ? (this.toDelete.set(null), true) : false));
+  private readonly backDetail = onBack(70, () => (this.detail() ? (this.detail.set(null), true) : false));
+  private readonly backPage = onBack(50, () => (this.ui.pageOpen() ? (this.ui.pageOpen.set(false), true) : false));
+
   protected readonly ui = inject(WalksUiService);
   protected readonly tracking = inject(TrackingStore);
   private readonly recaps = inject(RecapStore);

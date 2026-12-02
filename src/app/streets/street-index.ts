@@ -1,3 +1,4 @@
+import { SIDE_PATH_DEFAULTS, findSidePaths, type SideMap, type SidePathOptions } from './side-paths';
 import type { Streets } from './streets';
 
 /** Une rue = tronçons de même nom, voisins (extrémités proches), ou un chemin sans nom d'un seul tenant. */
@@ -16,6 +17,8 @@ export interface StreetIndex {
   streets: StreetInfo[];
   /** Tronçon → indice de sa rue dans `streets`. */
   streetOf: Map<string, number>;
+  /** Voies d'accompagnement (trottoirs, pistes le long d'une rue) : échantillon → échantillon de la rue. */
+  sides: SideMap;
 }
 
 export interface StreetIndexOptions {
@@ -31,6 +34,8 @@ export interface StreetIndexOptions {
   attachDeg: number;
   /** Écart maximal (m) entre le bout de la rue et le chemin rattaché (une chaussée à traverser). */
   attachGapM: number;
+  /** Voies d'accompagnement (voir side-paths.ts). */
+  side: SidePathOptions;
 }
 
 /**
@@ -38,7 +43,7 @@ export interface StreetIndexOptions {
  * l'axe d'une rue (± 40°) et à moins de 12 m de son bout (la marge GPS), lui est rattaché.
  * Les morceaux de même nom ne sont recollés que s'ils se touchent (chaussées séparées : deux rues).
  */
-export const STREET_INDEX_DEFAULTS: StreetIndexOptions = { joinM: 0, minPathM: 50, attachDeg: 40, attachGapM: 12 };
+export const STREET_INDEX_DEFAULTS: StreetIndexOptions = { joinM: 0, minPathM: 50, attachDeg: 40, attachGapM: 12, side: SIDE_PATH_DEFAULTS };
 
 const M_PER_DEG_LAT = 111_320;
 const M_PER_DEG_LON = 80_500; // à la latitude de Toulouse
@@ -50,12 +55,18 @@ const M_PER_DEG_LON = 80_500; // à la latitude de Toulouse
  *    pour qu'un long chemin coupé à chaque croisement reste un seul chemin ;
  *  - un chemin sans nom de moins de `minPathM` est marqué `minor`.
  */
-export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = STREET_INDEX_DEFAULTS): StreetIndex {
+/** `precomputedSides` : voies d'accompagnement lues dans trottoirs.json (sinon calculées ici, ~1 s). */
+export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = STREET_INDEX_DEFAULTS, precomputedSides?: SideMap | null): StreetIndex {
   const segs = streets.segments;
   const parent = segs.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
   const union = (a: number, b: number) => { parent[find(a)] = find(b); };
   const key = (p: [number, number]) => `${p[0]},${p[1]}`;
+  // Trottoirs et pistes le long d'une rue : à part, cachés ; leur parcours compte pour la rue.
+  const sides = precomputedSides ?? findSidePaths(streets, opts.side);
+  const isSide = segs.map((s) => sides.has(s.id));
+  const union0 = union;
+  const unionNoSide = (a: number, b: number) => { if (!isSide[a] && !isSide[b]) union0(a, b); };
 
   // Nombre de tronçons (tous) à chaque extrémité.
   const degree = new Map<string, number[]>();
@@ -76,7 +87,7 @@ export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = ST
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
         for (const o of grid.get(`${s.name}|${gx + dx},${gy + dy}`) ?? []) {
           const d = Math.hypot((p[0] - o.p[0]) * M_PER_DEG_LON, (p[1] - o.p[1]) * M_PER_DEG_LAT);
-          if (d <= opts.joinM + 1e-6) union(i, o.i);
+          if (d <= opts.joinM + 1e-6) unionNoSide(i, o.i);
         }
       }
       const k = `${s.name}|${gx},${gy}`;
@@ -86,7 +97,7 @@ export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = ST
 
   // Chemins sans nom : on recolle les tronçons qui se suivent (exactement deux à cette extrémité).
   for (const list of degree.values()) {
-    if (list.length === 2 && !segs[list[0]].name && !segs[list[1]].name && list[0] !== list[1]) union(list[0], list[1]);
+    if (list.length === 2 && !segs[list[0]].name && !segs[list[1]].name && list[0] !== list[1]) unionNoSide(list[0], list[1]);
   }
 
   // Courts chemins sans nom dans le prolongement d'une rue nommée : rattachés à elle.
@@ -137,7 +148,7 @@ export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = ST
       }
       if (best) {
         attached.add(find(i));
-        union(i, best.j);
+        unionNoSide(i, best.j);
         attached.add(find(i));
       }
     });
@@ -158,6 +169,8 @@ export function buildStreetIndex(streets: Streets, opts: StreetIndexOptions = ST
     out[idx].lengthM += s.lengthM;
     streetOf.set(s.id, idx);
   });
-  for (const st of out) st.minor = !st.name && st.lengthM < opts.minPathM;
-  return { streets: out, streetOf };
+  for (const st of out) {
+    st.minor = (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
+  }
+  return { streets: out, streetOf, sides };
 }
