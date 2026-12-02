@@ -102,7 +102,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - 💡 **Petites idées** :
     - **carte de chaleur**, ou « brouillard » sur les zones jamais vues, à activer depuis le menu « ⋯ » (pas besoin de l'avoir sous la main) ;
     - bilan « Ton année à Toulouse » (gardé, pas prioritaire)
-  - 💡 **Dernière marche, marche la plus longue** : mises en valeur sur la carte
+  - 💡 **Dernière marche** : mise en valeur sur la carte. Pas de « marche la plus longue » (décision du 02/12/2026 : ça décourage les petites marches de 15-20 min)
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté
 
 ## Stack retenue
