@@ -76,10 +76,13 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - Se lance avec le gros bouton doré **✨ Revivre ma marche** du récap de fin de marche (« Plus tard » reste possible), avec **✨ Revoir** en fin de marche, et avec **✨ Revivre la marche** dans le détail d'une marche (y compris une ancienne)
   - 🧪 **Tout le reste s'estompe**, pendant l'animation et après : voile clair sur le fond, autres rues roses et dorées très pâles, noms des rues masqués. Seules la comète, la trace et les rues gagnées ressortent
   - 🧪 La comète laisse derrière elle **le trajet réellement fait, en bleu**, qui reste affiché à la fin
+  - 🧪 **Après l'animation, la marche reste en valeur** : déplacer, zoomer ou toucher la carte ne la retire plus. On en sort avec le bouton du bas :
+    - après le récap : la barre **FIN DE MARCHE** et **✓ Terminer** ;
+    - depuis Mes marches : la même barre, titrée « MARCHE DU 28 NOV. » (ou « MARCHE D'AUJOURD'HUI »), avec **✨ Revoir** et **✕ Fermer**. Cet état n'est pas gardé si l'appli est fermée
   - La carte se **cadre sur toute la marche**, avec les rues dans leur état **d'avant** la marche
   - Une **comète** (tête blanche, halo et queue violets) parcourt la trace
   - Chaque rue gagnée **s'allume quand la comète y passe**, directement dans sa couleur finale : effet ressort et halo lumineux. Une rue rose qui passe à l'or se transforme sur place
-  - Chaque rue gagnée se pose **50 % plus épaisse**, avec une **ombre légère** (sombre, floue, un peu décalée vers le bas), et **le reste à la fin** de l'animation pour mettre la marche en valeur. Un tap, un déplacement ou un zoom de la carte la remet à la normale. Seules les rues qui **changent de statut** grossissent : une rue déjà rose ou dorée, reparcourue, ne bouge pas
+  - Chaque rue gagnée se pose **50 % plus épaisse**, avec une **ombre légère** (sombre, floue, un peu décalée vers le bas), et **le reste à la fin** de l'animation pour mettre la marche en valeur. Seules les rues qui **changent de statut** grossissent : une rue déjà rose ou dorée, reparcourue, ne bouge pas
   - **3 compteurs** côte à côte (gris › rose « parcourues », rose › or « passées à l'or », gris › or « validées d'un coup ») avancent au fil de la marche, avec un petit bond à chaque rue
   - Durée de 3 à 8 s selon le nombre de rues. Aucune vibration, et **rien ne l'interrompt** : un tap fortuit est ignoré. Les boutons du bas s'effacent pendant l'animation
 - ✅ **Mes données**

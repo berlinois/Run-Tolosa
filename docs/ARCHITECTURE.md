@@ -378,6 +378,8 @@ Pendant l'animation et tant que des rues sont mises en valeur, la carte estompe 
 - `WalkControls` remplace « Démarrer une marche » par la barre de fin de marche (« ✨ Revoir » passe par `WalksUiService.replay`, « ✓ Terminer » vide l'état) ;
 - une marche qui démarre (depuis la notification) vide l'état.
 
+Une marche revécue depuis Mes marches suit le même principe, sans persistance : `WalkEndService.view(walkId)` (posé par la carte quand elle consomme `WalksUiService.replay` pour une autre marche que celle de la fin de marche). La barre (`WalkEndService.bar`) montre en priorité la marche revécue (« ✕ Fermer »), sinon la fin de marche (« ✓ Terminer »). Après « Fermer », la fin de marche éventuelle revient à l'écran.
+
 ## Feuille de route
 
 | Phase | Contenu | « C'est fini quand… » |

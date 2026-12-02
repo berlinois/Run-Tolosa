@@ -26,20 +26,26 @@ import { TrackingStore } from './tracking.store';
           <button type="button" class="stop" (click)="confirmStop.set(true)" [disabled]="store.busy()">■ Arrêter</button>
         } @else if (walksUi.replaying()) {
           <!-- « Revivre la marche » : rien en bas, place aux compteurs. -->
-        } @else if (walkEnd.recap(); as r) {
-          <!-- Fin de marche : la marche reste affichée jusqu'à « Terminer ». -->
-          <div class="endbar" role="region" aria-label="Fin de marche">
-            <div class="et">FIN DE MARCHE</div>
-            <div class="eb">{{ endDuration(r.durationMs) }} · {{ endDistance(r.distanceM) }}</div>
-            <div class="chips">
-              @if (r.noneToPink) { <span class="cp">+{{ r.noneToPink }} parcourue{{ r.noneToPink > 1 ? 's' : '' }}</span> }
-              @if (r.noneToGold) { <span class="cg">+{{ r.noneToGold }} dorée{{ r.noneToGold > 1 ? 's' : '' }}</span> }
-              @if (r.pinkToGold) { <span class="cg">+{{ r.pinkToGold }} rose → or</span> }
-              @if (endTreasures(); as n) { <span class="ct">💎 {{ n }} trésor{{ n > 1 ? 's' : '' }}</span> }
-            </div>
+        } @else if (walkEnd.bar(); as bar) {
+          <!-- Fin de marche (jusqu'à « Terminer ») ou marche revécue (jusqu'à « Fermer »). -->
+          <div class="endbar" role="region" [attr.aria-label]="bar.mode === 'end' ? 'Fin de marche' : 'Marche revécue'">
+            <div class="et">{{ bar.mode === 'end' ? 'FIN DE MARCHE' : barTitle(bar.recap?.startedAt) }}</div>
+            @if (bar.recap; as r) {
+              <div class="eb">{{ endDuration(r.durationMs) }} · {{ endDistance(r.distanceM) }}</div>
+              <div class="chips">
+                @if (r.noneToPink) { <span class="cp">+{{ r.noneToPink }} parcourue{{ r.noneToPink > 1 ? 's' : '' }}</span> }
+                @if (r.noneToGold) { <span class="cg">+{{ r.noneToGold }} dorée{{ r.noneToGold > 1 ? 's' : '' }}</span> }
+                @if (r.pinkToGold) { <span class="cg">+{{ r.pinkToGold }} rose → or</span> }
+                @if (endTreasures(); as n) { <span class="ct">💎 {{ n }} trésor{{ n > 1 ? 's' : '' }}</span> }
+              </div>
+            }
             <div class="erow">
-              <button type="button" class="again" (click)="replayEnd()">✨ Revoir</button>
-              <button type="button" class="done" (click)="walkEnd.clear()">✓ Terminer</button>
+              <button type="button" class="again" (click)="replayBar()">✨ Revoir</button>
+              @if (bar.mode === 'end') {
+                <button type="button" class="done" (click)="walkEnd.clear()">✓ Terminer</button>
+              } @else {
+                <button type="button" class="close" (click)="walkEnd.view(null)">✕ Fermer</button>
+              }
             </div>
           </div>
         } @else {
@@ -111,6 +117,7 @@ import { TrackingStore } from './tracking.store';
     .erow button { flex: 1; padding: 11px 0; font-size: 15px; font-weight: 800; border-radius: 16px; box-shadow: none; }
     .again { background: #fff4cf; color: #7a5600; }
     .done { background: #43a047; }
+    .close { background: #455a64; }
     .stop { background: #c62828; }
     .stats {
       display: flex; gap: 10px; align-items: center; padding: 8px 12px;
@@ -149,9 +156,9 @@ export class WalkControls {
   protected readonly walkEnd = inject(WalkEndService);
   protected readonly walksUi = inject(WalksUiService);
   private readonly treasures = inject(TreasureStore);
-  /** Trésors trouvés pendant la marche en fin de marche. */
+  /** Trésors trouvés pendant la marche de la barre. */
   protected readonly endTreasures = computed(() => {
-    const id = this.walkEnd.walkId();
+    const id = this.walkEnd.bar()?.walkId;
     return id ? this.treasures.all().filter((t) => t.state.found?.walkId === id).length : 0;
   });
   protected readonly endDuration = recapDuration;
@@ -177,15 +184,26 @@ export class WalkControls {
   }
 
   /** « ✨ Revoir » : la carte revit la marche (comète, rues qui s'allument). */
-  protected replayEnd(): void {
-    const r = this.walkEnd.recap();
-    if (r) this.walksUi.replay.set({ walkId: r.walkId, trace: r.trace });
+  protected replayBar(): void {
+    const bar = this.walkEnd.bar();
+    const trace = bar?.recap?.trace ?? this.walksUi.lastReplayTrace();
+    if (bar && trace) this.walksUi.replay.set({ walkId: bar.walkId, trace });
+  }
+
+  /** « MARCHE D'AUJOURD'HUI », « MARCHE DU 28 NOV. ». */
+  protected barTitle(at: number | undefined): string {
+    if (at === undefined) return 'MARCHE REVÉCUE';
+    const d = new Date(at);
+    if (d.toDateString() === new Date().toDateString()) return "MARCHE D'AUJOURD'HUI";
+    return `MARCHE DU ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).toUpperCase()}`;
   }
 
   constructor() {
     // Une nouvelle marche démarre (depuis la notification par exemple) : fin de l'état « fin de marche ».
     effect(() => {
-      if (this.store.status().walk && this.walkEnd.walkId()) this.walkEnd.clear();
+      if (!this.store.status().walk) return;
+      if (this.walkEnd.walkId()) this.walkEnd.clear();
+      if (this.walkEnd.viewedId()) this.walkEnd.view(null);
     });
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));

@@ -478,12 +478,18 @@ export class MapView implements OnDestroy {
         this.fitTrace(r.trace);
       });
     });
-    // « Terminer » : la carte normale revient.
+    // « Terminer » / « Fermer » : la carte normale revient (ou la fin de marche, s'il y en a une).
     let endWalk: string | null = null;
+    let viewedWalk: string | null = null;
     effect(() => {
       const id = this.walkEnd.walkId();
       if (endWalk && !id && untracked(this.walkHighlight)?.walkId === endWalk) this.walkHighlight.set(null);
       endWalk = id;
+    });
+    effect(() => {
+      const id = this.walkEnd.viewedId();
+      if (viewedWalk && !id && untracked(this.walkHighlight)?.walkId === viewedWalk) this.walkHighlight.set(null);
+      viewedWalk = id;
     });
     effect(() => this.walksUi.replaying.set(this.replay() !== null));
     // « ✨ Revivre la marche » depuis Mes marches.
@@ -491,6 +497,11 @@ export class MapView implements OnDestroy {
       const r = this.walksUi.replay();
       if (!r || !this.styleReady()) return;
       this.walksUi.replay.set(null);
+      // Depuis Mes marches (pas la fin de marche) : la marche reste en valeur jusqu'à « Fermer ».
+      untracked(() => {
+        if (r.walkId !== this.walkEnd.walkId()) this.walkEnd.view(r.walkId);
+        this.walksUi.lastReplayTrace.set(r.trace);
+      });
       this.startReplay(r.walkId, r.trace);
     });
     // Parcs : couleur selon l'avancement (vert sapin = validé).
@@ -1320,10 +1331,13 @@ export class MapView implements OnDestroy {
     this.startReplay(r.walkId, r.trace);
   }
 
-  /** Les rues mises en valeur sont celles de la marche en fin de marche : seul « Terminer » les retire. */
+  /**
+   * Les rues mises en valeur sont celles de la marche en fin de marche ou revécue : seuls
+   * « Terminer » / « Fermer » les retirent, pas un tap ni un déplacement de la carte.
+   */
   private highlightPinned(): boolean {
-    const id = this.walkEnd.walkId();
-    return !!id && this.walkHighlight()?.walkId === id;
+    const h = this.walkHighlight()?.walkId;
+    return !!h && (h === this.walkEnd.walkId() || h === this.walkEnd.viewedId());
   }
 
   /** Cadre toute la trace d'une marche, au-dessus de la barre du bas. */

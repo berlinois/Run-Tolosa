@@ -23,11 +23,34 @@ export class WalkEndService {
   private readonly id = signal<string | null>(load());
 
   readonly walkId = this.id.asReadonly();
+  /**
+   * Marche revécue depuis Mes marches : elle reste en valeur, comme en fin de marche, jusqu'à
+   * « ✕ Fermer ». Pas gardée d'un lancement à l'autre (décision du 02/12/2026).
+   */
+  private readonly viewed = signal<string | null>(null);
+  readonly viewedId = this.viewed.asReadonly();
   /** Récap de la marche en fin de marche (null : pas d'état fin de marche, ou marche supprimée). */
   readonly recap = computed(() => {
     const id = this.id();
     return id ? (this.recaps.all().find((r) => r.walkId === id) ?? null) : null;
   });
+
+  /**
+   * Barre du bas : la marche revécue d'abord, sinon la fin de marche. recap peut manquer
+   * (ancienne marche sans récap) : la barre n'a alors que ses boutons.
+   */
+  readonly bar = computed(() => {
+    const viewed = this.viewed();
+    const mode: 'view' | 'end' | null = viewed ? 'view' : this.recap() ? 'end' : null;
+    if (!mode) return null;
+    const recap = mode === 'view' ? (this.recaps.all().find((r) => r.walkId === viewed) ?? null) : this.recap();
+    return { mode, walkId: (mode === 'view' ? viewed : this.id())!, recap };
+  });
+
+  /** Marche revécue depuis Mes marches (null : on la ferme). */
+  view(walkId: string | null): void {
+    this.viewed.set(walkId);
+  }
 
   set(walkId: string): void {
     this.id.set(walkId);

@@ -10,4 +10,6 @@ export class WalksUiService {
   readonly replay = signal<{ walkId: string; trace: [number, number][] } | null>(null);
   /** Animation « Revivre la marche » en cours (les boutons du bas s'effacent). */
   readonly replaying = signal(false);
+  /** Trace de la dernière marche revécue (« ✨ Revoir » d'une ancienne marche sans récap). */
+  readonly lastReplayTrace = signal<[number, number][] | null>(null);
 }
