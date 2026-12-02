@@ -225,6 +225,7 @@ async function pool(list, n, fn) {
   await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await fn(list[i++]); }));
 }
 const WIKI = 'https://fr.wikipedia.org/w/api.php?format=json&formatversion=2';
+const stats = { wikiFail: 0, wdFail: 0 };
 const trim = (t) => (t.length > 420 ? `${t.slice(0, 400).replace(/\s+\S*$/, '')}…` : t);
 /** Résumés de pages Wikipédia (fr) par lots de 20 : titre demandé → { d, w, lat, lon } ou null. undefined si échec. */
 async function summaries(titles) {
@@ -237,7 +238,7 @@ async function summaries(titles) {
     let cont = '';
     for (let guard = 0; guard < 25; guard++) {
       const res = await json(`${WIKI}&action=query&prop=extracts|coordinates|info&exintro=1&explaintext=1&exlimit=20&colimit=max&inprop=url&redirects=1${cont}&titles=${encodeURIComponent(batch.join('|'))}`);
-      if (res === undefined) return undefined;
+      if (res === undefined) { stats.wikiFail++; for (const t of batch) out.set(t, undefined); pages.clear(); break; }
       for (const n of [...(res?.query?.normalized ?? []), ...(res?.query?.redirects ?? [])]) alias.set(n.from, n.to);
       for (const pg of res?.query?.pages ?? []) {
         const cur = pages.get(pg.title) ?? {};
@@ -247,6 +248,7 @@ async function summaries(titles) {
       cont = Object.entries(res.continue).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
     }
     for (const t of batch) {
+      if (out.has(t)) continue; // lot en échec : redemandé au prochain passage
       let cur = t;
       for (let i = 0; i < 3 && alias.has(cur); i++) cur = alias.get(cur);
       const pg = pages.get(cur);
@@ -366,7 +368,7 @@ if (!OFFLINE) {
   for (let k = 0; k < ids.length; k += 50) {
     const batch = ids.slice(k, k + 50);
     const res = await json(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=frwiki&ids=${batch.join('|')}`);
-    if (res === undefined) { for (const id of batch) wdFailed.add(id); continue; }
+    if (res === undefined) { stats.wdFail++; for (const id of batch) wdFailed.add(id); continue; }
     for (const id of batch) wdTitle.set(id, res?.entities?.[id]?.sitelinks?.frwiki?.title ?? null);
   }
   for (const x of todo) if (!titleOf.has(x) && x.wd && wdTitle.has(x.wd)) titleOf.set(x, wdTitle.get(x.wd));
@@ -375,7 +377,7 @@ if (!OFFLINE) {
     const key = x.wp ?? x.wd;
     if (x.wd && wdFailed.has(x.wd) && !titleOf.has(x)) continue; // échec réseau : redemandé au prochain passage
     const title = titleOf.get(x);
-    if (title && sums === undefined) continue;
+    if (title && sums.get(title) === undefined) continue; // échec réseau : redemandé au prochain passage
     const s = title ? sums.get(title) : null;
     cache.wiki[key] = s ? { d: s.d, w: s.w, at: Date.now() } : { none: true, at: Date.now() };
   }
@@ -403,7 +405,7 @@ if (!OFFLINE) {
     let hit = { none: true, at: Date.now() };
     if (cands.length) {
       const sm = await summaries(cands);
-      if (sm === undefined) return;
+      if (cands.some((t) => sm.get(t) === undefined)) return; // échec réseau : redemandé au prochain passage
       for (const t of cands) {
         const v = sm.get(t);
         if (!v || v.lat === undefined) continue;
@@ -445,6 +447,7 @@ writeFileSync('public/tresors/tresors.json', JSON.stringify({
 }));
 const by = {};
 for (const x of kept) by[x.f] = (by[x.f] ?? 0) + 1;
+report.push(`Échecs réseau : ${stats.wdFail} lots Wikidata, ${stats.wikiFail} lots Wikipédia (redemandés au prochain passage)`);
 report.push(`Durée : ${Math.round((Date.now() - START) / 1000)} s`);
 console.log(report.join('\n'));
 console.log(`\n${kept.length} trésors dans la commune :`, by);
