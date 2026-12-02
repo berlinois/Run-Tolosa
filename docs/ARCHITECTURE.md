@@ -286,9 +286,11 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 - résumé Wikipédia (fr) via Wikidata, petit quartier par les IRIS.
 - sans fiche liée : recherche « Toulouse + nom » sur Wikipédia (fr, hors street art). L'article n'est gardé que s'il partage un mot significatif avec le nom et s'il est géolocalisé à moins de `SEARCH_MAX_M` (300 m, à valider) du trésor ; la distance est gardée dans le cache (`search`) pour pouvoir changer le seuil sans tout redemander.
 
+**Rapidité** (02/12/2026) : une seule requête Overpass pour toutes les familles, dans le rectangle de Toulouse (le tri par famille et par commune se fait dans le script) ; Wikipédia par lots (50 fiches Wikidata, 20 résumés par requête) et recherches 4 en parallèle ; 120 s au plus par requête Overpass, 20 s par requête Wikipédia, 25 min de budget total, et 45 min au plus pour le job GitHub.
+
 **Cache des réponses** (`docs/tresors-cache.json`, commité même si l'extraction échoue) : pour ne jamais repartir de zéro quand Overpass ou Wikipédia sont saturés.
 
-- `osm.<famille>` : la requête, sa date et les objets reçus (position, tags utiles). Réutilisé 7 jours si la requête n'a pas changé ; une famille en échec est redemandée au passage suivant (en attendant, celle de la liste précédente est gardée).
+- `osm.all` : la requête unique, sa date et les objets reçus (position, tags utiles). Réutilisé 7 jours si la requête n'a pas changé, et en secours au-delà si Overpass ne répond pas ; sans cache, les familles OSM de la liste précédente sont gardées.
 - `wiki.<fiche>` : le résumé et le lien, ou « pas d'article en français ». Gardé ; seules les fiches jamais obtenues (échec réseau) sont redemandées.
 - `--frais` ignore le cache.
 

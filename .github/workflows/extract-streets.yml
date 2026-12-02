@@ -24,6 +24,8 @@ concurrency:
 jobs:
   extract:
     runs-on: ubuntu-latest
+    # Jamais plus de 45 min (le script des trésors a son propre budget de 25 min).
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
