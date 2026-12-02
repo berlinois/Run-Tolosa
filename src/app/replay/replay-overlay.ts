@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, afterNextRen
 import type { Map as MlMap } from 'maplibre-gl';
 import { HIGHLIGHT_SCALE, POP_S, replayTimeline, type PopKind, type ReplayPlan } from './replay-plan';
 
-const COLORS = { pink: ['#EC6A9C', '#8E2450'], gold: ['#F2B705', '#9A6B00'], none: ['#cfd3d8'] } as const;
-const KINDS: { key: PopKind; from: 'none' | 'pink'; to: 'pink' | 'gold'; label: string }[] = [
+/** Couleurs et compteurs partagés avec la barre de fin de marche (mêmes indicateurs). */
+export const COLORS = { pink: ['#EC6A9C', '#8E2450'], gold: ['#F2B705', '#9A6B00'], none: ['#cfd3d8'] } as const;
+export const KINDS: { key: PopKind; from: 'none' | 'pink'; to: 'pink' | 'gold'; label: string }[] = [
   { key: 'np', from: 'none', to: 'pink', label: 'parcourues' },
   { key: 'pg', from: 'pink', to: 'gold', label: "passées à l'or" },
   { key: 'ng', from: 'none', to: 'gold', label: "validées d'un coup" },

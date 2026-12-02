@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { recapDistance, recapDuration } from '../recap/recap-format';
 import { WalkEndService } from '../recap/walk-end.service';
+import type { WalkRecap } from '../recap/recap.model';
+import { COLORS, KINDS } from '../replay/replay-overlay';
+import type { PopKind } from '../replay/replay-plan';
 import { TreasureStore } from '../treasures/treasure.store';
 import { WalksUiService } from '../walks/walks-ui.service';
 import { formatDistance, formatDuration } from './track-geo';
@@ -31,12 +34,19 @@ import { TrackingStore } from './tracking.store';
           <div class="endbar" role="region" [attr.aria-label]="bar.mode === 'end' ? 'Fin de marche' : 'Marche revécue'">
             <div class="et">{{ bar.mode === 'end' ? 'FIN DE MARCHE' : barTitle(bar.recap?.startedAt) }}</div>
             @if (bar.recap; as r) {
-              <div class="eb">{{ endDuration(r.durationMs) }} · {{ endDistance(r.distanceM) }}</div>
-              <div class="chips">
-                @if (r.noneToPink) { <span class="cp">+{{ r.noneToPink }} parcourue{{ r.noneToPink > 1 ? 's' : '' }}</span> }
-                @if (r.noneToGold) { <span class="cg">+{{ r.noneToGold }} dorée{{ r.noneToGold > 1 ? 's' : '' }}</span> }
-                @if (r.pinkToGold) { <span class="cg">+{{ r.pinkToGold }} rose → or</span> }
+              <div class="ehead">
+                <span class="eb">{{ endDuration(r.durationMs) }} · {{ endDistance(r.distanceM) }}</span>
                 @if (endTreasures(); as n) { <span class="ct">💎 {{ n }} trésor{{ n > 1 ? 's' : '' }}</span> }
+              </div>
+              <!-- Mêmes indicateurs que pendant « Revivre la marche ». -->
+              <div class="pills">
+                @for (k of kinds; track k.key) {
+                  <div class="pill">
+                    <span class="ico"><i [style.background]="colors[k.from][0]"></i>›<i [style.background]="colors[k.to][0]"></i></span>
+                    <b>+{{ count(r, k.key) }}</b>
+                    <small>{{ k.label }}</small>
+                  </div>
+                }
               </div>
             }
             <div class="erow">
@@ -108,11 +118,15 @@ import { TrackingStore } from './tracking.store';
     .start { background: #43a047; }
     .endbar { background: #fff; color: #263238; border-radius: 18px; box-shadow: 0 4px 16px #0004; padding: 12px 14px; }
     .et { font-size: 11px; letter-spacing: .14em; font-weight: 800; color: #B8505E; }
-    .eb { font-size: 18px; font-weight: 800; margin-top: 2px; }
-    .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .chips span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 12px; }
-    .cp { background: #fde7ef; color: #a3305a; } .cg { background: #fff4cf; color: #7a5600; }
-    .ct { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
+    .eb { font-size: 18px; font-weight: 800; }
+    .ehead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+    .ct { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 12px; white-space: nowrap; background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
+    .pills { display: flex; gap: 6px; margin-top: 8px; }
+    .pill { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f5f6f7; border-radius: 12px; padding: 6px 2px 5px; }
+    .ico { display: flex; align-items: center; gap: 3px; font-size: 10px; color: #90a4ae; }
+    .ico i { display: inline-block; width: 14px; height: 5px; border-radius: 3px; }
+    .pill b { font-size: 18px; line-height: 1.1; }
+    .pill small { font-size: 10px; color: #78909c; white-space: nowrap; }
     .erow { display: flex; gap: 8px; margin-top: 10px; }
     .erow button { flex: 1; padding: 11px 0; font-size: 15px; font-weight: 800; border-radius: 16px; box-shadow: none; }
     .again { background: #fff4cf; color: #7a5600; }
@@ -161,6 +175,11 @@ export class WalkControls {
     const id = this.walkEnd.bar()?.walkId;
     return id ? this.treasures.all().filter((t) => t.state.found?.walkId === id).length : 0;
   });
+  protected readonly kinds = KINDS;
+  protected readonly colors = COLORS;
+  protected count(r: WalkRecap, k: PopKind): number {
+    return k === 'np' ? r.noneToPink : k === 'pg' ? r.pinkToGold : r.noneToGold;
+  }
   protected readonly endDuration = recapDuration;
   protected readonly endDistance = recapDistance;
   private readonly now = signal(Date.now());

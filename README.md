@@ -26,7 +26,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - si la marche a été arrêtée depuis la notification, le récap s'affiche à la prochaine ouverture
   - 🧪 **Fin de marche** : une fois le récap vu (ou fermé), l'appli reste en « fin de marche » jusqu'à ce que tu appuies sur **✓ Terminer**
     - la marche reste en avant sur la carte : trace bleue, rues gagnées plus épaisses ; un tap ou un déplacement de la carte ne les efface pas
-    - « Démarrer une marche » est remplacé par la barre **FIN DE MARCHE** : durée, distance, rues gagnées et trésors trouvés en pastilles
+    - « Démarrer une marche » est remplacé par la barre **FIN DE MARCHE** : durée, distance, trésors trouvés, et les **3 mêmes compteurs que pendant l'animation** (gris › rose « parcourues », rose › or « passées à l'or », gris › or « validées d'un coup »)
     - **✨ Revoir** rejoue l'animation de la marche
     - **✓ Terminer** rend la carte normale, prête pour la prochaine marche. Le bouton retour d'Android ne termine pas, pour éviter de fermer par accident
     - l'état est gardé si l'appli est fermée puis rouverte
