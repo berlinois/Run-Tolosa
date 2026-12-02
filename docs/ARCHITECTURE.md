@@ -278,6 +278,7 @@ La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFi
 - street art : les œuvres visibles de `docs/street-art-cities-toulouse.json` (titre de remplacement « Fresque du 9 rue du Canard » pour les sans-titre, série d'artiste ou grand mur), plus les fresques OSM à plus de 25 m d'une œuvre déjà connue ;
 - un lieu n'est que dans une famille ; « Patrimoine classé » ne garde que les monuments historiques absents des autres familles (sinon : badge `mh`) ;
 - résumé Wikipédia (fr) via Wikidata, petit quartier par les IRIS.
+- sans fiche liée : recherche « Toulouse + nom » sur Wikipédia (fr, hors street art). L'article n'est gardé que s'il partage un mot significatif avec le nom et s'il est géolocalisé à moins de `SEARCH_MAX_M` (300 m, à valider) du trésor ; la distance est gardée dans le cache (`search`) pour pouvoir changer le seuil sans tout redemander.
 
 **Cache des réponses** (`docs/tresors-cache.json`, commité même si l'extraction échoue) : pour ne jamais repartir de zéro quand Overpass ou Wikipédia sont saturés.
 

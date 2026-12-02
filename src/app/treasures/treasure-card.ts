@@ -47,6 +47,8 @@ import { GRAZE_M } from './treasures';
           <a class="btn light" [href]="t.w">Lire sur Wikipédia ↗</a>
           <div class="src">Source : Wikipédia</div>
         }
+        <!-- Recherche web « Toulouse + nom » : utile quand il n'y a pas de description. -->
+        <a class="btn web" [href]="webSearch(t.n)">🔎 Rechercher « Toulouse {{ t.n }} » sur le web ↗</a>
       } @else {
         <div class="head">
           <strong>{{ t.state.pending ? 'Trésor frôlé' : reveal() ? 'Trésor tout près' : 'Trésor mystère' }}</strong>
@@ -115,6 +117,7 @@ import { GRAZE_M } from './treasures';
     .btn { display: block; text-align: center; text-decoration: none; border-radius: 20px; padding: 9px 0; font-weight: 700; font-size: 14px; margin-top: 10px; }
     .btn.dark { background: #263238; color: #fff; }
     .btn.light { background: #eceff1; color: #263238; }
+    .btn.web { background: #fff; color: #1565C0; box-shadow: inset 0 0 0 2px #BBDEFB; font-size: 13px; padding: 8px 10px; }
     .src { text-align: center; margin-top: 6px; font-size: 12px; color: #78909c; }
     .mystery { align-items: center; }
     .sil { width: 56px; height: 56px; flex: none; border-radius: 14px; background: #eceff1; display: grid; place-items: center; font-size: 32px; }
@@ -157,6 +160,10 @@ export class TreasureCard {
     return Math.hypot(x, y) * 6_371_000;
   });
 
+  /** Recherche Google « Toulouse + nom », ouverte dans le navigateur du téléphone. */
+  protected webSearch(name: string): string {
+    return `https://www.google.com/search?q=${encodeURIComponent(`Toulouse ${name}`)}`;
+  }
   protected day(t: number): string {
     return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
   }

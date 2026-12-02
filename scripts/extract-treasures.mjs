@@ -22,6 +22,8 @@ const OFFLINE = process.argv.includes('--street-art-seul');
 const FRESH = process.argv.includes('--frais');
 const CACHE_PATH = 'docs/tresors-cache.json';
 const OSM_MAX_AGE = 7 * 24 * 3_600_000;
+/** Article trouvé par recherche gardé s'il est géolocalisé à moins de cette distance du trésor (à valider). */
+const SEARCH_MAX_M = 300;
 /** Tags OSM gardés dans le cache (ceux que les règles de tri utilisent). */
 const KEEP_TAGS = ['name', 'name:fr', 'wikidata', 'wikipedia', 'ref:mhs', 'heritage', 'heritage:operator', 'highway', 'railway', 'amenity', 'historic', 'tourism', 'artwork_type', 'memorial'];
 let cache = { osm: {}, wiki: {} };
@@ -278,6 +280,47 @@ if (!OFFLINE) {
   }
   saveCache();
   report.push(`Descriptions Wikipédia : ${items.filter((x) => x.d).length} / ${withSheet.length} fiches`);
+
+  // ---- Descriptions manquantes : recherche « Toulouse + nom » sur Wikipédia (fr).
+  // On ne garde un article que s'il est géolocalisé près du trésor et que son titre partage un
+  // mot significatif avec le nom (sinon : description d'un autre lieu). Le street art est exclu
+  // (titres d'œuvres, pas d'articles).
+  cache.search ??= {};
+  const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', "l'", 'd', 'l', 'et', 'à', 'au', 'aux', 'en', 'sur', 'toulouse', 'saint', 'sainte']);
+  const words = (t) => new Set(t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)));
+  let searched = 0;
+  for (const x of items.filter((y) => !y.d && y.f !== 'art')) {
+    const key = `${x.f}|${x.n}`;
+    let hit = FRESH ? undefined : cache.search[key];
+    if (!hit) {
+      const res = await json(`https://fr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=0&srlimit=3&format=json&srsearch=${encodeURIComponent(`Toulouse ${x.n}`)}`);
+      if (res === undefined) continue; // échec réseau : redemandé au prochain passage
+      hit = { none: true, at: Date.now() };
+      const mine = words(x.n);
+      for (const r of res?.query?.search ?? []) {
+        if (![...words(r.title)].some((w) => mine.has(w))) continue;
+        const sum = await json(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(r.title.replace(/ /g, '_'))}`);
+        if (sum === undefined) { hit = undefined; break; }
+        if (!sum?.extract || !sum.coordinates) continue;
+        const d = Math.round(distM({ lat: sum.coordinates.lat, lng: sum.coordinates.lon }, x));
+        hit = {
+          title: r.title, distM: d, at: Date.now(),
+          d: sum.extract.length > 420 ? `${sum.extract.slice(0, 400).replace(/\s+\S*$/, '')}…` : sum.extract,
+          w: sum.content_urls?.mobile?.page ?? `https://fr.wikipedia.org/wiki/${encodeURIComponent(r.title)}`,
+        };
+        break;
+      }
+      if (!hit) continue;
+      cache.search[key] = hit;
+      if (++searched % 20 === 0) saveCache();
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    if (hit.d && hit.distM <= SEARCH_MAX_M) { x.d = hit.d; x.w = hit.w; }
+  }
+  saveCache();
+  const found = Object.values(cache.search).filter((h) => h.d);
+  report.push(`Recherche Wikipédia (nom + Toulouse) : ${items.filter((y) => y.d).length} trésors décrits au total`);
+  for (const lim of [150, 300, 500, 1000]) report.push(`  articles trouvés à moins de ${lim} m : ${found.filter((h) => h.distM <= lim).length}`);
 }
 
 for (const x of items) {
