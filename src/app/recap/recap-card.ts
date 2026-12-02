@@ -3,6 +3,7 @@ import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TreasureUiService } from '../treasures/treasure-ui.service';
 import type { WalkRecap } from './recap.model';
+import { recapDistance, recapDuration } from './recap-format';
 
 /**
  * Récapitulatif de fin de marche, à deux niveaux (maquettes E1 / E2) : une feuille compacte
@@ -205,12 +206,10 @@ export class RecapCard {
   protected readonly traceEnd = computed(() => this.projected().at(-1) ?? null);
 
   protected duration(): string {
-    const min = Math.round(this.recap().durationMs / 60_000);
-    return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+    return recapDuration(this.recap().durationMs);
   }
   protected distance(): string {
-    const m = this.recap().distanceM;
-    return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`;
+    return recapDistance(this.recap().distanceM);
   }
   protected speed(): string | null {
     const r = this.recap();

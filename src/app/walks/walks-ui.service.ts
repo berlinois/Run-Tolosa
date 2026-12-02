@@ -8,4 +8,6 @@ export class WalksUiService {
   readonly focus = signal<{ walkId: string; trace: [number, number][] } | null>(null);
   /** Marche à revivre sur la carte (« ✨ Revivre la marche »), consommée par la carte. */
   readonly replay = signal<{ walkId: string; trace: [number, number][] } | null>(null);
+  /** Animation « Revivre la marche » en cours (les boutons du bas s'effacent). */
+  readonly replaying = signal(false);
 }

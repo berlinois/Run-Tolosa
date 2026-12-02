@@ -1,4 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { recapDistance, recapDuration } from '../recap/recap-format';
+import { WalkEndService } from '../recap/walk-end.service';
+import { TreasureStore } from '../treasures/treasure.store';
+import { WalksUiService } from '../walks/walks-ui.service';
 import { formatDistance, formatDuration } from './track-geo';
 import { TrackingStore } from './tracking.store';
 
@@ -20,6 +24,24 @@ import { TrackingStore } from './tracking.store';
             }
           </div>
           <button type="button" class="stop" (click)="confirmStop.set(true)" [disabled]="store.busy()">■ Arrêter</button>
+        } @else if (walksUi.replaying()) {
+          <!-- « Revivre la marche » : rien en bas, place aux compteurs. -->
+        } @else if (walkEnd.recap(); as r) {
+          <!-- Fin de marche : la marche reste affichée jusqu'à « Terminer ». -->
+          <div class="endbar" role="region" aria-label="Fin de marche">
+            <div class="et">FIN DE MARCHE</div>
+            <div class="eb">{{ endDuration(r.durationMs) }} · {{ endDistance(r.distanceM) }}</div>
+            <div class="chips">
+              @if (r.noneToPink) { <span class="cp">+{{ r.noneToPink }} parcourue{{ r.noneToPink > 1 ? 's' : '' }}</span> }
+              @if (r.noneToGold) { <span class="cg">+{{ r.noneToGold }} dorée{{ r.noneToGold > 1 ? 's' : '' }}</span> }
+              @if (r.pinkToGold) { <span class="cg">+{{ r.pinkToGold }} rose → or</span> }
+              @if (endTreasures(); as n) { <span class="ct">💎 {{ n }} trésor{{ n > 1 ? 's' : '' }}</span> }
+            </div>
+            <div class="erow">
+              <button type="button" class="again" (click)="replayEnd()">✨ Revoir</button>
+              <button type="button" class="done" (click)="walkEnd.clear()">✓ Terminer</button>
+            </div>
+          </div>
         } @else {
           <button type="button" class="start" (click)="store.start()" [disabled]="store.busy()">
             ▶ Démarrer une marche
@@ -78,6 +100,17 @@ import { TrackingStore } from './tracking.store';
     }
     button { border: 0; border-radius: 24px; padding: 13px 18px; font-size: 16px; font-weight: 600; color: #fff; box-shadow: 0 2px 6px #0004; }
     .start { background: #43a047; }
+    .endbar { background: #fff; color: #263238; border-radius: 18px; box-shadow: 0 4px 16px #0004; padding: 12px 14px; }
+    .et { font-size: 11px; letter-spacing: .14em; font-weight: 800; color: #B8505E; }
+    .eb { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .chips span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 12px; }
+    .cp { background: #fde7ef; color: #a3305a; } .cg { background: #fff4cf; color: #7a5600; }
+    .ct { background: linear-gradient(135deg, #FFF1C2, #FFD66B); color: #4a3300; }
+    .erow { display: flex; gap: 8px; margin-top: 10px; }
+    .erow button { flex: 1; padding: 11px 0; font-size: 15px; font-weight: 800; border-radius: 16px; box-shadow: none; }
+    .again { background: #fff4cf; color: #7a5600; }
+    .done { background: #43a047; }
     .stop { background: #c62828; }
     .stats {
       display: flex; gap: 10px; align-items: center; padding: 8px 12px;
@@ -113,6 +146,16 @@ import { TrackingStore } from './tracking.store';
 })
 export class WalkControls {
   protected readonly store = inject(TrackingStore);
+  protected readonly walkEnd = inject(WalkEndService);
+  protected readonly walksUi = inject(WalksUiService);
+  private readonly treasures = inject(TreasureStore);
+  /** Trésors trouvés pendant la marche en fin de marche. */
+  protected readonly endTreasures = computed(() => {
+    const id = this.walkEnd.walkId();
+    return id ? this.treasures.all().filter((t) => t.state.found?.walkId === id).length : 0;
+  });
+  protected readonly endDuration = recapDuration;
+  protected readonly endDistance = recapDistance;
   private readonly now = signal(Date.now());
 
   protected readonly elapsed = computed(() => {
@@ -133,7 +176,17 @@ export class WalkControls {
     return formatDuration((walk.endedAt ?? Date.now()) - walk.startedAt);
   }
 
+  /** « ✨ Revoir » : la carte revit la marche (comète, rues qui s'allument). */
+  protected replayEnd(): void {
+    const r = this.walkEnd.recap();
+    if (r) this.walksUi.replay.set({ walkId: r.walkId, trace: r.trace });
+  }
+
   constructor() {
+    // Une nouvelle marche démarre (depuis la notification par exemple) : fin de l'état « fin de marche ».
+    effect(() => {
+      if (this.store.status().walk && this.walkEnd.walkId()) this.walkEnd.clear();
+    });
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }

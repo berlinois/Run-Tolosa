@@ -9,6 +9,7 @@ import {
   Injector,
   computed,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { App } from '@capacitor/app';
@@ -23,6 +24,7 @@ import { BASEMAPS, LABEL_FONT, basemapById, overlayInsertionPoint, streetNameLay
 import { CoverageStore } from '../streets/coverage.store';
 import { RecapCard } from '../recap/recap-card';
 import { WalksUiService } from '../walks/walks-ui.service';
+import { WalkEndService } from '../recap/walk-end.service';
 import { RecapStore } from '../recap/recap.store';
 import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
@@ -244,6 +246,7 @@ export class MapView implements OnDestroy {
   protected readonly tracking = inject(TrackingStore);
   protected readonly recaps = inject(RecapStore);
   private readonly walksUi = inject(WalksUiService);
+  private readonly walkEnd = inject(WalkEndService);
   private readonly injector = inject(Injector);
   private readonly splash = inject(SplashService);
   /** Position demandée dès le lancement (le GPS travaille pendant l'animation d'accueil). */
@@ -447,8 +450,30 @@ export class MapView implements OnDestroy {
       if (!this.styleReady()) return;
       const h = this.walkHighlight();
       this.source('walk-highlight')?.setData(h ? highlightLines(h) : { type: 'FeatureCollection', features: [] });
+      // Trace bleue de la marche mise en valeur (pendant l'animation, c'est la comète qui la dessine).
+      this.source('walk-trace')?.setData(
+        h && !this.replay() ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: h.trace } } : { type: 'FeatureCollection', features: [] },
+      );
       if (h) this.showHighlight(true);
     });
+    // Fin de marche : la marche reste en valeur (rues gagnées, trace) jusqu'à « Terminer ».
+    effect(() => {
+      const r = this.walkEnd.recap();
+      const ctx = this.coverage.context();
+      if (!this.styleReady() || !r || !ctx || this.replay() || this.walkHighlight()) return;
+      untracked(() => {
+        this.walkHighlight.set(buildReplayPlan(r.walkId, r.trace, ctx));
+        this.fitTrace(r.trace);
+      });
+    });
+    // « Terminer » : la carte normale revient.
+    let endWalk: string | null = null;
+    effect(() => {
+      const id = this.walkEnd.walkId();
+      if (endWalk && !id && untracked(this.walkHighlight)?.walkId === endWalk) this.walkHighlight.set(null);
+      endWalk = id;
+    });
+    effect(() => this.walksUi.replaying.set(this.replay() !== null));
     // « ✨ Revivre la marche » depuis Mes marches.
     effect(() => {
       const r = this.walksUi.replay();
@@ -557,7 +582,7 @@ export class MapView implements OnDestroy {
     // d'un coup (changement de visibilité, quasi gratuit), puis on vide les données une fois
     // la carte immobile.
     map.on('movestart', (e) => {
-      if (!(e as { originalEvent?: Event }).originalEvent || !this.walkHighlight()) return;
+      if (!(e as { originalEvent?: Event }).originalEvent || !this.walkHighlight() || this.highlightPinned()) return;
       this.showHighlight(false);
       map.once('moveend', () => this.walkHighlight.set(null));
     });
@@ -733,6 +758,18 @@ export class MapView implements OnDestroy {
         source: 'walk-highlight',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': ['match', ['get', 'status'], 'gold', STREET_COLOR, PINK_COLOR], 'line-width': width(6 * HIGHLIGHT_SCALE) },
+      },
+      beforeLabels,
+    );
+    // Trace de la marche mise en valeur (fin de marche, marche revécue) : le bleu de la marche en cours.
+    map.addSource('walk-trace', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'walk-trace',
+        type: 'line',
+        source: 'walk-trace',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': dark ? '#4FC3F7' : LIVE_COLOR, 'line-width': 3.5 },
       },
       beforeLabels,
     );
@@ -1121,7 +1158,7 @@ export class MapView implements OnDestroy {
     const map = this.map;
     this.districtSelection.set(null); // tout tap sur la carte ferme les stats du quartier
     this.walksUi.focus.set(null); // et retire la marche affichée seule
-    this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
+    if (!this.highlightPinned()) this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
     // Tap sur un trésor (icône) : sa fiche, ou « Trésor mystère ».
     if (map?.getLayer('treasure-icons')) {
       const tr = 18;
@@ -1248,14 +1285,31 @@ export class MapView implements OnDestroy {
     }
   }
 
+  /** Récap fermé : la marche passe en « fin de marche ». */
   protected closeRecap(r: WalkRecap): void {
+    this.walkEnd.set(r.walkId);
     void this.recaps.markShown(r.walkId);
   }
 
-  /** « Voir sur la carte » : ferme le récap et revit la marche. */
+  /** « Voir sur la carte » : ferme le récap et revit la marche (puis fin de marche). */
   protected showRecapOnMap(r: WalkRecap): void {
+    this.walkEnd.set(r.walkId);
     void this.recaps.markShown(r.walkId);
     this.startReplay(r.walkId, r.trace);
+  }
+
+  /** Les rues mises en valeur sont celles de la marche en fin de marche : seul « Terminer » les retire. */
+  private highlightPinned(): boolean {
+    const id = this.walkEnd.walkId();
+    return !!id && this.walkHighlight()?.walkId === id;
+  }
+
+  /** Cadre toute la trace d'une marche, au-dessus de la barre du bas. */
+  private fitTrace(trace: [number, number][]): void {
+    if (!this.map || trace.length < 2) return;
+    const bounds = new LngLatBounds();
+    for (const p of trace) bounds.extend(p);
+    this.map.fitBounds(bounds, { padding: { top: 140, bottom: 200, left: 30, right: 30 }, maxZoom: 16.5, duration: 800 });
   }
 
   /**
@@ -1291,7 +1345,7 @@ export class MapView implements OnDestroy {
   private showHighlight(on: boolean): void {
     const map = this.map;
     if (!map?.getLayer('walk-highlight')) return;
-    for (const id of ['walk-highlight-shadow', 'walk-highlight-casing', 'walk-highlight']) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+    for (const id of ['walk-highlight-shadow', 'walk-highlight-casing', 'walk-highlight', 'walk-trace']) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }
 
   /** Fin de l'animation : les rues gagnées restent en valeur jusqu'au prochain tap sur la carte. */

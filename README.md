@@ -24,6 +24,12 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - un **record** quand il y en a un (première marche, plus longue marche, record de rues dorées ou ajoutées, sortie la plus matinale) ;
     - **une stat rigolote**, toujours différente : environ 25 stats en 5 familles (équivalences toulousaines, défis, cumuls, clins d'œil aux rues du jour, records). Aucune ne se répète avant que toutes les autres soient passées (historique dans `recaps.json`). Pas de stat qui répète une info déjà affichée (les pas comptés par le podomètre) ;
     - si la marche a été arrêtée depuis la notification, le récap s'affiche à la prochaine ouverture
+  - 🧪 **Fin de marche** : une fois le récap vu (ou fermé), l'appli reste en « fin de marche » jusqu'à ce que tu appuies sur **✓ Terminer**
+    - la marche reste en avant sur la carte : trace bleue, rues gagnées plus épaisses ; un tap ou un déplacement de la carte ne les efface pas
+    - « Démarrer une marche » est remplacé par la barre **FIN DE MARCHE** : durée, distance, rues gagnées et trésors trouvés en pastilles
+    - **✨ Revoir** rejoue l'animation de la marche
+    - **✓ Terminer** rend la carte normale, prête pour la prochaine marche. Le bouton retour d'Android ne termine pas, pour éviter de fermer par accident
+    - l'état est gardé si l'appli est fermée puis rouverte
   - **Marche trop courte** : à l'arrêt d'une marche de moins de 5 min, une popup propose **Supprimer** (rouge, définitif) ou **Sauvegarder quand même**
   - **Données brutes conservées** : chaque point GPS est écrit dès sa réception et n'est jamais modifié
   - **Pas et dénivelé** : le podomètre du téléphone compte tes vrais pas, et le baromètre mesure le dénivelé, même écran éteint. Ils sont enregistrés sur chaque point (cumul de pas, pression brute) et sur la marche (total de pas, D+ / D−), en vue de futures features de dépense calorique. Ils s'affichent pendant la marche (les pas) et dans le récap. Le **dénivelé** est recalculé par l'appli depuis la pression brute : médiane de l'altitude sur 30 s, puis seuil de 3 m (le capteur fait des sauts de ±10 à 30 m). Réglage validé contre l'altitude IGN sur deux marches réelles (+20 m pour +21 m réels, +41 m pour +40 m). Les anciennes marches sont corrigées à l'ouverture de Mes marches

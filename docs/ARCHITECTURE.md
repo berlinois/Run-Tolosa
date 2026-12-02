@@ -232,6 +232,8 @@ src/app/
     fun-facts.ts           catalogue des stats rigolotes, records ✅
     recap.store.ts         recaps.json                           ✅
     recap-card.ts          carte récap « trophée »               ✅
+    recap-format.ts        durée et distance façon récap          ✅
+    walk-end.service.ts    état « fin de marche » (jusqu'à Terminer) 🧪
   replay/
     replay-plan.ts         Revivre la marche : avant / après, ordre des pops ✅
     replay-overlay.ts      animation sur canevas (comète, pops, compteurs)   ✅
@@ -363,6 +365,14 @@ Les noms du fond de carte sont dessinés au-dessus de nos traits et deviennent i
 Durée du parcours : 0,45 s par rue, entre 3 et 8 s. Deux pops sont espacés d'au moins 0,14 s, réduit si les rues sont nombreuses. Une rafale de rues s'étale sur 2 s au plus.
 
 `replay-overlay.ts` dessine sur un canevas au-dessus de la carte, qui reste immobile (projection faite une seule fois). Le calque de rues de la carte montre l'état « avant » pendant l'animation, puis revient à l'état courant.
+
+### Fin de marche
+
+`WalkEndService` garde l'identifiant de la marche en « fin de marche » (`localStorage`, clé `run-tolosa.walkEnd`), posé à la fermeture du récap (« Voir sur la carte » ou fermeture simple). Tant qu'il est posé et que le récap existe :
+
+- la carte construit le plan de la marche (`buildReplayPlan`) et l'affiche comme après « Revivre » : rues gagnées (`walk-highlight*`) et trace bleue (`walk-trace`). Un tap ou un déplacement de la carte ne les retire pas (`highlightPinned`) ;
+- `WalkControls` remplace « Démarrer une marche » par la barre de fin de marche (« ✨ Revoir » passe par `WalksUiService.replay`, « ✓ Terminer » vide l'état) ;
+- une marche qui démarre (depuis la notification) vide l'état.
 
 ## Feuille de route
 
