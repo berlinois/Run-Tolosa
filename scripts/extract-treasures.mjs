@@ -41,27 +41,56 @@ try {
   cache = { osm: {}, wiki: {}, search: {}, ...JSON.parse(readFileSync(CACHE_PATH, 'utf8')) };
 } catch { /* premier passage */ }
 const saveCache = () => writeFileSync(CACHE_PATH, JSON.stringify(cache));
-/** Tous les objets OSM utiles, en une requête (cache 7 jours ; en secours, le cache plus ancien). */
+/**
+ * Tous les objets OSM utiles. Ce qui est déjà en cache (par famille, ou la requête complète) est
+ * réutilisé tel quel ; seules les familles manquantes sont demandées, en UNE requête.
+ */
 async function osmAll() {
-  const body = [ART_OSM_Q, ...FAMILIES.filter((f) => f.q).map((f) => f.q)].join('').replaceAll('(area.t)', '');
-  const q = `[out:json][timeout:180][bbox:${BBOX}];(${body});out tags center;`;
-  const hit = cache.osm.all;
-  if (!FRESH && hit && hit.q === q && Date.now() - hit.at < OSM_MAX_AGE) return { elements: hit.elements, cached: true };
-  try {
-    const res = await overpass(q);
-    const elements = res.elements.map((e) => {
-      const c = e.center ?? { lat: e.lat, lon: e.lon };
-      const tags = {};
-      for (const k of KEEP_TAGS) if (e.tags?.[k] !== undefined) tags[k] = e.tags[k];
-      return { type: e.type, id: e.id, lat: c.lat, lon: c.lon, tags };
-    });
-    cache.osm = { all: { q, at: Date.now(), elements } };
-    saveCache();
-    return { elements, cached: false };
-  } catch (e) {
-    if (hit?.elements) return { elements: hit.elements, cached: true, stale: true };
-    throw e;
+  const parts = [['art-osm', ART_OSM_Q], ...FAMILIES.filter((f) => f.q).map((f) => [f.id, f.q])];
+  const query = (list) => `[out:json][timeout:180][bbox:${BBOX}];(${list.map(([, q]) => q).join('').replaceAll('(area.t)', '')});out tags center;`;
+  const full = query(parts);
+  const all = cache.osm.all;
+  if (!FRESH && all?.q === full && Date.now() - all.at < OSM_MAX_AGE) return { elements: all.elements, cached: true };
+  // Familles déjà obtenues (avec la même requête), quel que soit le passage.
+  // Une famille vide en cache vient d'une réponse ratée (serveur saturé) : elle est redemandée.
+  const have = FRESH ? [] : parts.filter(([k, q]) => cache.osm[k]?.elements?.length && (cache.osm[k].q === q || (cache.osm[k].q ?? '').includes(q)));
+  const known = new Map();
+  // Un objet venu du cache d'une famille en fait partie (ses tags gardés peuvent ne pas suffire à le retrouver).
+  for (const [k] of have) {
+    for (const e of cache.osm[k].elements) {
+      const cur = known.get(`${e.type}/${e.id}`) ?? { ...e, fams: [] };
+      if (!cur.fams.includes(k)) cur.fams.push(k);
+      known.set(`${e.type}/${e.id}`, cur);
+    }
   }
+  const missing = parts.filter((p) => !have.includes(p));
+  if (missing.length) {
+    try {
+      const res = await overpass(query(missing));
+      const elements = res.elements.map((e) => {
+        const c = e.center ?? { lat: e.lat, lon: e.lon };
+        const tags = {};
+        for (const k of KEEP_TAGS) if (e.tags?.[k] !== undefined) tags[k] = e.tags[k];
+        return { type: e.type, id: e.id, lat: c.lat, lon: c.lon, tags };
+      });
+      for (const e of elements) if (!known.has(`${e.type}/${e.id}`)) known.set(`${e.type}/${e.id}`, { ...e, fams: [] });
+      // Rangés par famille (selon ses tags), pour être repris tels quels au passage suivant.
+      for (const [k, q] of missing) {
+        const fam = FAMILIES.find((f) => f.id === k);
+        const mine = elements.filter((e) => (k === 'art-osm' ? isArtOsm(e.tags) : fam.match(e.tags, e.type)));
+        cache.osm[k] = { q, at: Date.now(), elements: mine };
+      }
+    } catch (e) {
+      if (all?.elements) return { elements: all.elements, cached: true, stale: true };
+      if (!have.length) throw e;
+      console.warn(`Overpass indisponible : ${missing.map(([k]) => k).join(', ')} repris de la liste précédente`);
+      return { elements: [...known.values()], cached: true, missing: missing.map(([k]) => k) };
+    }
+  }
+  const elements = [...known.values()];
+  cache.osm.all = { q: full, at: Date.now(), elements };
+  saveCache();
+  return { elements, cached: missing.length === 0, reused: have.length };
 }
 
 const ART_OSM_Q = 'nwr(area.t)["tourism"="artwork"]["artwork_type"~"mural|graffiti"];';
@@ -156,8 +185,14 @@ async function overpass(query) {
         body: new URLSearchParams({ data: query }),
         signal: AbortSignal.timeout(Math.min(120_000, timeLeft())),
       });
-      if (res.ok) return res.json();
-      console.warn(`Overpass HTTP ${res.status} (${new URL(url).host}), tentative ${attempt}/4`);
+      if (res.ok) {
+        // Serveur saturé : il répond souvent « 200 » avec une remarque d'erreur et une liste vide.
+        const j = await res.json();
+        if (!/error|timed out|timeout|out of memory/i.test(j.remark ?? '')) return j;
+        console.warn(`Overpass : ${j.remark} (${new URL(url).host}), tentative ${attempt}/4`);
+      } else {
+        console.warn(`Overpass HTTP ${res.status} (${new URL(url).host}), tentative ${attempt}/4`);
+      }
     } catch (e) {
       console.warn(`Overpass injoignable (${new URL(url).host} : ${e.cause?.code ?? e.name}), tentative ${attempt}/4`);
     }
@@ -251,13 +286,13 @@ if (!OFFLINE) {
   let osm = null;
   try {
     osm = await osmAll();
-    report.push(`Overpass : ${osm.elements.length} objets${osm.cached ? (osm.stale ? ' (cache ancien, serveur indisponible)' : ' (cache)') : ''}`);
+    report.push(`Overpass : ${osm.elements.length} objets${osm.reused ? `, ${osm.reused} familles reprises du cache` : ''}${osm.stale ? ' (cache ancien, serveur indisponible)' : ''}`);
   } catch {
     report.push('Overpass : ÉCHEC, familles OSM reprises de la liste précédente');
   }
   let addedArt = 0;
   if (osm) {
-    for (const e of osm.elements.filter((x) => isArtOsm(x.tags))) {
+    for (const e of osm.elements.filter((x) => x.fams?.includes('art-osm') || isArtOsm(x.tags))) {
       const p = { lat: e.lat, lng: e.lon };
       if (items.some((x) => x.f === 'art' && distM(x, p) < 25)) continue; // déjà dans Street Art Cities
       const t = e.tags ?? {};
@@ -270,7 +305,7 @@ if (!OFFLINE) {
   report.push(`Street art : ${items.length} (dont ${addedArt} d'OSM)`);
 
   for (const fam of FAMILIES.filter((x) => x.q)) {
-    if (!osm) {
+    if (!osm || osm.missing?.includes(fam.id)) {
       const old = previous.filter((x) => x.f === fam.id);
       for (const x of old) items.push({ ...x });
       report.push(`${fam.name} : ${old.length} repris de la liste précédente`);
@@ -281,7 +316,7 @@ if (!OFFLINE) {
     for (const e of osm.elements) {
       const t = e.tags ?? {};
       const name = t.name ?? t['name:fr'];
-      if (!name || !fam.match(t, e.type) || (fam.keep && !fam.keep({ ...t, name }))) continue;
+      if (!name || !(e.fams?.includes(fam.id) || fam.match(t, e.type)) || (fam.keep && !fam.keep({ ...t, name }))) continue;
       const cur = byName.get(name) ?? { pts: [], wd: null, wp: null, mh: false, id: `osm-${e.type[0]}${e.id}` };
       cur.pts.push({ lat: e.lat, lng: e.lon });
       cur.wd ??= t.wikidata ?? null;
