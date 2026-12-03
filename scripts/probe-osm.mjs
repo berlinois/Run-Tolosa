@@ -11,12 +11,26 @@ area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="31555"]->.t;
 );
 out tags center;`;
 
-const res = await fetch('https://overpass-api.de/api/interpreter', {
-  method: 'POST',
-  headers: { 'User-Agent': 'run-tolosa-street-extractor/1.0 (personal, non-commercial)', Accept: 'application/json' },
-  body: new URLSearchParams({ data: QUERY }),
-});
-const json = await res.json();
+// Overpass répond parfois 502 : plusieurs essais, sur deux serveurs.
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+let json = null;
+for (let attempt = 0; attempt < 6 && !json; attempt++) {
+  const url = SERVERS[attempt % SERVERS.length];
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'User-Agent': 'run-tolosa-street-extractor/1.0 (personal, non-commercial)', Accept: 'application/json' },
+      body: new URLSearchParams({ data: QUERY }),
+      signal: AbortSignal.timeout(150_000),
+    });
+    if (res.ok) json = await res.json();
+    else console.warn(`${url} : HTTP ${res.status}`);
+  } catch (e) {
+    console.warn(`${url} : ${e.message}`);
+  }
+  if (!json) await new Promise((r) => setTimeout(r, 20_000));
+}
+if (!json) throw new Error('Overpass indisponible');
 const ways = json.elements.map((e) => ({ id: e.id, center: e.center, tags: e.tags }));
 writeFileSync('docs/osm-sonde.json', JSON.stringify(ways, null, 1));
 console.log(`${ways.length} voies`);
