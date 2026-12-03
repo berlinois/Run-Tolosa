@@ -27,7 +27,10 @@ export class TrackingStore {
   private readonly recaps = inject(RecapStore);
   private readonly treasures = inject(TreasureStore);
 
-  readonly liveLine = computed(() => linesCollection([trackToLine(this.liveTrack())]));
+  /** Trace de la marche en cours : rien dès qu'aucune marche n'est en cours (même si un vieux relevé traîne). */
+  readonly liveLine = computed(() => linesCollection(this.status().walk ? [trackToLine(this.liveTrack())] : []));
+  /** Rafraîchissements qui se chevauchent (arrêt, retour dans l'appli) : seul le dernier écrit. */
+  private refreshSeq = 0;
 
   private started = false;
 
@@ -46,12 +49,17 @@ export class TrackingStore {
 
   async refresh(): Promise<void> {
     try {
+      const seq = ++this.refreshSeq;
       const status = await Tracking.getStatus();
-      this.status.set(status);
       const { walks } = await Tracking.listWalks();
-      this.walks.set(walks);
       // Points reçus pendant que l'écran était éteint : on relit le fichier.
-      this.liveTrack.set(status.walk ? (await Tracking.getTrack({ walkId: status.walk.id })).points : []);
+      const points = status.walk ? (await Tracking.getTrack({ walkId: status.walk.id })).points : [];
+      // Un rafraîchissement plus récent est passé entre-temps (ex. : marche arrêtée) : il a raison.
+      // Sans ça, un vieux relevé remettait la trace bleue de la marche finie sur la carte.
+      if (seq !== this.refreshSeq) return;
+      this.status.set(status);
+      this.walks.set(walks);
+      this.liveTrack.set(points);
       if (status.walk) {
         const id = status.walk.id;
         void this.treasures.load().then(() => this.treasures.live(id, this.liveTrack()));
