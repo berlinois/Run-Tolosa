@@ -41,8 +41,8 @@ import { nearPhrase, shortFamily } from './treasures';
               }
             </button>
             <div class="seg">
-              <button type="button" (click)="store.answer(t, true)">Vu</button>
-              <button type="button" (click)="store.answer(t, false)">Pas vu</button>
+              <button type="button" class="yes" (click)="store.answer(t, true)">✓ Vu</button>
+              <button type="button" class="no" (click)="store.answer(t, false)">✕ Pas vu</button>
             </div>
           </div>
         }
@@ -76,8 +76,11 @@ import { nearPhrase, shortFamily } from './treasures';
     .mid { flex: 1; min-width: 0; font-size: 14px; display: flex; flex-direction: column; border: 0; background: none; padding: 0; text-align: left; color: inherit; font-family: inherit; }
     .muted { color: #78909c; font-size: 12px; }
     .loc { color: #1565C0; font-size: 12px; font-weight: 700; }
-    .seg { display: flex; gap: 4px; }
-    .seg button { border: 0; font-size: 12.5px; font-weight: 700; padding: 7px 10px; border-radius: 16px; background: #eceff1; color: #546e7a; }
+    /* Boutons assez grands pour le pouce (≥ 44 px de haut), l'un sous l'autre. */
+    .seg { display: flex; flex-direction: column; gap: 6px; flex: none; }
+    .seg button { border: 0; min-width: 96px; min-height: 44px; padding: 0 12px; border-radius: 14px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+    .seg .yes { background: #E8F5E9; color: #2E7D32; box-shadow: inset 0 0 0 1.5px #A5D6A7; }
+    .seg .no { background: #eceff1; color: #546e7a; }
     .note { margin-top: 8px; font-size: 12px; color: #78909c; }
     .go { display: block; width: 100%; border: 0; border-radius: 20px; padding: 11px 0; margin-top: 12px; font-weight: 700; font-size: 14px; background: #F2B705; color: #3e2c00; }
   `,
