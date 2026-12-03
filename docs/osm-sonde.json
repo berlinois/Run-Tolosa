@@ -1,0 +1,1902 @@
+[
+ {
+  "id": 4612474,
+  "center": {
+   "lat": 43.5979523,
+   "lon": 1.4526
+  },
+  "tags": {
+   "busway:left": "lane",
+   "cycleway:left": "no",
+   "cycleway:right": "lane",
+   "cycleway:right:lane": "exclusive",
+   "highway": "primary",
+   "lanes": "1",
+   "maxspeed": "30",
+   "name": "Allées Forain François Verdier",
+   "parking:condition:right": "ticket",
+   "parking:condition:right:2": "ticket",
+   "parking:condition:right:2:fee_per_hour": "12€",
+   "parking:condition:right:2:maxstay": "2.5 hours",
+   "parking:condition:right:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:right:3": "residents",
+   "parking:condition:right:3:maxstay": "24 hours",
+   "parking:condition:right:3:residents": "DUPUY",
+   "parking:condition:right:default": "free",
+   "parking:condition:right:fee_per_hour": "1.5€",
+   "parking:condition:right:maxstay": "2 hours",
+   "parking:condition:right:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:lane:left": "no_parking",
+   "parking:lane:right": "parallel",
+   "parking:lane:right:capacity": "34",
+   "parking:lane:right:parallel": "on_street",
+   "short_name": "Allées François Verdier",
+   "sidewalk:left": "separate",
+   "sidewalk:right": "yes",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 22549962,
+  "center": {
+   "lat": 43.5995869,
+   "lon": 1.4543382
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "primary",
+   "lane_markings": "no",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue du Pont Montaudran",
+   "oneway": "yes",
+   "oneway:bicycle": "yes",
+   "parking:both": "no",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 22549965,
+  "center": {
+   "lat": 43.5980613,
+   "lon": 1.4539346
+  },
+  "tags": {
+   "cyclestreet": "yes",
+   "cycleway:left": "no",
+   "cycleway:right": "shared_lane",
+   "cycleway:right:lane": "pictogram",
+   "highway": "residential",
+   "lanes": "1",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue des Potiers",
+   "oneway": "yes",
+   "oneway:bicycle": "no",
+   "sidewalk": "both",
+   "source:maxspeed": "FR:zone30",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 22549978,
+  "center": {
+   "lat": 43.5991153,
+   "lon": 1.4532186
+  },
+  "tags": {
+   "highway": "residential",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue des Jardins",
+   "oneway": "yes",
+   "oneway:bicycle": "no",
+   "sidewalk": "both",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt",
+   "zone:maxspeed": "FR:30"
+  }
+ },
+ {
+  "id": 22549980,
+  "center": {
+   "lat": 43.5996209,
+   "lon": 1.4545855
+  },
+  "tags": {
+   "bicycle": "yes",
+   "cycleway:both": "no",
+   "highway": "service",
+   "name": "Rue Madeleine Malraux",
+   "oneway": "yes",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 22549983,
+  "center": {
+   "lat": 43.6003112,
+   "lon": 1.4554706
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "residential",
+   "lane_markings": "no",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue de la Charité",
+   "oneway": "yes",
+   "sidewalk": "both",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 22634675,
+  "center": {
+   "lat": 43.6010498,
+   "lon": 1.453076
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "residential",
+   "maxspeed": "30",
+   "maxspeed:type": "FR:zone30",
+   "name": "Rue Antoine Idrac",
+   "oneway": "yes",
+   "oneway:bicycle": "no",
+   "parking:lane:both": "no_parking",
+   "sidewalk": "both",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 22689427,
+  "center": {
+   "lat": 43.6098001,
+   "lon": 1.4313438
+  },
+  "tags": {
+   "highway": "service",
+   "maxspeed": "30",
+   "name": "Cheminement André Malraux",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 27800118,
+  "center": {
+   "lat": 43.6002228,
+   "lon": 1.4527178
+  },
+  "tags": {
+   "access": "no",
+   "check_date": "2026-11-09",
+   "construction": "primary",
+   "cycleway:right": "share_busway",
+   "highway": "construction",
+   "lanes": "3",
+   "lanes:forward": "2",
+   "layer": "1",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue des Frères Lion",
+   "parking:lane:both": "no_parking",
+   "sidewalk": "both",
+   "sidewalk:both:surface": "concrete",
+   "smoothness": "good",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt",
+   "turn:lanes:forward": "through|through;right"
+  }
+ },
+ {
+  "id": 27815200,
+  "center": {
+   "lat": 43.6001238,
+   "lon": 1.4547945
+  },
+  "tags": {
+   "bicycle": "yes",
+   "foot": "yes",
+   "highway": "service",
+   "motorcar": "no",
+   "motorcycle": "yes",
+   "oneway": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 28458541,
+  "center": {
+   "lat": 43.599998,
+   "lon": 1.4540023
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "primary_link",
+   "lane_markings": "no",
+   "lanes": "1",
+   "lit": "yes",
+   "maxspeed": "30",
+   "maxspeed:type": "FR:urban",
+   "name": "Rue Michel Guy",
+   "oneway": "yes",
+   "oneway:bicycle": "yes",
+   "parking:both": "no",
+   "sidewalk": "separate",
+   "surface": "sett"
+  }
+ },
+ {
+  "id": 51206331,
+  "center": {
+   "lat": 43.6001097,
+   "lon": 1.452283
+  },
+  "tags": {
+   "access": "no",
+   "check_date": "2026-11-09",
+   "construction": "primary",
+   "cycleway:left": "no",
+   "cycleway:right": "lane",
+   "cycleway:right:lane": "exclusive",
+   "highway": "construction",
+   "lanes": "3",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Allées Forain François Verdier",
+   "parking:lane:both": "no_parking",
+   "short_name": "Allées François Verdier",
+   "sidewalk:left": "no",
+   "sidewalk:right": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt",
+   "turn:lanes": "through;left|through|right"
+  }
+ },
+ {
+  "id": 62217162,
+  "center": {
+   "lat": 43.6005976,
+   "lon": 1.4522313
+  },
+  "tags": {
+   "conveying": "backward",
+   "highway": "steps",
+   "incline": "down",
+   "layer": "-1",
+   "level": "0;-1",
+   "lit": "yes"
+  }
+ },
+ {
+  "id": 62217189,
+  "center": {
+   "lat": 43.6005045,
+   "lon": 1.4522386
+  },
+  "tags": {
+   "highway": "footway",
+   "layer": "-1",
+   "level": "-1",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 186277147,
+  "center": {
+   "lat": 43.6000055,
+   "lon": 1.4554754
+  },
+  "tags": {
+   "highway": "service",
+   "oneway": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 186277149,
+  "center": {
+   "lat": 43.5994719,
+   "lon": 1.4546999
+  },
+  "tags": {
+   "bicycle": "yes",
+   "cycleway:both": "no",
+   "highway": "service",
+   "oneway": "yes",
+   "oneway:bicycle": "no",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 202587122,
+  "center": {
+   "lat": 43.6004696,
+   "lon": 1.4522564
+  },
+  "tags": {
+   "highway": "footway",
+   "layer": "-1",
+   "level": "-1",
+   "lit": "yes",
+   "surface": "concrete"
+  }
+ },
+ {
+  "id": 218625801,
+  "center": {
+   "lat": 43.6013528,
+   "lon": 1.4527485
+  },
+  "tags": {
+   "alt_name": "Rue Eugène Delacroix",
+   "highway": "residential",
+   "maxspeed": "30",
+   "name": "Rue Delacroix",
+   "oneway": "yes",
+   "oneway:bicycle": "no",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "FR:zone30",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 224982054,
+  "center": {
+   "lat": 43.5980512,
+   "lon": 1.4524044
+  },
+  "tags": {
+   "bicycle": "yes",
+   "foot": "yes",
+   "highway": "path",
+   "lit": "yes",
+   "segregated": "no",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 383770993,
+  "center": {
+   "lat": 43.6000553,
+   "lon": 1.4547904
+  },
+  "tags": {
+   "highway": "service",
+   "name": "Rue Madeleine Malraux",
+   "oneway": "yes",
+   "parking:condition:left": "ticket",
+   "parking:condition:left:2": "ticket",
+   "parking:condition:left:2:fee_per_hour": "12€",
+   "parking:condition:left:2:maxstay": "2.5 hours",
+   "parking:condition:left:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:left:3": "residents",
+   "parking:condition:left:3:residents": "DUPUY",
+   "parking:condition:left:3:time_interval": "Mo-Sa 18:00-09:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:left:default": "free",
+   "parking:condition:left:fee_per_hour": "1.5€",
+   "parking:condition:left:maxstay": "2 hours",
+   "parking:condition:left:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:lane:left": "diagonal",
+   "parking:lane:left:capacity": "7",
+   "parking:lane:left:diagonal": "on_street",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 383770994,
+  "center": {
+   "lat": 43.6001652,
+   "lon": 1.4545579
+  },
+  "tags": {
+   "highway": "service",
+   "name": "Rue Madeleine Malraux",
+   "oneway": "yes",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 383770995,
+  "center": {
+   "lat": 43.6000731,
+   "lon": 1.4552015
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "residential",
+   "lane_markings": "no",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue de la Charité",
+   "oneway": "yes",
+   "parking:condition:both": "ticket",
+   "parking:condition:both:2": "ticket",
+   "parking:condition:both:2:fee_per_hour": "12€",
+   "parking:condition:both:2:maxstay": "2.5 hours",
+   "parking:condition:both:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:both:3": "residents",
+   "parking:condition:both:3:residents": "DUPUY",
+   "parking:condition:both:3:time_interval": "Mo-Sa 18:00-09:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:both:default": "free",
+   "parking:condition:both:fee_per_hour": "1.5€",
+   "parking:condition:both:maxstay": "2 hours",
+   "parking:condition:both:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:lane:both": "diagonal",
+   "parking:lane:both:capacity": "15",
+   "parking:lane:both:diagonal": "on_street",
+   "sidewalk": "both",
+   "source": "Toulouse - Orthophotoplan 2013",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 383770996,
+  "center": {
+   "lat": 43.6000858,
+   "lon": 1.4549861
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "residential",
+   "lane_markings": "no",
+   "lit": "yes",
+   "name": "Rue de la Charité",
+   "oneway": "yes",
+   "sidewalk": "both",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 383770997,
+  "center": {
+   "lat": 43.6001967,
+   "lon": 1.4542428
+  },
+  "tags": {
+   "cycleway:left": "no",
+   "cycleway:right": "share_busway",
+   "highway": "primary",
+   "lanes": "3",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue du Pont Guilhemery",
+   "oneway": "yes",
+   "parking:both": "no",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt",
+   "turn:lanes": "left|none|none"
+  }
+ },
+ {
+  "id": 383770998,
+  "center": {
+   "lat": 43.6001422,
+   "lon": 1.4536426
+  },
+  "tags": {
+   "cycleway:left": "no",
+   "cycleway:right": "share_busway",
+   "highway": "primary",
+   "lanes": "2",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue du Pont Guilhemery",
+   "oneway": "yes",
+   "parking:lane:both": "no_parking",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 384876939,
+  "center": {
+   "lat": 43.6005969,
+   "lon": 1.4522063
+  },
+  "tags": {
+   "conveying": "forward",
+   "highway": "steps",
+   "incline": "down",
+   "layer": "-1",
+   "level": "0;-1",
+   "lit": "yes"
+  }
+ },
+ {
+  "id": 384876940,
+  "center": {
+   "lat": 43.6005993,
+   "lon": 1.4522601
+  },
+  "tags": {
+   "handrail": "yes",
+   "highway": "steps",
+   "incline": "down",
+   "layer": "-1",
+   "level": "0;-1",
+   "lit": "yes",
+   "ramp": "no",
+   "step_count": "42",
+   "surface": "concrete",
+   "tactile_paving": "yes"
+  }
+ },
+ {
+  "id": 384876941,
+  "center": {
+   "lat": 43.6005347,
+   "lon": 1.4522378
+  },
+  "tags": {
+   "highway": "footway",
+   "layer": "-1",
+   "level": "-1",
+   "lit": "yes",
+   "smoothness": "excellent",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 384964953,
+  "center": {
+   "lat": 43.6002639,
+   "lon": 1.4525783
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 384964958,
+  "center": {
+   "lat": 43.6007712,
+   "lon": 1.4522949
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 640964761,
+  "center": {
+   "lat": 43.6001997,
+   "lon": 1.4548937
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "residential",
+   "lane_markings": "no",
+   "lit": "yes",
+   "maxspeed": "30",
+   "oneway": "yes",
+   "sidewalk": "both",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 644367423,
+  "center": {
+   "lat": 43.599106,
+   "lon": 1.4551995
+  },
+  "tags": {
+   "cycleway:left": "separate",
+   "cycleway:right": "no",
+   "highway": "primary",
+   "lane_markings": "no",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue du Pont Montaudran",
+   "oneway": "yes",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 648434029,
+  "center": {
+   "lat": 43.6007738,
+   "lon": 1.4539478
+  },
+  "tags": {
+   "cyclestreet": "yes",
+   "cycleway:left": "no",
+   "cycleway:right": "shared_lane",
+   "cycleway:right:lane": "pictogram",
+   "highway": "residential",
+   "lit": "yes",
+   "maxspeed": "20",
+   "name": "Rue Pierre-Paul Riquet",
+   "oneway": "yes",
+   "oneway:bicycle": "no",
+   "parking:both": "no",
+   "parking:both:restriction": "no_parking",
+   "short_name": "Rue Riquet",
+   "sidewalk:both": "separate",
+   "smoothness": "good",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+   "surface": "asphalt",
+   "width": "3"
+  }
+ },
+ {
+  "id": 766847242,
+  "center": {
+   "lat": 43.59962,
+   "lon": 1.455413
+  },
+  "tags": {
+   "highway": "service",
+   "layer": "-1",
+   "maxheight": "1.9",
+   "oneway": "yes",
+   "service": "parking_aisle",
+   "surface": "asphalt",
+   "tunnel": "yes"
+  }
+ },
+ {
+  "id": 822116704,
+  "center": {
+   "lat": 43.600374,
+   "lon": 1.4524345
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 822116707,
+  "center": {
+   "lat": 43.5995699,
+   "lon": 1.4544811
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "source": "Bing",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 833346480,
+  "center": {
+   "lat": 43.5992945,
+   "lon": 1.4523831
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "footway": "crossing",
+   "highway": "footway"
+  }
+ },
+ {
+  "id": 833346485,
+  "center": {
+   "lat": 43.5997685,
+   "lon": 1.4532399
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 833346486,
+  "center": {
+   "lat": 43.6004687,
+   "lon": 1.4522947
+  },
+  "tags": {
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 833346487,
+  "center": {
+   "lat": 43.6006744,
+   "lon": 1.4522556
+  },
+  "tags": {
+   "highway": "footway",
+   "lit": "yes",
+   "smoothness": "excellent",
+   "surface": "paving_stones"
+  }
+ },
+ {
+  "id": 833346488,
+  "center": {
+   "lat": 43.6006732,
+   "lon": 1.4522248
+  },
+  "tags": {
+   "highway": "footway",
+   "lit": "yes",
+   "smoothness": "excellent",
+   "surface": "paving_stones"
+  }
+ },
+ {
+  "id": 833346489,
+  "center": {
+   "lat": 43.6006721,
+   "lon": 1.4521985
+  },
+  "tags": {
+   "highway": "footway",
+   "lit": "yes",
+   "smoothness": "excellent",
+   "surface": "paving_stones"
+  }
+ },
+ {
+  "id": 833346497,
+  "center": {
+   "lat": 43.6004684,
+   "lon": 1.4522661
+  },
+  "tags": {
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 849573244,
+  "center": {
+   "lat": 43.5998186,
+   "lon": 1.4523303
+  },
+  "tags": {
+   "access": "no",
+   "busway:left": "lane",
+   "check_date": "2026-11-09",
+   "construction": "primary",
+   "cycleway:right": "lane",
+   "cycleway:right:lane": "exclusive",
+   "highway": "construction",
+   "lanes": "2",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Allées Forain François Verdier",
+   "parking:condition:right": "ticket",
+   "parking:condition:right:2": "ticket",
+   "parking:condition:right:2:fee_per_hour": "12€",
+   "parking:condition:right:2:maxstay": "2.5 hours",
+   "parking:condition:right:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:right:3": "residents",
+   "parking:condition:right:3:maxstay": "24 hours",
+   "parking:condition:right:3:residents": "DUPUY",
+   "parking:condition:right:default": "free",
+   "parking:condition:right:fee_per_hour": "1.5€",
+   "parking:condition:right:maxstay": "2 hours",
+   "parking:condition:right:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:lane:left": "no_parking",
+   "parking:lane:right": "parallel",
+   "parking:lane:right:capacity": "34",
+   "parking:lane:right:parallel": "on_street",
+   "short_name": "Allées François Verdier",
+   "sidewalk": "both",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 849573245,
+  "center": {
+   "lat": 43.5995446,
+   "lon": 1.4523674
+  },
+  "tags": {
+   "access": "no",
+   "busway:left": "lane",
+   "check_date": "2026-11-18",
+   "construction": "primary",
+   "cycleway:left": "no",
+   "cycleway:right": "lane",
+   "cycleway:right:lane": "exclusive",
+   "highway": "construction",
+   "lanes": "2",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Allées Forain François Verdier",
+   "parking:condition:right": "ticket",
+   "parking:condition:right:2": "ticket",
+   "parking:condition:right:2:fee_per_hour": "12€",
+   "parking:condition:right:2:maxstay": "2.5 hours",
+   "parking:condition:right:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:right:3": "residents",
+   "parking:condition:right:3:maxstay": "24 hours",
+   "parking:condition:right:3:residents": "DUPUY",
+   "parking:condition:right:default": "free",
+   "parking:condition:right:fee_per_hour": "1.5€",
+   "parking:condition:right:maxstay": "2 hours",
+   "parking:condition:right:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:lane:left": "no_parking",
+   "parking:lane:right": "parallel",
+   "parking:lane:right:capacity": "34",
+   "parking:lane:right:parallel": "on_street",
+   "short_name": "Allées François Verdier",
+   "sidewalk:left": "separate",
+   "sidewalk:right": "yes",
+   "smoothness": "good",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421253,
+  "center": {
+   "lat": 43.5997166,
+   "lon": 1.4540759
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:markings": "zebra",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421254,
+  "center": {
+   "lat": 43.5999963,
+   "lon": 1.4539298
+  },
+  "tags": {
+   "crossing": "unmarked",
+   "crossing:markings": "no",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "paving_stones"
+  }
+ },
+ {
+  "id": 920421255,
+  "center": {
+   "lat": 43.5996154,
+   "lon": 1.4544035
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421257,
+  "center": {
+   "lat": 43.6000243,
+   "lon": 1.4534309
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "no",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421263,
+  "center": {
+   "lat": 43.5999528,
+   "lon": 1.4540863
+  },
+  "tags": {
+   "area": "yes",
+   "highway": "pedestrian",
+   "lit": "yes",
+   "surface": "paving_stones"
+  }
+ },
+ {
+  "id": 920421264,
+  "center": {
+   "lat": 43.5994834,
+   "lon": 1.4546326
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421265,
+  "center": {
+   "lat": 43.5994071,
+   "lon": 1.4547744
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "source": "Bing",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421266,
+  "center": {
+   "lat": 43.5997303,
+   "lon": 1.4549432
+  },
+  "tags": {
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421267,
+  "center": {
+   "lat": 43.5993272,
+   "lon": 1.4548122
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421268,
+  "center": {
+   "lat": 43.600025,
+   "lon": 1.454909
+  },
+  "tags": {
+   "bicycle": "yes",
+   "highway": "service",
+   "oneway": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 920421270,
+  "center": {
+   "lat": 43.5991188,
+   "lon": 1.4553137
+  },
+  "tags": {
+   "highway": "cycleway",
+   "lit": "yes",
+   "oneway": "yes",
+   "source": "Toulouse - Orthophotoplan 2019",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 991482910,
+  "center": {
+   "lat": 43.5998357,
+   "lon": 1.4548481
+  },
+  "tags": {
+   "bicycle": "yes",
+   "highway": "service",
+   "name": "Rue Madeleine Malraux",
+   "oneway": "yes",
+   "sidewalk:left": "yes",
+   "sidewalk:right": "no",
+   "smoothness": "good",
+   "surface": "sett"
+  }
+ },
+ {
+  "id": 1089480297,
+  "center": {
+   "lat": 43.6004679,
+   "lon": 1.4552102
+  },
+  "tags": {
+   "cycleway:left": "no",
+   "cycleway:right": "share_busway",
+   "highway": "primary",
+   "lanes": "2",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue du Pont Guilhemery",
+   "oneway": "yes",
+   "parking:both": "no",
+   "parking:both:restriction": "no_parking",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1171602878,
+  "center": {
+   "lat": 43.600369,
+   "lon": 1.4520259
+  },
+  "tags": {
+   "access": "no",
+   "check_date": "2026-11-09",
+   "construction": "primary",
+   "highway": "construction"
+  }
+ },
+ {
+  "id": 1252742738,
+  "center": {
+   "lat": 43.6371916,
+   "lon": 1.4396929
+  },
+  "tags": {
+   "highway": "footway",
+   "name": "Allée Clara Malraux"
+  }
+ },
+ {
+  "id": 1332452624,
+  "center": {
+   "lat": 43.6009201,
+   "lon": 1.4529113
+  },
+  "tags": {
+   "access": "private",
+   "highway": "service",
+   "service": "driveway"
+  }
+ },
+ {
+  "id": 1338950593,
+  "center": {
+   "lat": 43.6000951,
+   "lon": 1.4543628
+  },
+  "tags": {
+   "area": "yes",
+   "highway": "pedestrian",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1338950594,
+  "center": {
+   "lat": 43.5997325,
+   "lon": 1.4542154
+  },
+  "tags": {
+   "area": "yes",
+   "highway": "pedestrian",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1338950595,
+  "center": {
+   "lat": 43.6001076,
+   "lon": 1.45345
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "no",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1338950596,
+  "center": {
+   "lat": 43.6001538,
+   "lon": 1.4539225
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1338950597,
+  "center": {
+   "lat": 43.599858,
+   "lon": 1.4538138
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1385810090,
+  "center": {
+   "lat": 43.6007251,
+   "lon": 1.4521741
+  },
+  "tags": {
+   "highway": "footway",
+   "layer": "-1",
+   "level": "-1",
+   "lit": "yes",
+   "surface": "tiles"
+  }
+ },
+ {
+  "id": 1385810091,
+  "center": {
+   "lat": 43.600734,
+   "lon": 1.4521689
+  },
+  "tags": {
+   "highway": "footway",
+   "layer": "-1",
+   "level": "-1",
+   "lit": "yes",
+   "surface": "tiles"
+  }
+ },
+ {
+  "id": 1385810095,
+  "center": {
+   "lat": 43.6008509,
+   "lon": 1.4522552
+  },
+  "tags": {
+   "conveying": "forward",
+   "highway": "steps",
+   "incline": "down",
+   "layer": "-1",
+   "level": "-1;-3",
+   "lit": "yes"
+  }
+ },
+ {
+  "id": 1385810098,
+  "center": {
+   "lat": 43.6007872,
+   "lon": 1.4521386
+  },
+  "tags": {
+   "highway": "footway",
+   "layer": "-2",
+   "level": "-2",
+   "lit": "yes",
+   "surface": "tiles"
+  }
+ },
+ {
+  "id": 1385810099,
+  "center": {
+   "lat": 43.6008444,
+   "lon": 1.4522452
+  },
+  "tags": {
+   "highway": "steps",
+   "incline": "down",
+   "layer": "-1",
+   "level": "-3;-2",
+   "lit": "yes"
+  }
+ },
+ {
+  "id": 1385810100,
+  "center": {
+   "lat": 43.6007497,
+   "lon": 1.4522576
+  },
+  "tags": {
+   "highway": "steps",
+   "incline": "down",
+   "layer": "-1",
+   "level": "-3;-2",
+   "lit": "yes"
+  }
+ },
+ {
+  "id": 1385810103,
+  "center": {
+   "lat": 43.6007056,
+   "lon": 1.4520718
+  },
+  "tags": {
+   "area": "yes",
+   "bench": "no",
+   "bin": "no",
+   "highway": "platform",
+   "indoor": "yes",
+   "level": "-3",
+   "name": "Quai 2",
+   "public_transport": "platform",
+   "railway": "platform",
+   "ref": "50101",
+   "ref:IFOPT": "stop_point:SP_540",
+   "wheelchair": "yes"
+  }
+ },
+ {
+  "id": 1385810104,
+  "center": {
+   "lat": 43.600713,
+   "lon": 1.4522228
+  },
+  "tags": {
+   "area": "yes",
+   "highway": "platform",
+   "indoor": "yes",
+   "level": "-3",
+   "name": "Quai 1",
+   "public_transport": "platform",
+   "railway": "platform",
+   "ref": "50100",
+   "ref:IFOPT": "stop_point:SP_2621",
+   "wheelchair": "yes"
+  }
+ },
+ {
+  "id": 1385810109,
+  "center": {
+   "lat": 43.6007051,
+   "lon": 1.4522758
+  },
+  "tags": {
+   "highway": "footway",
+   "indoor": "yes",
+   "level": "-3"
+  }
+ },
+ {
+  "id": 1431981156,
+  "center": {
+   "lat": 43.599398,
+   "lon": 1.4520405
+  },
+  "tags": {
+   "access": "no",
+   "highway": "footway",
+   "lit": "yes",
+   "name": "Esplanade du 19 Août 1944",
+   "name:oc": "Plan del 19 Agost 1944",
+   "source:name:oc": "Données Toulouse Métropole",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1431981157,
+  "center": {
+   "lat": 43.5991546,
+   "lon": 1.4521909
+  },
+  "tags": {
+   "highway": "path",
+   "surface": "concrete"
+  }
+ },
+ {
+  "id": 1453372700,
+  "center": {
+   "lat": 43.6002711,
+   "lon": 1.4549389
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "service",
+   "lane_markings": "no",
+   "lit": "yes",
+   "oneway": "yes",
+   "sidewalk": "both",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486519883,
+  "center": {
+   "lat": 43.6011381,
+   "lon": 1.4527006
+  },
+  "tags": {
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486519886,
+  "center": {
+   "lat": 43.6009484,
+   "lon": 1.4539722
+  },
+  "tags": {
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486519887,
+  "center": {
+   "lat": 43.6009086,
+   "lon": 1.4539144
+  },
+  "tags": {
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712611,
+  "center": {
+   "lat": 43.6009464,
+   "lon": 1.4540003
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712612,
+  "center": {
+   "lat": 43.600951,
+   "lon": 1.4539363
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712613,
+  "center": {
+   "lat": 43.6002079,
+   "lon": 1.4538852
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712614,
+  "center": {
+   "lat": 43.6001948,
+   "lon": 1.4539121
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712615,
+  "center": {
+   "lat": 43.6007987,
+   "lon": 1.4539846
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "name": "Rue Pierre-Paul Riquet",
+   "short_name": "Rue Riquet",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712616,
+  "center": {
+   "lat": 43.6002081,
+   "lon": 1.4537597
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712617,
+  "center": {
+   "lat": 43.6005524,
+   "lon": 1.4538401
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "name": "Rue Pierre-Paul Riquet",
+   "short_name": "Rue Riquet",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712618,
+  "center": {
+   "lat": 43.6011573,
+   "lon": 1.4539798
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712652,
+  "center": {
+   "lat": 43.6002122,
+   "lon": 1.4538032
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:markings": "zebra",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712653,
+  "center": {
+   "lat": 43.6002914,
+   "lon": 1.4549508
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:island": "yes",
+   "crossing:markings": "zebra",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486712654,
+  "center": {
+   "lat": 43.6002818,
+   "lon": 1.4547909
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:markings": "zebra",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486720641,
+  "center": {
+   "lat": 43.6013506,
+   "lon": 1.4527925
+  },
+  "tags": {
+   "alt_name": "Rue Eugène Delacroix",
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "name": "Rue Delacroix",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1486720642,
+  "center": {
+   "lat": 43.6011228,
+   "lon": 1.4527534
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1526364392,
+  "center": {
+   "lat": 43.59912,
+   "lon": 1.4553289
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1535478812,
+  "center": {
+   "lat": 43.6002419,
+   "lon": 1.4531748
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1535478813,
+  "center": {
+   "lat": 43.6001474,
+   "lon": 1.4534465
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1543214721,
+  "center": {
+   "lat": 43.6007255,
+   "lon": 1.4522284
+  },
+  "tags": {
+   "highway": "footway",
+   "level": "0",
+   "lit": "yes",
+   "smoothness": "good",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1543214722,
+  "center": {
+   "lat": 43.6007276,
+   "lon": 1.4521207
+  },
+  "tags": {
+   "access": "no",
+   "check_date": "2026-11-09",
+   "construction": "primary",
+   "highway": "construction"
+  }
+ },
+ {
+  "id": 1543214728,
+  "center": {
+   "lat": 43.6008284,
+   "lon": 1.4521992
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:markings": "yes",
+   "footway": "crossing",
+   "highway": "footway"
+  }
+ },
+ {
+  "id": 1543214735,
+  "center": {
+   "lat": 43.5992964,
+   "lon": 1.4523991
+  },
+  "tags": {
+   "access": "no",
+   "busway:left": "lane",
+   "construction": "primary",
+   "cycleway:left": "no",
+   "cycleway:right": "lane",
+   "cycleway:right:lane": "exclusive",
+   "highway": "construction",
+   "lanes": "1",
+   "maxspeed": "30",
+   "name": "Allées Forain François Verdier",
+   "parking:condition:right": "ticket",
+   "parking:condition:right:2": "ticket",
+   "parking:condition:right:2:fee_per_hour": "12€",
+   "parking:condition:right:2:maxstay": "2.5 hours",
+   "parking:condition:right:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:condition:right:3": "residents",
+   "parking:condition:right:3:maxstay": "24 hours",
+   "parking:condition:right:3:residents": "DUPUY",
+   "parking:condition:right:default": "free",
+   "parking:condition:right:fee_per_hour": "1.5€",
+   "parking:condition:right:maxstay": "2 hours",
+   "parking:condition:right:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+   "parking:lane:left": "no_parking",
+   "parking:lane:right": "parallel",
+   "parking:lane:right:capacity": "34",
+   "parking:lane:right:parallel": "on_street",
+   "short_name": "Allées François Verdier",
+   "sidewalk:left": "separate",
+   "sidewalk:right": "yes",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1544784748,
+  "center": {
+   "lat": 43.5999655,
+   "lon": 1.4535569
+  },
+  "tags": {
+   "cycleway:both": "no",
+   "highway": "primary",
+   "lane_markings": "no",
+   "lit": "yes",
+   "maxspeed": "30",
+   "name": "Rue du Pont Montaudran",
+   "oneway": "yes",
+   "oneway:bicycle": "yes",
+   "parking:both": "no",
+   "sidewalk:both": "separate",
+   "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1558296693,
+  "center": {
+   "lat": 43.6004899,
+   "lon": 1.455265
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "name": "Rue du Pont Guilhemery",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1558296694,
+  "center": {
+   "lat": 43.6002592,
+   "lon": 1.4543553
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1558296695,
+  "center": {
+   "lat": 43.6002512,
+   "lon": 1.4548398
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581848567,
+  "center": {
+   "lat": 43.5991706,
+   "lon": 1.4549782
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581848568,
+  "center": {
+   "lat": 43.599628,
+   "lon": 1.4541429
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:markings": "zebra",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581848569,
+  "center": {
+   "lat": 43.6001433,
+   "lon": 1.4544555
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway"
+  }
+ },
+ {
+  "id": 1581848570,
+  "center": {
+   "lat": 43.6002155,
+   "lon": 1.4547182
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway"
+  }
+ },
+ {
+  "id": 1581848571,
+  "center": {
+   "lat": 43.6001627,
+   "lon": 1.4546074
+  },
+  "tags": {
+   "crossing": "unmarked",
+   "crossing:markings": "no",
+   "footway": "crossing",
+   "highway": "footway"
+  }
+ },
+ {
+  "id": 1581848572,
+  "center": {
+   "lat": 43.600398,
+   "lon": 1.4552444
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway"
+  }
+ },
+ {
+  "id": 1581848573,
+  "center": {
+   "lat": 43.6002642,
+   "lon": 1.4548887
+  },
+  "tags": {
+   "crossing": "uncontrolled",
+   "crossing:island": "yes",
+   "crossing:markings": "zebra",
+   "crossing:signals": "no",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581848574,
+  "center": {
+   "lat": 43.6002779,
+   "lon": 1.4549192
+  },
+  "tags": {
+   "crossing:island": "yes",
+   "footway": "traffic_island",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581848575,
+  "center": {
+   "lat": 43.6003089,
+   "lon": 1.4547712
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581857706,
+  "center": {
+   "lat": 43.5993953,
+   "lon": 1.4547988
+  },
+  "tags": {
+   "crossing": "traffic_signals",
+   "crossing:markings": "zebra",
+   "crossing:signals": "yes",
+   "footway": "crossing",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ },
+ {
+  "id": 1581857707,
+  "center": {
+   "lat": 43.5993717,
+   "lon": 1.454833
+  },
+  "tags": {
+   "footway": "sidewalk",
+   "highway": "footway",
+   "lit": "yes",
+   "surface": "asphalt"
+  }
+ }
+]
