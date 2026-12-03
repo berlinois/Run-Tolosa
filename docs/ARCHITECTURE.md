@@ -211,6 +211,7 @@ src/app/
     street-coverage.ts     statut et stats par rue               ✅
     street-selection.ts    rue entière, stats, parties faites    ✅
     street-card.ts         carte « détail d'une rue »            ✅
+    street-pick.ts         mode Rues : voie sous le doigt, allée de parc, « ne compte pas » 🧪
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
     district-mask.ts       voile autour du quartier filtré       ✅
@@ -293,6 +294,13 @@ Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées 
 Les campus universitaires (`amenity=university`) ne sont pas retirés, ni les allées des parcs (exception des parcs).
 
 `CoverageStore` lit le fichier (ignoré si sa `version` n'est pas celle de `toulouse.json`) et le passe à `buildStreetIndex` : ces tronçons sont isolés (jamais regroupés) et `minor`, donc ni colorés ni comptés. Ils restent dans `sides` : un chemin retiré qui longe une rue compte toujours pour elle.
+
+### Mode Rues
+
+Bouton « 🔍 Rues » (`streetMode` dans `map.ts`, non mémorisé, exclusif avec Quartiers et Parcs). Hors de ce mode, seul le calque `streets` (rues roses et dorées) répond au tap. Dans ce mode, `pickStreet` (`streets/street-pick.ts`) cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant. Le calcul est un balayage des 37 800 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
+
+- La voie la plus proche **qui compte** passe en premier : une rue non `minor`, ou une allée de parc. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo, fiche et `status` null (« À découvrir »). Une allée donne `selectAllee` : les tronçons du parc de même nom qui se touchent, ou, sans nom, ceux qui se suivent (extrémité partagée par eux deux seulement). Ses mètres faits sont le cumul des marches (`unionMask`), et ses parties faites prennent la couleur du parc.
+- Sinon, la plus proche **qui ne compte pas** donne un message (`snack`, 2,5 s). On y lit la catégorie du terrain fermé (`CoverageStore.closedGround`, lu dans `terrains.json`), la rue longée par un trottoir (`index.sides`) ou le petit chemin sans nom.
 
 ### Quartier filtré (Faites / À faire)
 

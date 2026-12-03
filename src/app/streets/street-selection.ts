@@ -20,6 +20,8 @@ export interface StreetSelection {
   halo: Feature<MultiLineString>;
   /** Morceaux parcourus lors de la meilleure marche, colorés selon le statut de la rue. */
   parts: FeatureCollection<LineString>;
+  /** Allée de parc (mode Rues) : ce qui en a été fait est le cumul de toutes les marches. */
+  allee?: boolean;
 }
 
 type Line = [number, number][];

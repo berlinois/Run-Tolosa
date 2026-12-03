@@ -11,7 +11,11 @@ import type { StreetSelection } from './street-selection';
       <div class="head">
         <div class="title">
           <strong>{{ s.name }}</strong>
-          <span class="badge" [class.gold]="s.status === 'gold'">{{ s.status === 'gold' ? 'Validée' : 'En cours' }}</span>
+          @if (s.allee) {
+            <span class="badge park">Allée de parc</span>
+          } @else {
+            <span class="badge" [class.gold]="s.status === 'gold'" [class.todo]="!s.status">{{ s.status === 'gold' ? 'Validée' : s.status ? 'En cours' : 'À découvrir' }}</span>
+          }
         </div>
         <button type="button" class="close" (click)="closed.emit()" aria-label="Fermer">✕</button>
       </div>
@@ -19,7 +23,7 @@ import type { StreetSelection } from './street-selection';
         <div class="district">{{ s.district }}</div>
       }
       <dl>
-        <div class="wide"><dt>Parcourue (meilleure marche)</dt><dd>{{ pct(s.bestM / s.lengthM) }} <small>({{ m(s.bestM) }} / {{ m(s.lengthM) }})</small></dd></div>
+        <div class="wide"><dt>Parcourue ({{ s.allee ? 'toutes marches' : 'meilleure marche' }})</dt><dd>{{ pct(s.bestM / s.lengthM) }} <small>({{ m(s.bestM) }} / {{ m(s.lengthM) }})</small></dd></div>
         <div><dt>Passages</dt><dd>{{ s.passages }}</dd></div>
         <div><dt>Dernier passage</dt><dd>{{ s.lastAt ? date(s.lastAt) : '–' }}</dd></div>
         <div class="wide"><dt>Tronçons parcourus</dt><dd>{{ s.segmentsDone }} <small>/ {{ s.segmentIds.length }}</small></dd></div>
@@ -37,6 +41,8 @@ import type { StreetSelection } from './street-selection';
     .title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
     .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #EC6A9C; color: #fff; }
     .badge.gold { background: #F2B705; color: #3e2c00; }
+    .badge.todo { background: #B0BEC5; color: #263238; }
+    .badge.park { background: #2E7D32; color: #fff; }
     .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
     .district { margin-top: 2px; font-size: 11px; color: #78909c; }
     dl { margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }

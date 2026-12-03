@@ -16,9 +16,15 @@ import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
 /** terrains.json (scripts/extract-closed-grounds.mjs) : tronçon → indice de sa catégorie. */
+export interface ClosedGround {
+  id: string;
+  label: string;
+  /** ferme : site fermé (tout retiré) ; chemins : seuls les chemins sans nom sont retirés. */
+  kind: 'ferme' | 'chemins';
+}
 interface ClosedGroundsFile {
   version: string;
-  categories: { id: string; label: string; kind: 'ferme' | 'chemins' }[];
+  categories: ClosedGround[];
   segments: Record<string, number>;
 }
 
@@ -51,12 +57,20 @@ export class CoverageStore {
   private parkAllees: ParkAllees[] = [];
   /** Tronçons des terrains fermés au public (terrains.json), lus avec les rues. */
   private closed: ReadonlySet<string> = new Set();
+  private closedGrounds: ClosedGroundsFile | null = null;
   private readonly file = signal<CoverageFile | null>(null);
   private running: Promise<void> = Promise.resolve();
   private readonly recaps = inject(RecapStore);
   private quartierOf?: Promise<Map<string, string>>;
 
   readonly error = signal<string | null>(null);
+
+  /** Terrain fermé au public d'un tronçon (catégorie de terrains.json), s'il en est un. */
+  readonly closedGround = (segmentId: string): ClosedGround | undefined => {
+    const g = this.closedGrounds;
+    const i = g?.segments[segmentId];
+    return i === undefined ? undefined : g!.categories[i];
+  };
 
   private readonly index = computed(() => {
     const streets = this.streets();
@@ -264,7 +278,9 @@ export class CoverageStore {
         const closed = await fetch('streets/terrains.json')
           .then((r) => (r.ok ? (r.json() as Promise<ClosedGroundsFile>) : null))
           .catch(() => null);
-        this.closed = new Set(closed && closed.version === streets.version ? Object.keys(closed.segments) : []);
+        const closedOk = closed && closed.version === streets.version ? closed : null;
+        this.closed = new Set(closedOk ? Object.keys(closedOk.segments) : []);
+        this.closedGrounds = closedOk;
         this.parkAllees = (parks?.features ?? []).map((f) => ({ id: f.properties.id, name: f.properties.name, segmentIds: parkAllees(f.properties, streets) }));
         this.streets.set(streets);
         return streets;

@@ -33,6 +33,7 @@ import { districtStats, districtTodoLines, type DistrictFilter, type DistrictKin
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
+import { pickStreet } from '../streets/street-pick';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
 import { ParkCard } from '../parks/park-card';
@@ -105,7 +106,14 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       [attr.aria-pressed]="parkMode()">
       🌳 Parcs
     </button>
+    <button class="streets-pill" type="button" [class.active]="streetMode()" (click)="toggleStreetMode()"
+      [attr.aria-pressed]="streetMode()">
+      🔍 Rues
+    </button>
     <button class="treasures-pill" type="button" (click)="openAlbum()">💎 Trésors</button>
+    @if (snack(); as msg) {
+      <div class="snack" role="status" (click)="snack.set(null)">{{ msg }}</div>
+    }
 
     <button class="fab layers" type="button" (click)="layersOpen.set(true)" aria-label="Fonds de carte">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -190,7 +198,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
     .layers {
-      top: calc(env(safe-area-inset-top) + 152px); right: 8px;
+      top: calc(env(safe-area-inset-top) + 200px); right: 8px;
       width: 44px; height: 44px;
     }
     .districts-pill {
@@ -205,8 +213,22 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
     }
     .parks-pill.active { background: #095228; color: #fff; }
-    .treasures-pill {
+    .streets-pill {
       position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 104px);
+      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
+      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
+    }
+    .streets-pill.active { background: #1E88E5; color: #fff; }
+    .snack {
+      position: absolute; z-index: 15; left: 12px; right: 84px;
+      bottom: calc(env(safe-area-inset-bottom) + 92px);
+      padding: 9px 14px; border-radius: 10px; font-size: 13px;
+      background: #263238; color: #fff; box-shadow: 0 2px 8px #0004;
+      animation: snack-in 0.15s ease-out;
+    }
+    @keyframes snack-in { from { opacity: 0; transform: translateY(8px); } }
+    .treasures-pill {
+      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 152px);
       border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
       background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
     }
@@ -287,6 +309,14 @@ export class MapView implements OnDestroy {
     return id ? this.parkProgress().get(id) ?? null : null;
   });
   private parkMarkers: Marker[] = [];
+  /**
+   * Mode « Rues » (03/12/2026) : un tap montre n'importe quelle voie, même jamais parcourue,
+   * avec son halo de bout en bout. Exclusif avec Quartiers et Parcs ; non mémorisé (relance = éteint).
+   */
+  protected readonly streetMode = signal(false);
+  /** Message court en bas (mode Rues : « cette voie ne compte pas »). */
+  protected readonly snack = signal<string | null>(null);
+  private snackTimer?: ReturnType<typeof setTimeout>;
   /** Mode « grands quartiers » (interrupteur en haut à droite). */
   protected readonly districtMode = signal(false);
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
@@ -1056,6 +1086,7 @@ export class MapView implements OnDestroy {
     const on = !this.districtMode();
     this.districtMode.set(on);
     if (!on) return;
+    this.streetMode.set(false);
     this.parkMode.set(false);
     this.parkSelection.set(null);
     this.fitToulouse();
@@ -1068,9 +1099,29 @@ export class MapView implements OnDestroy {
     this.parkSelection.set(null);
     if (!on) return;
     this.districtMode.set(false);
+    this.streetMode.set(false);
     this.selection.set(null);
     this.districtSelection.set(null);
     this.fitToulouse();
+  }
+
+  /** Bouton « Rues » : allumé, toucher n'importe quelle voie la montre en entier (sans bouger la carte avant). */
+  protected toggleStreetMode(): void {
+    const on = !this.streetMode();
+    this.streetMode.set(on);
+    this.selection.set(null);
+    this.snack.set(null);
+    if (!on) return;
+    this.districtMode.set(false);
+    this.parkMode.set(false);
+    this.parkSelection.set(null);
+    this.districtSelection.set(null);
+  }
+
+  private showSnack(msg: string): void {
+    clearTimeout(this.snackTimer);
+    this.snack.set(msg);
+    this.snackTimer = setTimeout(() => this.snack.set(null), 2500);
   }
 
   private fitToulouse(): void {
@@ -1222,6 +1273,22 @@ export class MapView implements OnDestroy {
     const box: [[number, number], [number, number]] = [[x - r, y - r], [x + r, y + r]];
     // Tap sur la rue déjà sélectionnée : on la garde.
     if (this.selection() && map.queryRenderedFeatures(box, { layers: ['selection-halo'] }).length) return;
+    // Mode Rues : n'importe quelle voie du référentiel, même jamais parcourue.
+    if (this.streetMode()) {
+      const at = map.unproject([x, y]);
+      const mPerPx = (40_075_016.686 * Math.cos((at.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+      const pick = pickStreet(ctx, [at.lng, at.lat], Math.max(4, r * mPerPx), this.coverage.closedGround);
+      this.snack.set(null);
+      if (pick?.kind === 'ignored') {
+        this.selection.set(null);
+        this.showSnack(pick.message);
+        return;
+      }
+      const sel = pick?.selection ?? null;
+      this.selection.set(sel);
+      if (sel) this.fitToSelection(sel.halo.geometry.coordinates, 'app-street-card', 17.5);
+      return;
+    }
     const hit = map.queryRenderedFeatures(box, { layers: ['streets'] })[0];
     const id = hit?.properties?.['id'] as string | undefined;
     if (!id) {
