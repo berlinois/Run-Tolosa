@@ -31,6 +31,8 @@ export class TrackingStore {
   readonly liveLine = computed(() => linesCollection(this.status().walk ? [trackToLine(this.liveTrack())] : []));
   /** Rafraîchissements qui se chevauchent (arrêt, retour dans l'appli) : seul le dernier écrit. */
   private refreshSeq = 0;
+  /** Retours dans l'appli, une fois la marche relue (la carte recentre sur la position). */
+  readonly resumed = signal(0);
 
   private started = false;
 
@@ -43,7 +45,8 @@ export class TrackingStore {
       this.treasures.live(walk.id, [point]);
     });
     void Tracking.addListener('state', () => void this.refresh());
-    void App.addListener('resume', () => void this.refresh());
+    // Retour dans l'appli (déverrouillage, autre appli) : marche relue, puis la carte peut recentrer.
+    void App.addListener('resume', () => void this.refresh().then(() => this.resumed.update((n) => n + 1)));
     void this.refresh();
   }
 

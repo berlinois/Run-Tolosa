@@ -295,6 +295,12 @@ Les campus universitaires (`amenity=university`) ne sont pas retirés, ni les al
 
 `CoverageStore` lit le fichier (ignoré si sa `version` n'est pas celle de `toulouse.json`) et le passe à `buildStreetIndex` : ces tronçons sont isolés (jamais regroupés) et `minor`, donc ni colorés ni comptés. Ils restent dans `sides` : un chemin retiré qui longe une rue compte toujours pour elle.
 
+### Menu des modes et retour dans l'appli
+
+Les modes de la carte (`districtMode`, `parkMode`, `streetMode`, exclusifs) et les écrans Trésors et Fond de carte s'ouvrent depuis un seul bouton (`menuOpen`, `pickMode` dans `map.ts`). Le bouton replié montre le mode allumé (`activeMode`). Le bouton retour d'Android replie d'abord le menu.
+
+Retour dans l'appli : `TrackingStore` écoute `App` « resume », relit la marche (`refresh`, protégé contre les relectures qui se croisent par `refreshSeq`), puis incrémente `resumed`. Pendant une marche, la carte se recentre alors sur le dernier point de `liveTrack` (zoom 16), seulement si rien n'est ouvert (`nothingOpen`).
+
 ### Mode Rues
 
 Bouton « 🔍 Rues » (`streetMode` dans `map.ts`, non mémorisé, exclusif avec Quartiers et Parcs). Hors de ce mode, seul le calque `streets` (rues roses et dorées) répond au tap. Dans ce mode, `pickStreet` (`streets/street-pick.ts`) cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant. Le calcul est un balayage des 37 800 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.

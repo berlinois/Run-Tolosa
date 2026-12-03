@@ -10,12 +10,16 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 
 - ✅ **Carte de Toulouse**
   - Fond de carte OpenFreeMap affiché avec MapLibre, sans clé d'API
-  - **Fonds de carte** : bouton rond « calques » en haut à droite, sous l'interrupteur Quartiers, puis un panneau avec **Clair** (par défaut), **Plan**, **Sombre** (OpenFreeMap), **Plan IGN** et **Photo aérienne** (IGN Géoplateforme). Tous sont gratuits et sans clé, et le choix est retenu
+  - 🧪 **Menu des modes** (03/12/2026) : un seul bouton rond en haut à droite (icône carte pliée) au lieu de cinq. Un tap déplie vers la gauche une rangée **🗺 Quartiers · 🌳 Parcs · 🔍 Rues · 💎 Trésors · Fond**
+    - un choix active ou désactive le mode (Trésors ouvre l'album, Fond le choix du fond de carte), puis la rangée se replie ; un tap ailleurs ou le bouton retour la replient aussi
+    - le mode allumé est coloré dans la rangée, et le bouton replié prend son icône et sa couleur (Quartiers brique, Parcs vert sapin, Rues bleu)
+  - **Fonds de carte** : « Fond » dans le menu des modes, puis un panneau avec **Clair** (par défaut), **Plan**, **Sombre** (OpenFreeMap), **Plan IGN** et **Photo aérienne** (IGN Géoplateforme). Tous sont gratuits et sans clé, et le choix est retenu
   - **Me localiser** : la carte se centre sur ta position à l'ouverture. Le bouton rond 📍 affiche ta position et la précision du GPS pendant 4 s
   - **Légende** : couleurs des rues, km validés et parcourus, version installée
 - ✅ **Enregistrer une marche**
-  - Bouton « Démarrer / Arrêter ». Le GPS est lu toutes les 2 s, **même écran éteint**, avec une notification qui affiche la distance et un bouton Arrêter
-  - **Suivi en direct** : chrono, distance, nombre de points, trace en cours en **bleu**
+  - Bouton « Démarrer / Arrêter ». 🧪 Style **brique** (03/12/2026) : barre de 56 px alignée sur le bouton 📍, avec le nombre de marches enregistrées dedans ; en marche, une **barre sombre** réunit le chrono, la distance, les pas et le bouton ■ d'arrêt. Le GPS est lu toutes les 2 s, **même écran éteint**, avec une notification qui affiche la distance et un bouton Arrêter
+  - **Suivi en direct** : chrono, distance, pas, trace en cours en **bleu**
+  - 🧪 **Retour dans l'appli pendant une marche** (déverrouillage, autre appli) : la carte se **recentre sur ta position**, au zoom du bouton 📍. Rien ne bouge si quelque chose est ouvert (fiche, récap, animation, fin de marche, menu, Mes marches). Hors marche, la carte reste où elle était
   - **Confirmation d'arrêt** : le tap sur « Arrêter » ouvre « Terminer la marche ? », avec la durée et la distance. Le bouton vert **Oui, arrêter la marche** arrête, le bouton **Continuer à marcher** ne coupe rien
   - **Récap de fin de marche** (style « trophée ») :
     - le bandeau montre ta trace dorée, la durée, la distance et les quartiers traversés ;
@@ -53,7 +57,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - les noms des rues colorées s'affichent aussi sur les fonds **IGN** et **Photo** (dès le zoom 14)
   - Bords de Garonne et canal du Midi compris. Parkings, allées privées, voies rapides et trottoirs exclus
   - **Détail d'une rue** : un tap sur une rue rose ou dorée sélectionne **toute la rue**, avec un **halo bleu** continu. La couleur ne reste que sur les **mètres réellement parcourus**. Une frontière de quartier qui suit la rue s'efface presque sous la sélection. Une carte en bas affiche le % parcouru lors de la meilleure marche, les passages, le dernier passage et les tronçons parcourus. La carte se recadre pour montrer toute la rue entre la légende et la carte de stats. Un tap ailleurs ferme tout
-  - 🧪 **Bouton « 🔍 Rues »** (03/12/2026), sous Parcs : pour voir où une rue commence et finit, en marche ou non
+  - 🧪 **Mode « 🔍 Rues »** (03/12/2026), dans le menu des modes : pour voir où une rue commence et finit, en marche ou non
     - **activé**, un tap sur **n'importe quelle voie**, même jamais parcourue, la montre **en entier** avec le halo bleu et sa fiche (badge gris « À découvrir », 0 m sur la longueur totale). La carte se recadre sur la rue, comme pour une rue colorée ;
     - dans un parc, un tap montre **l'allée** elle-même (ses tronçons de même nom qui se touchent, ou le chemin sans nom d'un seul tenant), avec un badge « Allée de parc » et ce qui en a été fait toutes marches confondues ;
     - une voie qui **ne compte pas** affiche un court message en bas, qui dit pourquoi : terrain fermé au public (et sa catégorie), chemin intérieur d'un hôpital, d'un stade…, trottoir d'une rue (« il compte pour cette rue »), petit chemin sans nom de moins de 50 m. Sous le doigt, une voie qui compte passe avant un trottoir ;
@@ -63,7 +67,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Frontières** en pointillés **bordeaux foncé** (rose clair sur les fonds sombres) : elles restent visibles même posées sur une rue rose ou dorée
   - **Étiquettes de quartiers** : fond rose brique plein et texte blanc, avec une **mini-barre d'avancement** sous le nom (doré = validé, rose = parcouru), mise à jour à chaque marche. Même style pour les 20 grands quartiers
   - Les contours des petits quartiers viennent des IRIS (INSEE/IGN), avec les noms de quartiers OSM. Un nom de rue est remplacé par le quartier qui se trouve dans la zone, ou le plus proche (`scripts/build-neighbourhoods.mjs`)
-  - **Interrupteur « 🗺 Quartiers »** (en haut à droite). **Activé** : dézoom sur tout Toulouse, avec les **20 grands quartiers** teintés, en pointillés plus épais et nommés par leur **nom le plus connu** (Capitole, Minimes, Guilheméry, Rangueil…), au lieu du nom officiel qui en aligne jusqu'à 8. Même nom court dans les cartes de stats. **Désactivé** : retour aux petits quartiers, sans bouger la carte
+  - **Mode « 🗺 Quartiers »** (menu des modes). **Activé** : dézoom sur tout Toulouse, avec les **20 grands quartiers** teintés, en pointillés plus épais et nommés par leur **nom le plus connu** (Capitole, Minimes, Guilheméry, Rangueil…), au lieu du nom officiel qui en aligne jusqu'à 8. Même nom court dans les cartes de stats. **Désactivé** : retour aux petits quartiers, sans bouger la carte
   - ✅ **Stats d'un quartier** : un tap sur le **nom** d'un quartier met un halo **violet** sur son contour (le bleu est réservé à la marche en cours) et ouvre une carte de stats. On y trouve une barre validé / parcouru, les rues dorées et parcourues sur le total, les km, les marches, le dernier passage et les tronçons. La carte se recadre pour montrer tout le quartier entre la légende et la carte de stats
     - ✅ **Faites / À faire** : trois boutons dans la carte de stats, **Tout · ✓ Faites · ○ À faire**. Retour à « Tout » à chaque nouveau quartier
       - En **Faites** et **À faire**, tout ce qui entoure le quartier est assombri (voile semi-transparent, bord adouci) : seul le quartier ressort. Pas de voile en **Tout**
@@ -81,7 +85,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - pendant l'animation, un parc s'allume **à la fin du passage de la comète dans le parc**, toutes ses allées d'un coup ;
     - un tap sur une allée ouvre la **fiche du parc** ;
     - les anciens récaps restent figés
-  - **Bouton « 🌳 Parcs »** sous Quartiers : dézoom sur Toulouse, tous les parcs en vert (**vert sapin** = allées roses ou dorées, vert clair = à faire), noms des quartiers masqués, frontières gardées
+  - **Mode « 🌳 Parcs »** (menu des modes) : dézoom sur Toulouse, tous les parcs en vert (**vert sapin** = allées roses ou dorées, vert clair = à faire), noms des quartiers masqués, frontières gardées
   - **Nom de chaque parc** au-dessus de lui : « ✓ » si doré, sinon le % fait. En vue d'ensemble, seuls les parcs avec au moins 2 km d'allées ; tous à partir du zoom 14
   - **Tap sur un parc** (ou son nom) : zoom dessus, ses allées tronçon par tronçon (**vert** = fait, **gris** = à faire) et une carte d'avancement (badge « ✓ Doré » ou « En cours », %, mètres faits, ce qu'il reste pour passer au rose ou au doré)
   - Hors mode Parcs, les parcs aux allées roses ou dorées restent visibles, en vert sapin discret
@@ -119,7 +123,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - **Frôlé, pas débloqué** : passer à moins de **50 m** fait **vibrer** le téléphone (deux impulsions, même écran éteint ou appli fermée) et briller une **icône 💎** (avec un compteur) à l'écran. Un tap : « Tu l'as vu ? » → **Je l'ai vu** (pop-up « Trésor trouvé », progression de la famille et de la série), **Pas vu** (il reste à trouver) ou **Plus tard**. On peut tout ignorer
     - **Fin de marche** : avant le récap, la question « vu / pas vu » revient pour les trésors frôlés sans réponse. Un tap sur un trésor (« 📍 Où est-il ? ») réduit la feuille en bas et centre la carte sur lui, avec ta trace et « près de la rue … » (rue nommée la plus proche, ou l'adresse pour le street art), sans quitter cette étape Sans réponse, ils attendent dans l'album (« Frôlés, à confirmer »)
     - **Coups de cœur** : « ♡ J'ai aimé » sur la pop-up « Trésor trouvé » et sur la fiche (se met ou s'enlève à tout moment). Rangée « ❤️ Mes coups de cœur » en haut de l'album, petit cœur sur le médaillon de la carte
-    - **Album** (bouton « 💎 Trésors ») : les familles et leur progression, puis chaque famille en grille (trouvés, effacés, silhouettes « ??? » avec leur quartier)
+    - **Album** (« 💎 Trésors » dans le menu des modes) : les familles et leur progression, puis chaque famille en grille (trouvés, effacés, silhouettes « ??? » avec leur quartier)
     - **Fiche** : vignette, adresse et quartier, date de découverte, série, badge **Monument historique**, résumé Wikipédia et lien, ou bouton « Voir sur Street Art Cities ». Un trésor sans lien Wikipédia est cherché par « Toulouse + nom » (article gardé s'il est situé près du trésor). Bouton « 🔎 Rechercher sur le web » (Google, « Toulouse + nom »)
     - **Ailleurs** : légende (« 💎 N trésors trouvés sur M »), carte de quartier (ligne « Trésors » par famille), détail d'une marche dans Mes marches, export et import (les réponses « vu / pas vu » sont dans le zip)
     - **Street art** : 239 œuvres visibles fournies par Street Art Cities (avec leur accord, vignettes comprises), plus les œuvres d'OpenStreetMap. Sous-collections par série (Petits clowns, Quetzalcoatl…) et grands murs. Une œuvre trouvée puis effacée reste dans l'album avec la mention « effacée ». Les nouveaux exports seront comparés à l'ancien : ajouts, œuvres disparues, statuts

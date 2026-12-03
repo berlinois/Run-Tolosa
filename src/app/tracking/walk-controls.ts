@@ -15,17 +15,17 @@ import { TrackingStore } from './tracking.store';
     @if (store.available) {
       <div class="panel">
         @if (store.status().walk; as walk) {
-          <div class="stats">
+          <!-- Style « Brique » validé le 03/12/2026 : chrono et arrêt dans une seule barre sombre. -->
+          <div class="bar run">
             <span class="dot"></span>
-            <strong>{{ elapsed() }}</strong>
-            <span>{{ distance(walk.distanceM) }}</span>
-            @if (walk.steps !== undefined) {
-              <span class="muted">{{ walk.steps.toLocaleString('fr-FR') }} pas</span>
-            } @else {
-              <span class="muted">{{ walk.pointCount }} pts</span>
-            }
+            <span class="t">
+              <b class="chrono">{{ elapsed() }}</b>
+              <small>{{ distance(walk.distanceM) }} · {{ walk.steps !== undefined ? walk.steps.toLocaleString('fr-FR') + ' pas' : walk.pointCount + ' pts' }}</small>
+            </span>
+            <button type="button" class="ic stop" (click)="confirmStop.set(true)" [disabled]="store.busy()" aria-label="Arrêter la marche">
+              <span class="sq"></span>
+            </button>
           </div>
-          <button type="button" class="stop" (click)="confirmStop.set(true)" [disabled]="store.busy()">■ Arrêter</button>
         } @else if (walksUi.replaying()) {
           <!-- « Revivre la marche » : rien en bas, place aux compteurs. -->
         } @else if (walkEnd.bar(); as bar) {
@@ -58,12 +58,15 @@ import { TrackingStore } from './tracking.store';
             </div>
           </div>
         } @else {
-          <button type="button" class="start" (click)="store.start()" [disabled]="store.busy()">
-            ▶ Démarrer une marche
+          <button type="button" class="bar start" (click)="store.start()" [disabled]="store.busy()">
+            <span class="ic"><span class="play"></span></span>
+            <span class="t">
+              <b>Démarrer une marche</b>
+              @if (store.walks().length; as n) {
+                <small>{{ n }} marche{{ n > 1 ? 's' : '' }} enregistrée{{ n > 1 ? 's' : '' }}</small>
+              }
+            </span>
           </button>
-          @if (store.walks().length; as n) {
-            <div class="muted small">{{ n }} marche{{ n > 1 ? 's' : '' }} enregistrée{{ n > 1 ? 's' : '' }}</div>
-          }
         }
         @if (store.error(); as err) {
           <div class="error">{{ err }}</div>
@@ -114,7 +117,22 @@ import { TrackingStore } from './tracking.store';
       display: flex; flex-direction: column; gap: 6px;
     }
     button { border: 0; border-radius: 24px; padding: 13px 18px; font-size: 16px; font-weight: 600; color: #fff; box-shadow: 0 2px 6px #0004; }
-    .start { background: #43a047; }
+    /* Barre du bas : même hauteur que le bouton 📍 (56 px), sur la même ligne. */
+    .bar {
+      height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 8px; border-radius: 28px;
+      color: #fff; text-align: left; font-family: inherit;
+    }
+    .bar .t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+    .bar .t b { font-size: 16px; }
+    .bar .t small { font-size: 12px; font-weight: 400; color: #ffffffcc; }
+    .bar .ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; padding: 0; box-shadow: none; }
+    .start { background: #B8505E; box-shadow: 0 3px 10px #B8505E66; }
+    .start .ic { background: #ffffff2e; }
+    .play { width: 0; height: 0; margin-left: 4px; border-left: 13px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+    .run { background: #263238; box-shadow: 0 3px 10px #0005; }
+    .run .dot { margin-left: 8px; box-shadow: 0 0 0 4px #e5393530; }
+    .chrono { font-size: 20px !important; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+    .sq { width: 13px; height: 13px; border-radius: 3px; background: #fff; }
     .endbar { background: #fff; color: #263238; border-radius: 18px; box-shadow: 0 4px 16px #0004; padding: 12px 14px; }
     .et { font-size: 11px; letter-spacing: .14em; font-weight: 800; color: #B8505E; }
     .eb { font-size: 18px; font-weight: 800; }
@@ -131,11 +149,7 @@ import { TrackingStore } from './tracking.store';
     .again { background: #fff4cf; color: #7a5600; }
     .done { background: #43a047; }
     .close { background: #455a64; }
-    .stop { background: #c62828; }
-    .stats {
-      display: flex; gap: 10px; align-items: center; padding: 8px 12px;
-      background: #fffe; border-radius: 12px; box-shadow: 0 1px 4px #0003; font-size: 15px;
-    }
+    .stop { background: #B8505E; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: blink 1.2s infinite; }
     @keyframes blink { 50% { opacity: .3; } }
     .muted { color: #757575; }
@@ -161,7 +175,7 @@ import { TrackingStore } from './tracking.store';
     .actions button { padding: 10px 16px; font-size: 15px; box-shadow: none; }
     .keep { background: transparent; color: #B8505E; }
     .delete { background: #c62828; }
-    .error { padding: 8px 10px; background: #000c; color: #fff; border-radius: 8px; font-size: 13px; }
+    .error { order: -1; padding: 8px 10px; background: #000c; color: #fff; border-radius: 8px; font-size: 13px; }
   `,
 })
 export class WalkControls {

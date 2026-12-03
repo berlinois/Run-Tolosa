@@ -98,29 +98,53 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       }
     </aside>
 
-    <button class="districts-pill" type="button" [class.active]="districtMode()" (click)="toggleDistrictMode()"
-      [attr.aria-pressed]="districtMode()">
-      🗺 Quartiers
+    <!-- Menu des modes (maquette validée le 03/12/2026) : un bouton qui déplie une rangée vers la gauche. -->
+    @if (menuOpen()) {
+      <div class="menu-scrim" (click)="menuOpen.set(false)"></div>
+      <div class="tray" role="menu" aria-label="Modes de la carte">
+        <button type="button" class="it" role="menuitemcheckbox" [class.on]="districtMode()" [attr.aria-checked]="districtMode()" (click)="pickMode('districts')">
+          <span class="r q">🗺</span><span class="l">Quartiers</span>
+        </button>
+        <button type="button" class="it" role="menuitemcheckbox" [class.on]="parkMode()" [attr.aria-checked]="parkMode()" (click)="pickMode('parks')">
+          <span class="r p">🌳</span><span class="l">Parcs</span>
+        </button>
+        <button type="button" class="it" role="menuitemcheckbox" [class.on]="streetMode()" [attr.aria-checked]="streetMode()" (click)="pickMode('streets')">
+          <span class="r s">🔍</span><span class="l">Rues</span>
+        </button>
+        <button type="button" class="it" role="menuitem" (click)="pickMode('treasures')">
+          <span class="r">💎</span><span class="l">Trésors</span>
+        </button>
+        <button type="button" class="it" role="menuitem" (click)="pickMode('basemap')">
+          <span class="r">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 3 2 8.5 12 14l10-5.5L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="m2 12.5 10 5.5 10-5.5M2 16.5 12 22l10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          </span><span class="l">Fond</span>
+        </button>
+      </div>
+    }
+    <button type="button" [class]="'modes ' + (menuOpen() ? 'open' : activeMode() ?? '')" (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()" aria-label="Modes de la carte">
+      @if (menuOpen()) {
+        ✕
+      } @else {
+        @switch (activeMode()) {
+          @case ('districts') { 🗺 }
+          @case ('parks') { 🌳 }
+          @case ('streets') { 🔍 }
+          @default {
+            <!-- Carte pliée : « ce que montre la carte ». -->
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Z" /><path d="M9 4v13.5M15 6.5V20" />
+            </svg>
+          }
+        }
+      }
     </button>
-    <button class="parks-pill" type="button" [class.active]="parkMode()" (click)="toggleParkMode()"
-      [attr.aria-pressed]="parkMode()">
-      🌳 Parcs
-    </button>
-    <button class="streets-pill" type="button" [class.active]="streetMode()" (click)="toggleStreetMode()"
-      [attr.aria-pressed]="streetMode()">
-      🔍 Rues
-    </button>
-    <button class="treasures-pill" type="button" (click)="openAlbum()">💎 Trésors</button>
     @if (snack(); as msg) {
       <div class="snack" role="status" (click)="snack.set(null)">{{ msg }}</div>
     }
-
-    <button class="fab layers" type="button" (click)="layersOpen.set(true)" aria-label="Fonds de carte">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path d="M12 3 2 8.5 12 14l10-5.5L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-        <path d="m2 12.5 10 5.5 10-5.5M2 16.5 12 22l10-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-      </svg>
-    </button>
 
     @if (layersOpen()) {
       <div class="backdrop" (click)="layersOpen.set(false)"></div>
@@ -197,28 +221,31 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       background: #fff; color: #37474f; box-shadow: 0 2px 6px #0004;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
-    .layers {
-      top: calc(env(safe-area-inset-top) + 200px); right: 8px;
-      width: 44px; height: 44px;
+    .modes {
+      position: absolute; z-index: 12; right: 10px; top: calc(env(safe-area-inset-top) + 10px);
+      width: 52px; height: 52px; border: 0; border-radius: 50%; padding: 0;
+      display: grid; place-items: center; font-size: 22px;
+      background: #fff; color: #37474f; box-shadow: 0 2px 6px #0004;
     }
-    .districts-pill {
-      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 8px);
-      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
-      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
+    .modes.open { font-size: 19px; color: #546e7a; }
+    .modes.districts { background: #B8505E; }
+    .modes.parks { background: #095228; }
+    .modes.streets { background: #1E88E5; }
+    .menu-scrim { position: absolute; inset: 0; z-index: 11; background: #0000000d; }
+    .tray {
+      position: absolute; z-index: 12; right: 68px; top: calc(env(safe-area-inset-top) + 6px);
+      display: flex; flex-direction: row-reverse; gap: 4px; padding: 6px 8px; border-radius: 34px;
+      background: #fffffff2; box-shadow: 0 4px 16px #0003; animation: tray-in 0.14s ease-out;
     }
-    .districts-pill.active { background: #B8505E; color: #fff; }
-    .parks-pill {
-      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 56px);
-      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
-      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
-    }
-    .parks-pill.active { background: #095228; color: #fff; }
-    .streets-pill {
-      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 104px);
-      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
-      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
-    }
-    .streets-pill.active { background: #1E88E5; color: #fff; }
+    @keyframes tray-in { from { opacity: 0; transform: translateX(16px); } }
+    .it { width: 50px; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #37474f; }
+    .it .r { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; background: #eef1f3; }
+    .it .l { font-size: 10.5px; font-weight: 600; color: #455a64; white-space: nowrap; }
+    .it.on .r { color: #fff; }
+    .it.on .r.q { background: #B8505E; box-shadow: 0 0 0 3px #B8505E40; }
+    .it.on .r.p { background: #095228; box-shadow: 0 0 0 3px #09522840; }
+    .it.on .r.s { background: #1E88E5; box-shadow: 0 0 0 3px #1E88E540; }
+    .it.on .l { color: #263238; font-weight: 800; }
     .snack {
       position: absolute; z-index: 15; left: 12px; right: 84px;
       bottom: calc(env(safe-area-inset-bottom) + 92px);
@@ -227,11 +254,6 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       animation: snack-in 0.15s ease-out;
     }
     @keyframes snack-in { from { opacity: 0; transform: translateY(8px); } }
-    .treasures-pill {
-      position: absolute; z-index: 5; right: 8px; top: calc(env(safe-area-inset-top) + 152px);
-      border: 0; border-radius: 18px; padding: 9px 14px; font-size: 14px; font-weight: 600;
-      background: #fff; color: #37474f; box-shadow: 0 1px 4px #0003;
-    }
     .backdrop { position: fixed; inset: 0; z-index: 20; background: #0006; }
     .replay-block { position: absolute; inset: 0; z-index: 30; touch-action: none; }
     .sheet {
@@ -257,6 +279,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
 export class MapView implements OnDestroy {
   /** Retour sur la carte : fonds de carte, fiche d'un trésor, rue, parc, quartier sélectionnés. */
   private readonly backMap = onBack(30, () => {
+    if (this.menuOpen()) { this.menuOpen.set(false); return true; }
     if (this.layersOpen()) { this.layersOpen.set(false); return true; }
     if (this.treasureUi.mapSelection()) { this.treasureUi.mapSelection.set(null); return true; }
     if (this.selection()) { this.selection.set(null); return true; }
@@ -314,6 +337,10 @@ export class MapView implements OnDestroy {
    * avec son halo de bout en bout. Exclusif avec Quartiers et Parcs ; non mémorisé (relance = éteint).
    */
   protected readonly streetMode = signal(false);
+  /** Menu des modes déplié (rangée vers la gauche). */
+  protected readonly menuOpen = signal(false);
+  /** Mode allumé, montré par le bouton du menu replié. */
+  protected readonly activeMode = computed(() => (this.districtMode() ? 'districts' : this.parkMode() ? 'parks' : this.streetMode() ? 'streets' : null));
   /** Message court en bas (mode Rues : « cette voie ne compte pas »). */
   protected readonly snack = signal<string | null>(null);
   private snackTimer?: ReturnType<typeof setTimeout>;
@@ -522,6 +549,16 @@ export class MapView implements OnDestroy {
       viewedWalk = id;
     });
     effect(() => this.walksUi.replaying.set(this.replay() !== null));
+    // Retour dans l'appli pendant une marche : recentrage sur la dernière position, au zoom de 📍,
+    // sauf si quelque chose est ouvert (fiche, récap, animation, menu, fond de carte, Mes marches).
+    effect(() => {
+      if (!this.tracking.resumed()) return;
+      untracked(() => {
+        const last = this.tracking.status().walk ? this.tracking.liveTrack().at(-1) : undefined;
+        if (!last || !this.map || !this.nothingOpen()) return;
+        this.map.jumpTo({ center: [last.lon, last.lat], zoom: 16 });
+      });
+    });
     // Question des trésors frôlés refermée (y compris toute seule, quand on répond au dernier
     // trésor montré) : on retire sa trace bleue et la bulle « à 40 m de ton passage ».
     effect(() => {
@@ -1123,6 +1160,23 @@ export class MapView implements OnDestroy {
     this.parkMode.set(false);
     this.parkSelection.set(null);
     this.districtSelection.set(null);
+  }
+
+  /** Rien d'ouvert par-dessus la carte : on peut la recentrer sans gâcher ce qu'on regarde. */
+  private nothingOpen(): boolean {
+    return !this.selection() && !this.parkSelection() && !this.districtSelection() && !this.treasureUi.mapSelection()
+      && !this.treasureUi.albumOpen() && !this.replay() && !this.walkHighlight() && !this.recaps.pending()
+      && !this.walkEnd.bar() && !this.layersOpen() && !this.menuOpen() && !this.walksUi.pageOpen() && !this.walksUi.focus();
+  }
+
+  /** Un choix dans le menu des modes : il agit, puis la rangée se replie. */
+  protected pickMode(what: 'districts' | 'parks' | 'streets' | 'treasures' | 'basemap'): void {
+    this.menuOpen.set(false);
+    if (what === 'districts') this.toggleDistrictMode();
+    else if (what === 'parks') this.toggleParkMode();
+    else if (what === 'streets') this.toggleStreetMode();
+    else if (what === 'treasures') this.openAlbum();
+    else this.layersOpen.set(true);
   }
 
   private showSnack(msg: string): void {
