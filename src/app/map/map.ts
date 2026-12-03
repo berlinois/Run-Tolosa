@@ -522,6 +522,13 @@ export class MapView implements OnDestroy {
       viewedWalk = id;
     });
     effect(() => this.walksUi.replaying.set(this.replay() !== null));
+    // Question des trésors frôlés refermée (y compris toute seule, quand on répond au dernier
+    // trésor montré) : on retire sa trace bleue et la bulle « à 40 m de ton passage ».
+    effect(() => {
+      const r = this.recaps.pending();
+      const asking = !!r && !this.tracking.shortWalk() && this.recapGate(r.walkId) === 'ask';
+      if (!asking) untracked(() => this.locateTreasure(null, []));
+    });
     // « ✨ Revivre la marche » depuis Mes marches.
     effect(() => {
       const r = this.walksUi.replay();
@@ -1334,6 +1341,7 @@ export class MapView implements OnDestroy {
     if (!map) return;
     this.askMarker?.remove();
     this.askMarker = undefined;
+    if (!t && !map.getSource('ask-trace')) return;
     if (!map.getSource('ask-trace')) {
       map.addSource('ask-trace', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       map.addLayer({ id: 'ask-trace', type: 'line', source: 'ask-trace', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': LIVE_COLOR, 'line-width': 4 } });
