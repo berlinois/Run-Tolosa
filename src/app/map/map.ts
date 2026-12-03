@@ -1345,7 +1345,14 @@ export class MapView implements OnDestroy {
         this.showSnack(pick.message);
         return;
       }
-      const sel = pick?.selection ?? null;
+      if (!pick) {
+        // Rien sous le doigt : une voie du fond de carte absente du référentiel (voie de service,
+        // place piétonne…) ne compte pas, on le dit plutôt que de ne rien faire.
+        this.selection.set(null);
+        this.showSnack("Aucune voie de l'appli ici : celle du fond de carte ne compte pas.");
+        return;
+      }
+      const sel = pick.selection;
       this.selection.set(sel);
       if (sel) this.fitToSelection(sel.halo.geometry.coordinates, 'app-street-card', 17.5);
       return;
