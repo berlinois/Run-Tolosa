@@ -80,6 +80,11 @@ function ignoredMessage(id: string, ctx: CoverageContext, closedGround: (segment
       : `Chemin intérieur (${what.toLowerCase()}) : il ne compte pas.`;
   }
   const side = ctx.index.sides.get(id);
+  if (seg?.highway === 'service') {
+    return side
+      ? `Contre-allée de « ${seg.name} » : elle compte pour cette rue.`
+      : `Voie de service de « ${seg.name} » : elle ne compte pas, la rue est ailleurs.`;
+  }
   if (side) {
     const along = side.find((x) => !!x);
     const name = along ? ctx.streets.byId.get(along[0])?.name : '';

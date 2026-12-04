@@ -90,7 +90,12 @@ export function buildStreetIndex(
   // Terrains fermés au public (terrains.json) : tronçons à part, jamais une rue. S'ils longent une
   // rue, ils restent ses trottoirs (sides) : les marcher compte pour elle.
   const isClosed = segs.map((s) => closed.has(s.id) && !parkOf.has(s.id));
-  const isSide = segs.map((s, i) => sides.has(s.id) || parkOf.has(s.id) || isClosed[i]);
+  // Voie de service qui porte le nom d'une vraie rue (contre-allée, bout d'impasse) : jamais une
+  // rue à part ni exigée (une rue dorée ne perd pas sa couleur) ; si elle la longe, c'est son
+  // trottoir (sides) et la marcher compte pour elle. Règle validée le 04/12/2026.
+  const roadNames = new Set(segs.filter((s) => s.name && s.highway !== 'service').map((s) => s.name));
+  const isServicePiece = segs.map((s) => s.highway === 'service' && roadNames.has(s.name) && !parkOf.has(s.id));
+  const isSide = segs.map((s, i) => sides.has(s.id) || parkOf.has(s.id) || isClosed[i] || isServicePiece[i]);
   const union0 = union;
   const unionNoSide = (a: number, b: number) => { if (!isSide[a] && !isSide[b]) union0(a, b); };
 
@@ -180,6 +185,7 @@ export function buildStreetIndex(
     });
   }
 
+  const servicePiece = new Set(segs.filter((_, i) => isServicePiece[i]).map((s) => s.id));
   const byRoot = new Map<number | string, number>();
   const out: StreetInfo[] = [];
   const streetOf = new Map<string, number>();
@@ -198,7 +204,7 @@ export function buildStreetIndex(
   });
   for (const st of out) {
     if (st.park) continue;
-    st.minor = st.segmentIds.some((id) => closed.has(id)) || (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
+    st.minor = st.segmentIds.some((id) => closed.has(id) || servicePiece.has(id)) || (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
   }
   return { streets: out, streetOf, sides };
 }

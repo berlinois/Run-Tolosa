@@ -63,7 +63,8 @@ export function findSidePaths(streets: Streets, opts: SidePathOptions): SideMap 
     });
   }
   for (const seg of streets.segments) {
-    if (!PATHS.has(seg.highway)) continue;
+    // Une voie de service nommée comme une rue (contre-allée) peut l'accompagner, comme un trottoir.
+    if (!PATHS.has(seg.highway) && !(seg.highway === 'service' && seg.name)) continue;
     const mine = samplesOf(seg);
     if (!mine.length) continue;
     const map: ([string, number] | null)[] = [];
