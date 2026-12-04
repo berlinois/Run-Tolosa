@@ -1,0 +1,7383 @@
+{
+ "total": {
+  "n": 904,
+  "km": 74.9
+ },
+ "kept": {
+  "n": 464,
+  "km": 35
+ },
+ "excluded": {
+  "access=no": {
+   "n": 107,
+   "km": 5.9,
+   "examples": [
+    "Route de Seysses",
+    "Esplanade Jean Cassou",
+    "Station Université Paul Sabatier",
+    "Chemin des Herbettes",
+    "Passerelle Guy Serra",
+    "Place de la Roseraie",
+    "Place Agapito Nadal",
+    "Avenue d'Atlanta"
+   ]
+  },
+  "access=private": {
+   "n": 136,
+   "km": 17.7,
+   "examples": [
+    "Impasse Isidore Ducasse",
+    "Cité Niel",
+    "Cité Niel",
+    "Impasse Laruette",
+    "Rue Léonard de Vinci",
+    "Boulevard Jean Brunhes",
+    "Impasse Barutel",
+    "Rue de la Martinique"
+   ]
+  },
+  "service=driveway": {
+   "n": 67,
+   "km": 5.3,
+   "examples": [
+    "Rue de Nîmes",
+    "Rue des Blés d'Or",
+    "Rue des Blés d'Or",
+    "Rue Yvan Lacassagne",
+    "Rue du Mont Dore",
+    "Rue du Villaret",
+    "Impasse Sicard Alaman",
+    "Rue du Pic Carlit"
+   ]
+  },
+  "service=parking_aisle": {
+   "n": 107,
+   "km": 8.9,
+   "examples": [
+    "Rue du Gers",
+    "Place Armand Leygue",
+    "Place Armand Leygue",
+    "Rue Brindejonc des Moulinais",
+    "Place Édouard Bouillière",
+    "Rue d'Aldeguier",
+    "Impasse des Hortensias",
+    "Impasse des Zinnias"
+   ]
+  },
+  "access=customers": {
+   "n": 6,
+   "km": 0.6,
+   "examples": [
+    "Cité de la Juncasse",
+    "Cité de la Juncasse",
+    "Cité de la Juncasse",
+    "Cité de la Juncasse",
+    "Cité de la Juncasse",
+    "Allée Matilda"
+   ]
+  },
+  "service=drive-through": {
+   "n": 3,
+   "km": 0.2,
+   "examples": [
+    "Station Service Esso",
+    "Drive",
+    "Drive"
+   ]
+  },
+  "terrain fermé (entreprises)": {
+   "n": 1,
+   "km": 0.2,
+   "examples": [
+    "Impasse Léontine de Castelbajac"
+   ]
+  },
+  "terrain fermé (hopitaux)": {
+   "n": 9,
+   "km": 0.7,
+   "examples": [
+    "Avenue du Professeur Jean Poulhès",
+    "Allée A.-Barbier",
+    "Allée J.-Espagno",
+    "Allée R.-Leriche",
+    "Allée du Centre",
+    "Allée H.-Serres",
+    "Allée H.-Serres",
+    "Allée des Professeurs Pontonnier"
+   ]
+  },
+  "terrain fermé (prive)": {
+   "n": 1,
+   "km": 0.1,
+   "examples": [
+    "Allée Frederica Montseny"
+   ]
+  },
+  "terrain fermé (zones-activite)": {
+   "n": 3,
+   "km": 0.3,
+   "examples": [
+    "Impasse Palayre",
+    "Impasse Palayre",
+    "Place Maria Gomez Alvarez"
+   ]
+  }
+ },
+ "byService": {
+  "(sans précision)": {
+   "n": 420,
+   "km": 32.5,
+   "examples": [
+    "Allée Maurice Prin",
+    "Avenue Léon Blum (REV-18)",
+    "Impasse de Licard",
+    "Rue Marianne Grunberg-Manago",
+    "Impasse Henri-Dominique Lacordaire",
+    "Chemin de Pouvourville",
+    "Impasse de Sarrangines",
+    "Rue du Doyen Gabriel Marty",
+    "Impasse de Launaguet",
+    "Rue du 6 Juin 1944"
+   ]
+  },
+  "alley": {
+   "n": 44,
+   "km": 2.5,
+   "examples": [
+    "Route de Launaguet",
+    "Impasse de la Trésorerie",
+    "Impasse Jean-François Cailhava",
+    "Avenue de l'Hers",
+    "Impasse Médicis",
+    "Impasse Pierre Bunel",
+    "Impasse François Boutaric",
+    "Place des Papyrus",
+    "Place des Lotus",
+    "Place des Mufliers"
+   ]
+  }
+ },
+ "byDistrict": {
+  "Capitole / Arnaud Bernard / Carmes": {
+   "n": 9,
+   "km": 0.5,
+   "examples": [
+    "Allée Maurice Prin",
+    "Rue du Doyen Gabriel Marty",
+    "Impasse de la Trésorerie",
+    "Rue Étroite",
+    "Rue du Languedoc",
+    "Impasse Saint-Jacques"
+   ]
+  },
+  "Lapujade / Bonnefoy / Périole / Marengo / La Colonne": {
+   "n": 6,
+   "km": 0.5,
+   "examples": [
+    "Avenue Léon Blum (REV-18)",
+    "Allée Xavier Sarradet",
+    "Impasse Jim Morrison",
+    "Avenue Yves Brunaud"
+   ]
+  },
+  "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur": {
+   "n": 35,
+   "km": 3.4,
+   "examples": [
+    "Impasse de Licard",
+    "Place du 8 Mai 1945",
+    "Rue Colomies",
+    "Rue Labouche",
+    "Rue Douladoure",
+    "Rue Paul Charrier"
+   ]
+  },
+  "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville": {
+   "n": 18,
+   "km": 1.6,
+   "examples": [
+    "Rue Marianne Grunberg-Manago",
+    "Impasse Henri-Dominique Lacordaire",
+    "Chemin de Pouvourville",
+    "Impasse de Sarrangines",
+    "Rue du 6 Juin 1944",
+    "Impasse Alfred Rambaud"
+   ]
+  },
+  "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre": {
+   "n": 31,
+   "km": 1.8,
+   "examples": [
+    "Route de Launaguet",
+    "Impasse Belou",
+    "Impasse Jean-François Cailhava",
+    "Port de l'Embouchure",
+    "Impasse Paul Verlaine",
+    "Place des Papyrus"
+   ]
+  },
+  "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve": {
+   "n": 58,
+   "km": 3.5,
+   "examples": [
+    "Impasse de Launaguet",
+    "Rue d'Avranches",
+    "Impasse Petit Jacques",
+    "Impasse Léonce Couture",
+    "Impasse Médicis",
+    "Place d'Ausone"
+   ]
+  },
+  "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir": {
+   "n": 31,
+   "km": 2.8,
+   "examples": [
+    "Impasse Borda",
+    "Rue des Flamants",
+    "Rue de Menton",
+    "Rue de Cannes",
+    "Rue d'Aix",
+    "Rue Saint-Léon"
+   ]
+  },
+  "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy": {
+   "n": 9,
+   "km": 0.3,
+   "examples": [
+    "Rue Madeleine Malraux",
+    "Impasse Caraman",
+    "Impasse de la Colombette",
+    "Impasse de l'Orient"
+   ]
+  },
+  "Amidonniers / Compans-Caffarelli / Brouardel": {
+   "n": 16,
+   "km": 1.5,
+   "examples": [
+    "Cheminement André Malraux",
+    "Rue Alaric II",
+    "Impasse Sainte-Thérèse",
+    "Avenue Paul Séjourné",
+    "Allée de Brienne",
+    "Cheminement Henri Bosco"
+   ]
+  },
+  "Croix-de-Pierre / Route d'Espagne": {
+   "n": 7,
+   "km": 0.4,
+   "examples": [
+    "Impasse Bénezet",
+    "Impasse Broca",
+    "Rue de la Digue",
+    "Rue Sainte-Odile",
+    "Impasse Camille Langlade",
+    "Boulevard Déodat de Séverac"
+   ]
+  },
+  "Casselardit / Fontaine-Bayonne / Cartoucherie": {
+   "n": 10,
+   "km": 0.9,
+   "examples": [
+    "Impasse Marcel Cerdan",
+    "Esplanade Johnny Hallyday",
+    "Allée Antoine Osete",
+    "Passage Irène Némirovsky",
+    "Place Jean Bouin",
+    "Impasse Barutel"
+   ]
+  },
+  "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette": {
+   "n": 23,
+   "km": 1.2,
+   "examples": [
+    "Impasse Buffon",
+    "Rue d'Auch",
+    "Rue du Béarn",
+    "Rue Louis Courtois de Viçose",
+    "Chemin de Bagatelle",
+    "Impasse de la Farouette"
+   ]
+  },
+  "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère": {
+   "n": 39,
+   "km": 2.5,
+   "examples": [
+    "Chemin de la Butte",
+    "Impasse Hubert Latham",
+    "Impasse de Bitet",
+    "Rue de l'Arlésienne",
+    "Rue de Sarabelle",
+    "Chemin de Malepère"
+   ]
+  },
+  "Saint-Cyprien": {
+   "n": 11,
+   "km": 0.5,
+   "examples": [
+    "Impasse des Teinturiers",
+    "Cité Roguet",
+    "Allée Charles Malpel",
+    "Allées Charles de Fitte",
+    "Rue Marc Sangnier"
+   ]
+  },
+  "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée": {
+   "n": 12,
+   "km": 0.4,
+   "examples": [
+    "Rue Mascard",
+    "Avenue des Charmettes",
+    "Place Auguste-Albert",
+    "Impasse Ambroise Crozat",
+    "Impasse de la Baraquette",
+    "Place de Navarre"
+   ]
+  },
+  "Mirail-Université / Reynerie / Bellefontaine": {
+   "n": 30,
+   "km": 3.6,
+   "examples": [
+    "Contour 2b",
+    "Contour 1",
+    "Rue Paul Bernadot",
+    "Impasse d'Ossau",
+    "Cheminement André Arbus",
+    "Impasse de l'Abbé Salvat"
+   ]
+  },
+  "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux": {
+   "n": 55,
+   "km": 4.8,
+   "examples": [
+    "Avenue Léon Blum",
+    "Cité Surcouf",
+    "Cité de la Juncasse",
+    "Place Émile Blouin",
+    "Rue Louis Plana",
+    "Avenue de l'Hers"
+   ]
+  },
+  "Sept Deniers / Ginestous-Sesquières / Lalande": {
+   "n": 15,
+   "km": 1,
+   "examples": [
+    "Chemin des Daturas",
+    "Impasse de Launaguet",
+    "Impasse de l'Église de Lalande",
+    "Impasse Marie Laurencin",
+    "Place Paul Riché",
+    "Chemin Reboul"
+   ]
+  },
+  "Lardenne / Pradettes / Basso-Cambo": {
+   "n": 22,
+   "km": 1.5,
+   "examples": [
+    "Avenue Arthur Huc",
+    "Rue de Lourdes",
+    "Allée Gabrielle de Coignard",
+    "Chemin Salinie",
+    "Impasse de Lisieux",
+    "Impasse Andrée Géant"
+   ]
+  },
+  "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan": {
+   "n": 27,
+   "km": 2.2,
+   "examples": [
+    "Impasse Léontine de Castelbajac",
+    "Route de Bayonne",
+    "Avenue de Luchon",
+    "Chemin de l'Espeissière",
+    "Rue de l'Arc-en-Ciel",
+    "Rue Berthy Albrecht"
+   ]
+  }
+ },
+ "newNames": {
+  "n": 256,
+  "km": 19.6
+ },
+ "examples": [
+  {
+   "id": 90087383,
+   "name": "Avenue de Luchon",
+   "service": null,
+   "m": 603,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "access": "private",
+    "bicycle": "permissive",
+    "bicycle:conditional": "permissive @ (Mo-Fr 07:00-21:00)",
+    "cycleway:both": "shared_lane",
+    "cycleway:both:lane": "pictogram",
+    "fixme": "autorisation traversée vélo par Airbus",
+    "foot": "permissive",
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Avenue de Luchon",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 62414848,
+   "name": "Contour 1",
+   "service": null,
+   "m": 568,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "motor_vehicle": "private",
+    "name": "Contour 1",
+    "parking:both": "no",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 91285347,
+   "name": "Rue Humbert Tomatis",
+   "service": null,
+   "m": 348,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Humbert Tomatis",
+    "oneway": "yes",
+    "source": "bing",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 258740806,
+   "name": "Impasse Alphonse Brémond",
+   "service": null,
+   "m": 319,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "name": "Impasse Alphonse Brémond"
+   }
+  },
+  {
+   "id": 533187871,
+   "name": "Chemin de Celcis",
+   "service": null,
+   "m": 315,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Celcis"
+   }
+  },
+  {
+   "id": 18752958,
+   "name": "Impasse Henri-Dominique Lacordaire",
+   "service": null,
+   "m": 306,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "access": "permissive",
+    "highway": "service",
+    "name": "Impasse Henri-Dominique Lacordaire",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 32070163,
+   "name": "Rue Colomies",
+   "service": null,
+   "m": 294,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Colomies",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 22340419,
+   "name": "Rue de Menton",
+   "service": null,
+   "m": 284,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de Menton",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 23100934,
+   "name": "Contour 2b",
+   "service": null,
+   "m": 277,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "lanes": "2",
+    "maxspeed": "20",
+    "name": "Contour 2b",
+    "surface": "asphalt",
+    "width": "5"
+   }
+  },
+  {
+   "id": 255914157,
+   "name": "Allées Jules Guesde",
+   "service": null,
+   "m": 272,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Allées Jules Guesde",
+    "name:etymology:wikidata": "Q379699",
+    "oneway": "yes",
+    "parking:condition:both": "ticket",
+    "parking:condition:both:2": "ticket",
+    "parking:condition:both:2:fee_per_hour": "6€",
+    "parking:condition:both:2:maxstay": "5 hours",
+    "parking:condition:both:2:time_interval": "Mo-Sa 09:00-19:00; PH off;Aug 1-Aug 15 off",
+    "parking:condition:both:3": "residents",
+    "parking:condition:both:3:residents": "OZENNE",
+    "parking:condition:both:3:time_interval": "Mo-Sa 18:00-09:00; PH off;Aug 1-Aug 15 off",
+    "parking:condition:both:default": "free",
+    "parking:condition:both:fee_per_hour": "0.5€",
+    "parking:condition:both:maxstay": "4 hours",
+    "parking:condition:both:time_interval": "Mo-Sa 09:00-19:00; PH off;Aug 1-Aug 15 off",
+    "parking:lane:both": "parallel",
+    "parking:lane:both:capacity": "60",
+    "parking:lane:both:parallel": "on_street",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 589272971,
+   "name": "Allée Léon Bourgeois",
+   "service": null,
+   "m": 270,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Léon Bourgeois",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 25533040,
+   "name": "Contour 1",
+   "service": null,
+   "m": 266,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "lanes": "2",
+    "maxspeed": "20",
+    "motor_vehicle": "destination",
+    "name": "Contour 1",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 37555126,
+   "name": "Allée Nettie Honeyball",
+   "service": null,
+   "m": 258,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Nettie Honeyball",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23229210,
+   "name": "Rue Louis Plana",
+   "service": null,
+   "m": 256,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Louis Plana",
+    "surface": "fine_gravel"
+   }
+  },
+  {
+   "id": 125434434,
+   "name": "Esplanade Johnny Hallyday",
+   "service": null,
+   "m": 256,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "motor_vehicle": "private",
+    "name": "Esplanade Johnny Hallyday",
+    "name:etymology:wikidata": "Q212015"
+   }
+  },
+  {
+   "id": 193450535,
+   "name": "Passage Paul Gauguin",
+   "service": null,
+   "m": 256,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Paul Gauguin"
+   }
+  },
+  {
+   "id": 113197108,
+   "name": "Impasse André Marfaing",
+   "service": "alley",
+   "m": 255,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse André Marfaing",
+    "name:etymology:wikidata": "Q521412",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 189829679,
+   "name": "Rue du Général Faidherbe",
+   "service": null,
+   "m": 253,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue du Général Faidherbe",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 31251275,
+   "name": "Allée Alfred Mayssonnié",
+   "service": null,
+   "m": 248,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lane_markings": "no",
+    "maxspeed": "30",
+    "name": "Allée Alfred Mayssonnié",
+    "oneway": "no",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1378601216,
+   "name": "Allée Suzanne Deilhes-Sorano",
+   "service": null,
+   "m": 240,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Suzanne Deilhes-Sorano",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 83929687,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 226,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "foot": "permissive",
+    "highway": "service",
+    "maxspeed": "10",
+    "name": "Cité Roguet",
+    "sidewalk:both": "yes",
+    "source:maxspeed": "sign",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 32070169,
+   "name": "Rue Paul Charrier",
+   "service": null,
+   "m": 217,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Paul Charrier",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 217615084,
+   "name": "Allée de Brienne",
+   "service": "alley",
+   "m": 216,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Allée de Brienne",
+    "oneway": "yes",
+    "oneway:bicycle": "no",
+    "parking:both": "street_side",
+    "parking:both:orientation": "parallel",
+    "service": "alley",
+    "source:width": "ARCore",
+    "surface": "asphalt",
+    "width": "3.3"
+   }
+  },
+  {
+   "id": 143888447,
+   "name": "Rue de l'Arc-en-Ciel",
+   "service": null,
+   "m": 209,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de l'Arc-en-Ciel",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 197723100,
+   "name": "Rue Alain Fournier",
+   "service": null,
+   "m": 208,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Alain Fournier",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 371542983,
+   "name": "Rue Maurice et Eugénie de Guérin",
+   "service": null,
+   "m": 206,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Maurice et Eugénie de Guérin",
+    "ref:FR:FANTOIR": "315555794J",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 628080164,
+   "name": "Impasse Camille Langlade",
+   "service": null,
+   "m": 199,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Camille Langlade"
+   }
+  },
+  {
+   "id": 32070177,
+   "name": "Rue Henriot",
+   "service": null,
+   "m": 195,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Henriot",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 193769011,
+   "name": "Place de Montélimar",
+   "service": null,
+   "m": 191,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Place de Montélimar",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 371663741,
+   "name": "Rue Paul Gervais",
+   "service": null,
+   "m": 189,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Paul Gervais",
+    "oneway": "yes",
+    "ref:FR:FANTOIR": "315556629S",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 193705479,
+   "name": "Place de Carpentras",
+   "service": null,
+   "m": 185,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Place de Carpentras",
+    "smoothness": "excellent",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22689460,
+   "name": "Rue Alaric II",
+   "service": null,
+   "m": 184,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Rue Alaric II",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 770894192,
+   "name": "Rue Beppo de Massimi",
+   "service": null,
+   "m": 184,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Rue Beppo de Massimi",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22689427,
+   "name": "Cheminement André Malraux",
+   "service": null,
+   "m": 183,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Cheminement André Malraux",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 193444352,
+   "name": "Passage Georges Duhamel",
+   "service": null,
+   "m": 182,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "motor_vehicle": "emergency",
+    "name": "Passage Georges Duhamel",
+    "oneway": "yes",
+    "oneway:bicycle": "no"
+   }
+  },
+  {
+   "id": 22804003,
+   "name": "Chemin de la Butte",
+   "service": null,
+   "m": 181,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de la Butte",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 197806592,
+   "name": "Place Jean Bouin",
+   "service": null,
+   "m": 179,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Jean Bouin"
+   }
+  },
+  {
+   "id": 198513619,
+   "name": "Rue Michel-Ange",
+   "service": null,
+   "m": 178,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Michel-Ange"
+   }
+  },
+  {
+   "id": 30733057,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 177,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "bus": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "lanes": "2",
+    "name": "Chemin du Verdon",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30956419,
+   "name": "Rue Paul Bernadot",
+   "service": null,
+   "m": 176,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Paul Bernadot"
+   }
+  },
+  {
+   "id": 22382193,
+   "name": "Rue d'Aix",
+   "service": null,
+   "m": 173,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue d'Aix",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 32070175,
+   "name": "Rue Henri Mayer",
+   "service": null,
+   "m": 173,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Henri Mayer",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 37555121,
+   "name": "Cheminement Simonne Mathieu",
+   "service": null,
+   "m": 173,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "foot": "yes",
+    "highway": "service",
+    "name": "Cheminement Simonne Mathieu",
+    "segregated": "no",
+    "surface": "fine_gravel"
+   }
+  },
+  {
+   "id": 524969073,
+   "name": "Allée Nettie Honeyball",
+   "service": null,
+   "m": 173,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Nettie Honeyball",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 36787839,
+   "name": "Rue du Béarn",
+   "service": null,
+   "m": 171,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Béarn"
+   }
+  },
+  {
+   "id": 23228140,
+   "name": "Cité Surcouf",
+   "service": null,
+   "m": 169,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cité Surcouf",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30251187,
+   "name": "Avenue Arthur Huc",
+   "service": null,
+   "m": 167,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue Arthur Huc",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33141506,
+   "name": "Impasse Séverine",
+   "service": "alley",
+   "m": 167,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "name": "Impasse Séverine",
+    "name:oc": "Androna Severina",
+    "service": "alley",
+    "source:name:oc": "Données Toulouse Métropole"
+   }
+  },
+  {
+   "id": 20987791,
+   "name": "Impasse de Sarrangines",
+   "service": null,
+   "m": 166,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Sarrangines",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 143890021,
+   "name": "Impasse de Lisieux",
+   "service": null,
+   "m": 166,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse de Lisieux",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 34066739,
+   "name": "Impasse du Docteur Guiraud",
+   "service": null,
+   "m": 165,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse du Docteur Guiraud",
+    "surface": "compacted"
+   }
+  },
+  {
+   "id": 161863024,
+   "name": "Impasse du Docteur Joseph Laurent",
+   "service": null,
+   "m": 165,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse du Docteur Joseph Laurent",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 198611676,
+   "name": "Rue Jean Grandjean",
+   "service": null,
+   "m": 165,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Jean Grandjean",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 222559349,
+   "name": "Allée J.-Espagno",
+   "service": null,
+   "m": 165,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée J.-Espagno",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 235885262,
+   "name": "Allées Jules Guesde",
+   "service": null,
+   "m": 165,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "name": "Allées Jules Guesde",
+    "name:etymology:wikidata": "Q379699",
+    "oneway": "yes",
+    "parking:condition:both": "ticket",
+    "parking:condition:both:2": "ticket",
+    "parking:condition:both:2:fee_per_hour": "6€",
+    "parking:condition:both:2:maxstay": "5 hours",
+    "parking:condition:both:2:time_interval": "Mo-Sa 09:00-19:00; PH off;Aug 1-Aug 15 off",
+    "parking:condition:both:3": "residents",
+    "parking:condition:both:3:residents": "OZENNE",
+    "parking:condition:both:3:time_interval": "Mo-Sa 18:00-09:00; PH off;Aug 1-Aug 15 off",
+    "parking:condition:both:default": "free",
+    "parking:condition:both:fee_per_hour": "0.5€",
+    "parking:condition:both:maxstay": "4 hours",
+    "parking:condition:both:time_interval": "Mo-Sa 09:00-19:00; PH off;Aug 1-Aug 15 off",
+    "parking:lane:both": "parallel",
+    "parking:lane:both:capacity": "50",
+    "parking:lane:both:parallel": "on_street",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 229807524,
+   "name": "Chemin le Tintoret",
+   "service": null,
+   "m": 162,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin le Tintoret",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 830689272,
+   "name": "Allée Nettie Honeyball",
+   "service": null,
+   "m": 160,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Nettie Honeyball",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23245658,
+   "name": "Rue d'Avranches",
+   "service": null,
+   "m": 159,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "access": "permissive",
+    "highway": "service",
+    "name": "Rue d'Avranches"
+   }
+  },
+  {
+   "id": 32070166,
+   "name": "Rue Labouche",
+   "service": null,
+   "m": 159,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Labouche",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 665003012,
+   "name": "Allée de Barcelone",
+   "service": null,
+   "m": 158,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée de Barcelone",
+    "oneway": "yes",
+    "oneway:bicycle": "no",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30960963,
+   "name": "Place du 8 Mai 1945",
+   "service": null,
+   "m": 157,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Place du 8 Mai 1945",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 390523655,
+   "name": "Cheminement Guillaume et Joseph Bouton",
+   "service": null,
+   "m": 157,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Cheminement Guillaume et Joseph Bouton",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 37555123,
+   "name": "Allée Thérèse Vernet",
+   "service": null,
+   "m": 156,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Thérèse Vernet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 854288133,
+   "name": "Chemin de Bagatelle",
+   "service": null,
+   "m": 156,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin de Bagatelle",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1272657805,
+   "name": "Rue Géori Boué",
+   "service": null,
+   "m": 155,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Géori Boué",
+    "name:oc": "Carrièra Géori Boué"
+   }
+  },
+  {
+   "id": 361290711,
+   "name": "Impasse de l'Église de Lalande",
+   "service": null,
+   "m": 153,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse de l'Église de Lalande",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 1378601218,
+   "name": "Allée Marguerite Broquedis",
+   "service": null,
+   "m": 153,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée Marguerite Broquedis",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 103323261,
+   "name": "Chemin Salinie",
+   "service": null,
+   "m": 152,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin Salinie",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 383633399,
+   "name": "Rue Abel Autofage",
+   "service": null,
+   "m": 151,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "access": "destination",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Rue Abel Autofage",
+    "oneway": "yes",
+    "short_name": "Rue Autefage",
+    "sidewalk": "both",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 63785050,
+   "name": "Rue Lefranc de Pompignan",
+   "service": null,
+   "m": 148,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Lefranc de Pompignan",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1378601217,
+   "name": "Cheminement Simonne Mathieu",
+   "service": null,
+   "m": 146,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "foot": "yes",
+    "highway": "service",
+    "name": "Cheminement Simonne Mathieu",
+    "segregated": "no",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 315470734,
+   "name": "Contour 2a",
+   "service": null,
+   "m": 145,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "20",
+    "motor_vehicle": "private",
+    "name": "Contour 2a",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 32070167,
+   "name": "Rue Douladoure",
+   "service": null,
+   "m": 143,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Douladoure",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 32070176,
+   "name": "Rue Jean de Guerlins",
+   "service": null,
+   "m": 142,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Jean de Guerlins",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23247366,
+   "name": "Impasse Léonce Couture",
+   "service": null,
+   "m": 138,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Léonce Couture",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 200358375,
+   "name": "Route de Seysses",
+   "service": null,
+   "m": 136,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Route de Seysses"
+   }
+  },
+  {
+   "id": 33565113,
+   "name": "Impasse du Parc de Claire",
+   "service": null,
+   "m": 132,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse du Parc de Claire",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23202944,
+   "name": "Avenue Léon Blum",
+   "service": null,
+   "m": 129,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lane_markings": "no",
+    "maxspeed": "50",
+    "name": "Avenue Léon Blum",
+    "name:etymology:wikidata": "Q18434",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33141508,
+   "name": "Impasse Germaine Dulac",
+   "service": "alley",
+   "m": 129,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "name": "Impasse Germaine Dulac",
+    "name:oc": "Androna Germaine Dulac",
+    "service": "alley",
+    "source:name:oc": "Données Toulouse Métropole"
+   }
+  },
+  {
+   "id": 86378768,
+   "name": "Allée Lucie Randoin",
+   "service": null,
+   "m": 129,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Lucie Randoin",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 103323262,
+   "name": "Chemin Salinie",
+   "service": null,
+   "m": 127,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin Salinie",
+    "surface": "gravel"
+   }
+  },
+  {
+   "id": 1304612123,
+   "name": "Impasse des Glières",
+   "service": null,
+   "m": 127,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse des Glières",
+    "name:oc": "Androna de las Glièras",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "compacted"
+   }
+  },
+  {
+   "id": 837250777,
+   "name": "Route de Bayonne",
+   "service": null,
+   "m": 126,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Route de Bayonne",
+    "name:etymology:wikidata": "Q134674",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 163208262,
+   "name": "Place Pierre Mendes France",
+   "service": null,
+   "m": 124,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Pierre Mendes France",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191290611,
+   "name": "Chemin de la Fronde",
+   "service": null,
+   "m": 123,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de la Fronde",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33791557,
+   "name": "Impasse Nicéphore Niépce",
+   "service": null,
+   "m": 122,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Nicéphore Niépce"
+   }
+  },
+  {
+   "id": 196545532,
+   "name": "Rue Jean Aillet",
+   "service": null,
+   "m": 122,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "access": "destination",
+    "foot": "yes",
+    "highway": "service",
+    "lit": "yes",
+    "name": "Rue Jean Aillet",
+    "oneway": "yes",
+    "short_name": "Rue Aillet",
+    "sidewalk": "both",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22382189,
+   "name": "Rue de Menton",
+   "service": null,
+   "m": 121,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de Menton",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 32070173,
+   "name": "Impasse Boudeville",
+   "service": null,
+   "m": 121,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Boudeville",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 164945406,
+   "name": "Passage Bailly",
+   "service": null,
+   "m": 121,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Passage Bailly"
+   }
+  },
+  {
+   "id": 434991226,
+   "name": "Avenue Léon Blum",
+   "service": null,
+   "m": 121,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "name": "Avenue Léon Blum",
+    "oneway": "yes",
+    "parking:both": "lane",
+    "parking:both:orientation": "parallel",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 193446967,
+   "name": "Passage Irène Némirovsky",
+   "service": null,
+   "m": 120,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Irène Némirovsky",
+    "name:oc": "Passatge Irène Nemirovsky",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 8100562,
+   "name": "Avenue Léon Blum (REV-18)",
+   "service": null,
+   "m": 119,
+   "q": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Avenue Léon Blum (REV-18)",
+    "oneway": "yes",
+    "parking:left": "street_side",
+    "parking:left:orientation": "parallel",
+    "parking:right": "no",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 32070174,
+   "name": "Rue des Frères Boudé",
+   "service": null,
+   "m": 119,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue des Frères Boudé",
+    "ref:FR:FANTOIR": "315553602B",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 257385244,
+   "name": "Impasse François Boutaric",
+   "service": "alley",
+   "m": 119,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse François Boutaric",
+    "oneway": "yes",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 23049708,
+   "name": "Rue de Sarabelle",
+   "service": null,
+   "m": 116,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de Sarabelle",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 835360777,
+   "name": "Allée Ada Lovelace",
+   "service": null,
+   "m": 116,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "alt_name": "Allée de la Chaufferie",
+    "highway": "service",
+    "name": "Allée Ada Lovelace",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 7813665,
+   "name": "Allée Maurice Prin",
+   "service": null,
+   "m": 115,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "10",
+    "name": "Allée Maurice Prin",
+    "name:oc": "Alèia Maurice Prin",
+    "parking:both": "no",
+    "parking:both:restriction": "no_parking",
+    "sidewalk:both:wheelchair": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22294827,
+   "name": "Rue du 6 Juin 1944",
+   "service": null,
+   "m": 113,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "foot": "permissive",
+    "highway": "service",
+    "name": "Rue du 6 Juin 1944",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 630184225,
+   "name": "Rue des Chamois",
+   "service": null,
+   "m": 112,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue des Chamois",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 23270712,
+   "name": "Impasse Médicis",
+   "service": "alley",
+   "m": 111,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Médicis",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 178168177,
+   "name": "Impasse Paul Lambert",
+   "service": null,
+   "m": 111,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Paul Lambert"
+   }
+  },
+  {
+   "id": 190053810,
+   "name": "Allée de Barcelone",
+   "service": null,
+   "m": 110,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée de Barcelone",
+    "oneway": "yes",
+    "parking:condition:right": "ticket",
+    "parking:condition:right:2": "ticket",
+    "parking:condition:right:2:fee_per_hour": "12€",
+    "parking:condition:right:2:maxstay": "2.5 hours",
+    "parking:condition:right:2:time_interval": "Mo-Sa 09:00-20:00; PH off;Aug 1-Aug 15 off",
+    "parking:condition:right:3": "residents",
+    "parking:condition:right:3:maxstay": "24 hours",
+    "parking:condition:right:3:residents": "LECLERC",
+    "parking:condition:right:default": "free",
+    "parking:condition:right:fee_per_hour": "1.5€",
+    "parking:condition:right:maxstay": "2 hours",
+    "parking:condition:right:time_interval": "Mo-Sa 09:00-20:00; PH off;Aug 1-Aug 15 off",
+    "parking:lane:right:capacity": "14",
+    "parking:left": "no",
+    "parking:right": "lane",
+    "parking:right:orientation": "parallel",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 210765566,
+   "name": "Esplanade Claude Cornac",
+   "service": null,
+   "m": 110,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Esplanade Claude Cornac",
+    "oneway": "yes",
+    "oneway:bicycle": "no",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 229749991,
+   "name": "Cheminement Edgard Varèse",
+   "service": null,
+   "m": 109,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "emergency": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "motor_vehicle": "private",
+    "name": "Cheminement Edgard Varèse",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 328067168,
+   "name": "Rue d'Avranches",
+   "service": null,
+   "m": 109,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "access": "permissive",
+    "highway": "service",
+    "name": "Rue d'Avranches"
+   }
+  },
+  {
+   "id": 191445980,
+   "name": "Chemin de Mazaygues",
+   "service": null,
+   "m": 108,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Mazaygues",
+    "surface": "fine_gravel"
+   }
+  },
+  {
+   "id": 191770560,
+   "name": "Cheminement Louis Auriacombe",
+   "service": null,
+   "m": 108,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cheminement Louis Auriacombe"
+   }
+  },
+  {
+   "id": 22392227,
+   "name": "Rue Saint-Léon",
+   "service": null,
+   "m": 107,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Saint-Léon",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23230802,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 107,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lanes": "2",
+    "name": "Chemin du Verdon",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 170349131,
+   "name": "Allée J.-Ducuing",
+   "service": null,
+   "m": 107,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée J.-Ducuing",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 191142811,
+   "name": "Chemin de Bonneval",
+   "service": null,
+   "m": 107,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin de Bonneval",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 666372130,
+   "name": "Place Aline Viadieu",
+   "service": null,
+   "m": 107,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Aline Viadieu",
+    "oneway": "yes",
+    "surface": "paving_stones"
+   }
+  },
+  {
+   "id": 23228156,
+   "name": "Cité de la Juncasse",
+   "service": null,
+   "m": 106,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cité de la Juncasse"
+   }
+  },
+  {
+   "id": 117994155,
+   "name": "Allée de Brienne",
+   "service": "alley",
+   "m": 106,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée de Brienne",
+    "oneway": "yes",
+    "oneway:bicycle": "no",
+    "parking:both": "street_side",
+    "parking:both:orientation": "parallel",
+    "service": "alley",
+    "source:width": "ARCore",
+    "surface": "asphalt",
+    "width": "3"
+   }
+  },
+  {
+   "id": 22301357,
+   "name": "Impasse Borda",
+   "service": null,
+   "m": 104,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Borda",
+    "sidewalk:both": "separate",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 31492470,
+   "name": "Impasse de Gameville",
+   "service": null,
+   "m": 104,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Gameville",
+    "name:oc": "Androna de Gamevila",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23228146,
+   "name": "Cité Surcouf",
+   "service": null,
+   "m": 103,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cité Surcouf",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 199348204,
+   "name": "Rue du Pré Fermé",
+   "service": null,
+   "m": 103,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Pré Fermé",
+    "name:oc": "Carrièra del Prat Claus",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 164945405,
+   "name": "Passage Bailly",
+   "service": null,
+   "m": 102,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Bailly"
+   }
+  },
+  {
+   "id": 113626747,
+   "name": "Avenue Paul Séjourné",
+   "service": "alley",
+   "m": 101,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Avenue Paul Séjourné",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191467990,
+   "name": "Chemin de Tournefeuille",
+   "service": null,
+   "m": 101,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Tournefeuille",
+    "name:etymology:wikidata": "Q328022",
+    "surface": "fine_gravel"
+   }
+  },
+  {
+   "id": 22804011,
+   "name": "Chemin de la Butte",
+   "service": null,
+   "m": 100,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de la Butte"
+   }
+  },
+  {
+   "id": 30960962,
+   "name": "Place du 8 Mai 1945",
+   "service": null,
+   "m": 100,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Place du 8 Mai 1945",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 58560866,
+   "name": "Chemin de Bagatelle",
+   "service": null,
+   "m": 100,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin de Bagatelle",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 192965888,
+   "name": "Impasse Jim Morrison",
+   "service": "alley",
+   "m": 100,
+   "q": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Jim Morrison",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 1368812082,
+   "name": "Rue Hélène Carrère d'Encausse",
+   "service": null,
+   "m": 100,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Hélène Carrère d'Encausse",
+    "oneway": "no",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 9807725,
+   "name": "Impasse de Licard",
+   "service": null,
+   "m": 99,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse de Licard",
+    "source:maxspeed": "FR:zone30"
+   }
+  },
+  {
+   "id": 390610359,
+   "name": "Chemin Abbé Henri Grégoire",
+   "service": null,
+   "m": 99,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin Abbé Henri Grégoire"
+   }
+  },
+  {
+   "id": 30280314,
+   "name": "Avenue Jules Julien",
+   "service": null,
+   "m": 97,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Avenue Jules Julien",
+    "sidewalk": "both",
+    "sidewalk:both:surface": "asphalt",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 412449683,
+   "name": "Contour 1",
+   "service": null,
+   "m": 97,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "motor_vehicle": "private",
+    "name": "Contour 1",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 481633058,
+   "name": "Boulevard de la Marquette",
+   "service": null,
+   "m": 97,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lanes": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "Boulevard de la Marquette",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1573857327,
+   "name": "Chemin de Malepère",
+   "service": null,
+   "m": 96,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Malepère",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30960952,
+   "name": "Cheminement André Arbus",
+   "service": null,
+   "m": 95,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cheminement André Arbus",
+    "oneway": "yes",
+    "source": "ToulouseMetropole - Orthophotoplan 2015"
+   }
+  },
+  {
+   "id": 257385245,
+   "name": "Impasse Pierre Bunel",
+   "service": "alley",
+   "m": 95,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Pierre Bunel",
+    "oneway": "yes",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 42146286,
+   "name": "Avenue des États-Unis",
+   "service": null,
+   "m": 94,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue des États-Unis"
+   }
+  },
+  {
+   "id": 199294665,
+   "name": "Rue Theron de Montaugé",
+   "service": null,
+   "m": 94,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Theron de Montaugé"
+   }
+  },
+  {
+   "id": 968523131,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 94,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "shared_lane",
+    "cycleway:right:lane": "pictogram",
+    "highway": "service",
+    "layer": "0",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source": "Imagery Maxar Premium",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 22820051,
+   "name": "Impasse Belou",
+   "service": null,
+   "m": 93,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Belou"
+   }
+  },
+  {
+   "id": 142099875,
+   "name": "Place Geneviève Anthonioz De Gaulle",
+   "service": null,
+   "m": 91,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Geneviève Anthonioz De Gaulle",
+    "name:oc": "Plaça Geneviève Anthonioz De Gaulle",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 1135887559,
+   "name": "Chemin de Beauregard",
+   "service": null,
+   "m": 91,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin de Beauregard",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23345461,
+   "name": "Impasse Fernand Léger",
+   "service": null,
+   "m": 90,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Fernand Léger"
+   }
+  },
+  {
+   "id": 191807530,
+   "name": "Cheminement Vincent d'Indy",
+   "service": null,
+   "m": 90,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cheminement Vincent d'Indy",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191447154,
+   "name": "Chemin de Monlong",
+   "service": null,
+   "m": 89,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Monlong"
+   }
+  },
+  {
+   "id": 192135863,
+   "name": "Impasse Crampel",
+   "service": null,
+   "m": 89,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Crampel",
+    "surface": "asphalt",
+    "wikidata": "Q105733125"
+   }
+  },
+  {
+   "id": 123032382,
+   "name": "Cheminement Henri Bosco",
+   "service": null,
+   "m": 88,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Cheminement Henri Bosco",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 186906396,
+   "name": "Allée Xavier Sarradet",
+   "service": null,
+   "m": 86,
+   "q": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Xavier Sarradet",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191813626,
+   "name": "Impasse Albert Fronty",
+   "service": null,
+   "m": 86,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "yes",
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Impasse Albert Fronty"
+   }
+  },
+  {
+   "id": 434991130,
+   "name": "Allée Xavier Sarradet",
+   "service": null,
+   "m": 86,
+   "q": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Xavier Sarradet",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 115572307,
+   "name": "Rue du Languedoc",
+   "service": null,
+   "m": 85,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": false,
+   "tags": {
+    "bicycle": "no",
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Rue du Languedoc",
+    "name:oc": "Carrièra del Lengadòc",
+    "oneway": "yes",
+    "parking:condition:both": "ticket",
+    "parking:condition:both:2": "ticket",
+    "parking:condition:both:2:fee_per_hour": "12€",
+    "parking:condition:both:2:maxstay": "2.5 hours",
+    "parking:condition:both:2:time_interval": "Mo-Sa 09:00-20:00; PH off;Aug 1-Aug 15 off",
+    "parking:condition:both:3": "residents",
+    "parking:condition:both:3:maxstay": "24 hours",
+    "parking:condition:both:3:residents": "OZENNE",
+    "parking:condition:both:default": "free",
+    "parking:condition:both:fee_per_hour": "1.5€",
+    "parking:condition:both:maxstay": "2 hours",
+    "parking:condition:both:time_interval": "Mo-Sa 09:00-20:00; PH off;Aug 1-Aug 15 off",
+    "parking:lane:both": "parallel",
+    "parking:lane:both:capacity": "11",
+    "parking:lane:both:parallel": "on_street",
+    "smoothness": "good",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 214235506,
+   "name": "Route de Launaguet",
+   "service": "alley",
+   "m": 84,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Route de Launaguet",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 549051126,
+   "name": "Rue Jeanne Fontes",
+   "service": null,
+   "m": 84,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Jeanne Fontes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 1204671864,
+   "name": "Avenue de Grande Bretagne",
+   "service": null,
+   "m": 84,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lane_markings": "no",
+    "name": "Avenue de Grande Bretagne",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23228145,
+   "name": "Cité Surcouf",
+   "service": null,
+   "m": 83,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cité Surcouf",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 190708070,
+   "name": "Rue de la Digue",
+   "service": "alley",
+   "m": 83,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de la Digue",
+    "service": "alley",
+    "surface": "asphalt",
+    "width": "5"
+   }
+  },
+  {
+   "id": 23282443,
+   "name": "Passage du Castelet",
+   "service": null,
+   "m": 82,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Passage du Castelet",
+    "name:oc": "Pas del Castelet",
+    "oneway": "no",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt",
+    "width": "4"
+   }
+  },
+  {
+   "id": 192529054,
+   "name": "Impasse Gaston Planté",
+   "service": null,
+   "m": 81,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Gaston Planté"
+   }
+  },
+  {
+   "id": 150331709,
+   "name": "Rue de Menton",
+   "service": null,
+   "m": 80,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de Menton",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 392990978,
+   "name": "Impasse Émile Péries",
+   "service": null,
+   "m": 80,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "name": "Impasse Émile Péries",
+    "source": "ToulouseMetropole - Orthophotoplan 2015"
+   }
+  },
+  {
+   "id": 643150097,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 80,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "shared_lane",
+    "cycleway:right:lane": "pictogram",
+    "highway": "service",
+    "image": "https://storage9.openstreetcam.org/files/photo/2018/9/22/lth/1291963_5_e5933_36.jpg",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 110034508,
+   "name": "Place Agapito Nadal",
+   "service": null,
+   "m": 78,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "level": "0",
+    "name": "Place Agapito Nadal",
+    "oneway": "yes",
+    "psv": "yes",
+    "public_transport:version": "2",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 192529053,
+   "name": "Impasse Gaston Planté",
+   "service": null,
+   "m": 77,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Gaston Planté",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1435906381,
+   "name": "Cheminement Henri Bosco",
+   "service": null,
+   "m": 77,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Cheminement Henri Bosco",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22070477,
+   "name": "Impasse de Launaguet",
+   "service": null,
+   "m": 76,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Launaguet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191467989,
+   "name": "Chemin de Tournefeuille",
+   "service": null,
+   "m": 76,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Tournefeuille",
+    "name:etymology:wikidata": "Q328022",
+    "surface": "fine_gravel"
+   }
+  },
+  {
+   "id": 191884980,
+   "name": "Impasse Alexandre Ansaldi",
+   "service": null,
+   "m": 76,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Alexandre Ansaldi"
+   }
+  },
+  {
+   "id": 22777309,
+   "name": "Impasse Buffon",
+   "service": null,
+   "m": 75,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Buffon",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 191454575,
+   "name": "Chemin de Paléficat",
+   "service": null,
+   "m": 75,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Paléficat",
+    "ref:FR:FANTOIR": "315556480E"
+   }
+  },
+  {
+   "id": 482280079,
+   "name": "Boulevard de l'Embouchure",
+   "service": null,
+   "m": 74,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lanes": "1",
+    "maxspeed": "50",
+    "name": "Boulevard de l'Embouchure",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22301337,
+   "name": "Impasse Alfred Rambaud",
+   "service": null,
+   "m": 73,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Impasse Alfred Rambaud",
+    "smoothness": "good",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt",
+    "wikidata": "Q105734418"
+   }
+  },
+  {
+   "id": 23270718,
+   "name": "Place d'Ausone",
+   "service": null,
+   "m": 73,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place d'Ausone"
+   }
+  },
+  {
+   "id": 201670301,
+   "name": "Place Édouard Bouillière",
+   "service": null,
+   "m": 73,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Place Édouard Bouillière",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 1017903236,
+   "name": "Place Lounès-Matoub",
+   "service": null,
+   "m": 73,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Lounès-Matoub",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 43624115,
+   "name": "Impasse Henri Tagnères",
+   "service": null,
+   "m": 72,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Henri Tagnères",
+    "sidewalk:both": "separate"
+   }
+  },
+  {
+   "id": 22535646,
+   "name": "Impasse de la Trésorerie",
+   "service": "alley",
+   "m": 71,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse de la Trésorerie",
+    "name:oc": "Androna de la Tresauriá",
+    "parking:lane:both": "no_parking",
+    "service": "alley",
+    "source:name:oc": "Données Toulouse Métropole"
+   }
+  },
+  {
+   "id": 22634678,
+   "name": "Impasse Caraman",
+   "service": null,
+   "m": 71,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Impasse Caraman",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191627206,
+   "name": "Chemin de Virebent",
+   "service": null,
+   "m": 70,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Virebent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 382702729,
+   "name": "Rue du Mont Ventoux",
+   "service": null,
+   "m": 69,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Mont Ventoux",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30980745,
+   "name": "Rue de Lourdes",
+   "service": null,
+   "m": 68,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de Lourdes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 123072848,
+   "name": "Place Pierre Potier",
+   "service": null,
+   "m": 68,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Place Pierre Potier",
+    "name:oc": "Plaça Pierre Potier",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191582128,
+   "name": "Chemin Salinie",
+   "service": null,
+   "m": 68,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin Salinie"
+   }
+  },
+  {
+   "id": 192074515,
+   "name": "Impasse Augustin Thierry",
+   "service": null,
+   "m": 68,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Impasse Augustin Thierry",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 232555475,
+   "name": "Rue Muratet",
+   "service": "alley",
+   "m": 68,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Muratet",
+    "service": "alley",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 1251625496,
+   "name": "Rue d'Oran",
+   "service": null,
+   "m": 67,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue d'Oran",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1472205168,
+   "name": "Avenue Yves Brunaud",
+   "service": null,
+   "m": 66,
+   "q": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Avenue Yves Brunaud",
+    "oneway": "yes",
+    "parking:left": "street_side",
+    "parking:left:orientation": "parallel",
+    "parking:right": "no",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 18607845,
+   "name": "Rue Marianne Grunberg-Manago",
+   "service": null,
+   "m": 65,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Marianne Grunberg-Manago",
+    "ref": "Voie 9",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22804010,
+   "name": "Chemin de la Butte",
+   "service": null,
+   "m": 65,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de la Butte",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 198932181,
+   "name": "Rue Velasquez",
+   "service": "alley",
+   "m": 65,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Velasquez",
+    "name:etymology:wikidata": "Q297",
+    "service": "alley",
+    "surface": "fine_gravel"
+   }
+  },
+  {
+   "id": 615568328,
+   "name": "Impasse des Hérons",
+   "service": null,
+   "m": 65,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse des Hérons",
+    "sidewalk:both": "separate",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 191741210,
+   "name": "Cheminement Francisco de Goya",
+   "service": null,
+   "m": 64,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Cheminement Francisco de Goya"
+   }
+  },
+  {
+   "id": 194277397,
+   "name": "Place de Navarre",
+   "service": null,
+   "m": 64,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place de Navarre",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 40599254,
+   "name": "Impasse de l'Abbé Salvat",
+   "service": null,
+   "m": 63,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse de l'Abbé Salvat",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 30251193,
+   "name": "Avenue Arthur Huc",
+   "service": null,
+   "m": 62,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue Arthur Huc",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191453289,
+   "name": "Chemin de Niboul",
+   "service": null,
+   "m": 62,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Niboul"
+   }
+  },
+  {
+   "id": 193149212,
+   "name": "Impasse Marcel Langer",
+   "service": null,
+   "m": 62,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Marcel Langer",
+    "surface": "asphalt",
+    "wikidata": "Q105735559"
+   }
+  },
+  {
+   "id": 23057293,
+   "name": "Port de l'Embouchure",
+   "service": null,
+   "m": 61,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "mapillary": "778472852835621",
+    "maxspeed": "30",
+    "name": "Port de l'Embouchure",
+    "parking_lane": "none",
+    "surface": "asphalt",
+    "survey:date": "2018-11-11"
+   }
+  },
+  {
+   "id": 192137385,
+   "name": "Impasse d'Enveitg",
+   "service": null,
+   "m": 61,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse d'Enveitg"
+   }
+  },
+  {
+   "id": 1309045275,
+   "name": "Rue Julie-Victoire Daubié",
+   "service": null,
+   "m": 61,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Julie-Victoire Daubié"
+   }
+  },
+  {
+   "id": 22307836,
+   "name": "Allée Emilie du Châtelet",
+   "service": null,
+   "m": 60,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "motor_vehicle": "private",
+    "name": "Allée Emilie du Châtelet"
+   }
+  },
+  {
+   "id": 191581564,
+   "name": "Chemin Reboul",
+   "service": null,
+   "m": 60,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin Reboul"
+   }
+  },
+  {
+   "id": 285529379,
+   "name": "Rue Sentenac",
+   "service": null,
+   "m": 60,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Rue Sentenac",
+    "name:etymology:wikidata": "Q3426886",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 374894310,
+   "name": "Cheminement Jean-François Lesueur",
+   "service": null,
+   "m": 60,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cheminement Jean-François Lesueur",
+    "oneway": "yes",
+    "source": "Bing"
+   }
+  },
+  {
+   "id": 866753171,
+   "name": "Cheminement Louis Auriacombe",
+   "service": null,
+   "m": 60,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Cheminement Louis Auriacombe",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 1107106538,
+   "name": "Chemin des Herbettes",
+   "service": null,
+   "m": 60,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "bus": "yes",
+    "cycleway:both": "shared_lane",
+    "cycleway:both:lane": "pictogram",
+    "foot": "yes",
+    "highway": "service",
+    "lanes": "2",
+    "lit": "yes",
+    "maxspeed:type": "FR:urban",
+    "motor_vehicle": "no",
+    "name": "Chemin des Herbettes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22301400,
+   "name": "Rue de l'Écureuil",
+   "service": null,
+   "m": 59,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de l'Écureuil",
+    "surface": "asphalt",
+    "wikidata": "Q105732263",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 22804019,
+   "name": "Impasse Hubert Latham",
+   "service": null,
+   "m": 59,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Hubert Latham",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23247351,
+   "name": "Impasse Petit Jacques",
+   "service": null,
+   "m": 59,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Petit Jacques",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 190053812,
+   "name": "Allée de Barcelone",
+   "service": null,
+   "m": 59,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Allée de Barcelone",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191447155,
+   "name": "Chemin de Monlong",
+   "service": null,
+   "m": 59,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Monlong"
+   }
+  },
+  {
+   "id": 30733058,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 58,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lanes": "2",
+    "name": "Chemin du Verdon",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "turn:lanes": "through|through;right"
+   }
+  },
+  {
+   "id": 39294308,
+   "name": "Rue du Languedoc",
+   "service": null,
+   "m": 57,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": false,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lane_markings": "no",
+    "lit": "yes",
+    "maxspeed": "20",
+    "name": "Rue du Languedoc",
+    "name:oc": "Carrièra del Lengadòc",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 133736340,
+   "name": "Allée Antoine Osete",
+   "service": null,
+   "m": 57,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Antoine Osete",
+    "name:oc": "Passada Antoine Osète",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 264915492,
+   "name": "Rue de Venise",
+   "service": null,
+   "m": 57,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de Venise",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22755942,
+   "name": "Impasse Marcel Cerdan",
+   "service": null,
+   "m": 56,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Marcel Cerdan",
+    "name:etymology:wikidata": "Q347201",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 179738927,
+   "name": "Place Paul Riché",
+   "service": null,
+   "m": 56,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Place Paul Riché",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 192139749,
+   "name": "Impasse d'Ossau",
+   "service": null,
+   "m": 56,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse d'Ossau"
+   }
+  },
+  {
+   "id": 251496450,
+   "name": "Impasse Marguerite Duras",
+   "service": "alley",
+   "m": 56,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Marguerite Duras",
+    "oneway": "yes",
+    "service": "alley",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22955339,
+   "name": "Impasse Jean-François Cailhava",
+   "service": "alley",
+   "m": 55,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Jean-François Cailhava",
+    "oneway": "yes",
+    "service": "alley",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 210932979,
+   "name": "Avenue Didier Daurat Prolongée",
+   "service": null,
+   "m": 55,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lane_markings": "no",
+    "name": "Avenue Didier Daurat Prolongée",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 346982953,
+   "name": "Impasse Salinié",
+   "service": null,
+   "m": 55,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Salinié",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 23229294,
+   "name": "Chemin Cassaing",
+   "service": null,
+   "m": 54,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin Cassaing",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 194277399,
+   "name": "Place de Navarre",
+   "service": null,
+   "m": 54,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place de Navarre",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 36787840,
+   "name": "Rue du Béarn",
+   "service": null,
+   "m": 53,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Béarn"
+   }
+  },
+  {
+   "id": 62414850,
+   "name": "Contour 1",
+   "service": null,
+   "m": 53,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "motor_vehicle": "destination",
+    "name": "Contour 1",
+    "parking:both": "no",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 609170031,
+   "name": "Impasse Saint-Jacques",
+   "service": null,
+   "m": 53,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Saint-Jacques",
+    "parking:lane:both": "no_parking",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 32152159,
+   "name": "Impasse de l'Orient",
+   "service": null,
+   "m": 52,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de l'Orient",
+    "parking:both": "no",
+    "sidewalk:both": "no",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 36787841,
+   "name": "Rue du Béarn",
+   "service": null,
+   "m": 52,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Béarn"
+   }
+  },
+  {
+   "id": 476988066,
+   "name": "Place de Milan",
+   "service": null,
+   "m": 52,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Place de Milan"
+   }
+  },
+  {
+   "id": 36787842,
+   "name": "Rue du Béarn",
+   "service": null,
+   "m": 51,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Béarn"
+   }
+  },
+  {
+   "id": 85255072,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 51,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "foot": "permissive",
+    "highway": "service",
+    "name": "Cité Roguet",
+    "sidewalk": "both",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191896741,
+   "name": "Impasse Laudié",
+   "service": "alley",
+   "m": 51,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Impasse Laudié",
+    "service": "alley",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/"
+   }
+  },
+  {
+   "id": 22743625,
+   "name": "Impasse Bénezet",
+   "service": null,
+   "m": 50,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Bénezet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33578975,
+   "name": "Impasse du Mont Blanc",
+   "service": "alley",
+   "m": 50,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse du Mont Blanc",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 85255073,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 50,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "foot": "permissive",
+    "highway": "service",
+    "name": "Cité Roguet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 675686857,
+   "name": "Allée H.-Serres",
+   "service": null,
+   "m": 50,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée H.-Serres",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1239538936,
+   "name": "Rue de Gaillac",
+   "service": null,
+   "m": 50,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue de Gaillac",
+    "oneway": "no",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 1309045279,
+   "name": "Place Aline Viadieu",
+   "service": null,
+   "m": 50,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Aline Viadieu",
+    "oneway": "yes",
+    "surface": "paving_stones"
+   }
+  },
+  {
+   "id": 33536579,
+   "name": "Impasse Gilles Thau",
+   "service": null,
+   "m": 49,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Impasse Gilles Thau",
+    "name:oc": "Androna Gilles Thau",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 58602778,
+   "name": "Impasse Charles François Daubigny",
+   "service": "alley",
+   "m": 49,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Charles François Daubigny",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 454113720,
+   "name": "Place Auguste-Albert",
+   "service": null,
+   "m": 49,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Auguste-Albert",
+    "source": "survey",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1242808688,
+   "name": "Place Soupetard",
+   "service": null,
+   "m": 49,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lanes": "1",
+    "maxspeed": "30",
+    "name": "Place Soupetard",
+    "oneway": "yes",
+    "oneway:bicycle": "no",
+    "source:maxspeed": "FR:zone30",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 22382191,
+   "name": "Rue de Cannes",
+   "service": null,
+   "m": 48,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de Cannes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30960947,
+   "name": "Impasse d'Ossau",
+   "service": null,
+   "m": 48,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse d'Ossau"
+   }
+  },
+  {
+   "id": 32072878,
+   "name": "Place des Glières",
+   "service": null,
+   "m": 48,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Place des Glières"
+   }
+  },
+  {
+   "id": 90667194,
+   "name": "Chemin de l'Espeissière",
+   "service": null,
+   "m": 48,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "cycleway": "shared_lane",
+    "highway": "service",
+    "name": "Chemin de l'Espeissière"
+   }
+  },
+  {
+   "id": 146947194,
+   "name": "Impasse Édouard Estaunié",
+   "service": null,
+   "m": 48,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Édouard Estaunié",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 192448908,
+   "name": "Impasse du Docteur Bignères",
+   "service": null,
+   "m": 48,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse du Docteur Bignères",
+    "surface": "compacted"
+   }
+  },
+  {
+   "id": 482441903,
+   "name": "Boulevard de l'Embouchure",
+   "service": null,
+   "m": 48,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lanes": "1",
+    "lit": "yes",
+    "maxspeed": "50",
+    "name": "Boulevard de l'Embouchure",
+    "oneway": "yes",
+    "psv": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 883373581,
+   "name": "Chemin de Peyre d'EScale",
+   "service": null,
+   "m": 48,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": true,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lanes": "2",
+    "name": "Chemin de Peyre d'EScale",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1081176658,
+   "name": "Place Guy Hersant",
+   "service": null,
+   "m": 48,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Place Guy Hersant",
+    "name:oc": "Plaça Louis Hersant",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 35442917,
+   "name": "Rue Étroite",
+   "service": "alley",
+   "m": 47,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "motor_vehicle": "no",
+    "motorcar": "no",
+    "name": "Rue Étroite",
+    "name:oc": "Carrièra Estreta",
+    "parking:lane:both": "no_parking",
+    "service": "alley",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 193770024,
+   "name": "Place Soupetard",
+   "service": null,
+   "m": 47,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lanes": "1",
+    "maxspeed": "30",
+    "name": "Place Soupetard",
+    "oneway": "yes",
+    "source:maxspeed": "FR:zone30",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 198380665,
+   "name": "Rue Henri Bonis",
+   "service": null,
+   "m": 46,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Henri Bonis",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 199494422,
+   "name": "Rue de Kiev",
+   "service": null,
+   "m": 46,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de Kiev",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22969548,
+   "name": "Rue Mascard",
+   "service": null,
+   "m": 45,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Mascard"
+   }
+  },
+  {
+   "id": 23345440,
+   "name": "Place des Papyrus",
+   "service": "alley",
+   "m": 45,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Place des Papyrus",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 23444294,
+   "name": "Chemin des Daturas",
+   "service": null,
+   "m": 45,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin des Daturas",
+    "oneway": "yes",
+    "source": "Bing"
+   }
+  },
+  {
+   "id": 34730785,
+   "name": "Place Robert Esnault-Pelterie",
+   "service": null,
+   "m": 45,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "name": "Place Robert Esnault-Pelterie",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 21038769,
+   "name": "Rue du Doyen Gabriel Marty",
+   "service": null,
+   "m": 44,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "name": "Rue du Doyen Gabriel Marty",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23247350,
+   "name": "Impasse Petit Jacques",
+   "service": null,
+   "m": 44,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "junction": "roundabout",
+    "maxspeed": "30",
+    "name": "Impasse Petit Jacques",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33539585,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 44,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 149744770,
+   "name": "Impasse Alfred Duméril",
+   "service": "alley",
+   "m": 44,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Impasse Alfred Duméril",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 164945400,
+   "name": "Passage Bailly",
+   "service": null,
+   "m": 44,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Bailly"
+   }
+  },
+  {
+   "id": 191454348,
+   "name": "Chemin de Nicol",
+   "service": null,
+   "m": 44,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Nicol"
+   }
+  },
+  {
+   "id": 193495819,
+   "name": "Place Paul Bertier",
+   "service": null,
+   "m": 44,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Paul Bertier",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 211353260,
+   "name": "Boulevard de Larramet",
+   "service": null,
+   "m": 44,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Boulevard de Larramet",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 444982557,
+   "name": "Impasse de Berne",
+   "service": null,
+   "m": 44,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Berne",
+    "source": "ToulouseMetropole - Orthophotoplan 2017",
+    "source:name": "cadastre-dgi-fr source : Direction Générale des Finances Publiques - Cadastre. Mise à jour : 2015",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22070231,
+   "name": "Route de Launaguet",
+   "service": "alley",
+   "m": 43,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Route de Launaguet",
+    "oneway": "yes",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 89633799,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 43,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "lane",
+    "cycleway:right:lane": "exclusive",
+    "highway": "service",
+    "image": "https://storage9.openstreetcam.org/files/photo/2018/9/22/lth/1291963_5_e5933_34.jpg",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 89633802,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 43,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "lane",
+    "cycleway:right:lane": "exclusive",
+    "highway": "service",
+    "image": "https://storage9.openstreetcam.org/files/photo/2018/9/22/lth/1291963_5_e5933_34.jpg",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 128492626,
+   "name": "Impasse du Pont Saint-Michel",
+   "service": null,
+   "m": 43,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "motor_vehicle": "private",
+    "name": "Impasse du Pont Saint-Michel",
+    "smoothness": "excellent",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 133321340,
+   "name": "Place Auguste-Albert",
+   "service": null,
+   "m": 43,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Auguste-Albert",
+    "oneway": "no",
+    "source": "survey",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1434074898,
+   "name": "Impasse Gaston Génin",
+   "service": null,
+   "m": 43,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "bus": "designated",
+    "highway": "service",
+    "name": "Impasse Gaston Génin",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191913359,
+   "name": "Impasse André Real",
+   "service": null,
+   "m": 42,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse André Real"
+   }
+  },
+  {
+   "id": 192235852,
+   "name": "Impasse de la Baraquette",
+   "service": null,
+   "m": 42,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "motor_vehicle": "private",
+    "name": "Impasse de la Baraquette",
+    "surface": "fine_gravel",
+    "wikidata": "Q105735799"
+   }
+  },
+  {
+   "id": 998465142,
+   "name": "Rue François Rauzy",
+   "service": null,
+   "m": 42,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue François Rauzy"
+   }
+  },
+  {
+   "id": 1436405923,
+   "name": "Impasse de l'Ormeau",
+   "service": null,
+   "m": 42,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de l'Ormeau",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22743626,
+   "name": "Impasse Broca",
+   "service": null,
+   "m": 41,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Broca",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 27658849,
+   "name": "Impasse Sainte-Thérèse",
+   "service": null,
+   "m": 41,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Sainte-Thérèse",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191454347,
+   "name": "Chemin de Nicol",
+   "service": null,
+   "m": 41,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Nicol",
+    "smoothness": "intermediate",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 191889219,
+   "name": "Impasse Ambroise Crozat",
+   "service": null,
+   "m": 41,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Ambroise Crozat",
+    "surface": "concrete",
+    "wikidata": "Q105732227"
+   }
+  },
+  {
+   "id": 617637327,
+   "name": "Rue Jules Mazellier",
+   "service": null,
+   "m": 41,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Jules Mazellier"
+   }
+  },
+  {
+   "id": 628071354,
+   "name": "Place de la Réunion",
+   "service": null,
+   "m": 41,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place de la Réunion"
+   }
+  },
+  {
+   "id": 1425009604,
+   "name": "Rue Paul Charrier",
+   "service": null,
+   "m": 41,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Paul Charrier",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1580545924,
+   "name": "Passage Georges Duhamel",
+   "service": null,
+   "m": 41,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Georges Duhamel",
+    "oneway": "yes",
+    "source": "ToulouseMetropole - Orthophotoplan 2015"
+   }
+  },
+  {
+   "id": 191627204,
+   "name": "Chemin de Virebent",
+   "service": null,
+   "m": 40,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Virebent"
+   }
+  },
+  {
+   "id": 192327189,
+   "name": "Impasse des Trente-Six Ponts",
+   "service": null,
+   "m": 40,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse des Trente-Six Ponts",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 194686999,
+   "name": "Rue André Mazana",
+   "service": null,
+   "m": 40,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue André Mazana"
+   }
+  },
+  {
+   "id": 342172806,
+   "name": "Avenue de l'URSS",
+   "service": null,
+   "m": 40,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "name": "Avenue de l'URSS",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 169975578,
+   "name": "Impasse Jacques Maritain",
+   "service": null,
+   "m": 39,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Jacques Maritain"
+   }
+  },
+  {
+   "id": 390473574,
+   "name": "Chemin le Tintoret",
+   "service": null,
+   "m": 39,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin le Tintoret",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/"
+   }
+  },
+  {
+   "id": 390523423,
+   "name": "Cheminement André Arbus",
+   "service": null,
+   "m": 39,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Cheminement André Arbus"
+   }
+  },
+  {
+   "id": 495067065,
+   "name": "Rue de Las Brugues",
+   "service": null,
+   "m": 39,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Rue de Las Brugues",
+    "oneway": "yes",
+    "source:maxspeed": "FR:zone30",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22549980,
+   "name": "Rue Madeleine Malraux",
+   "service": null,
+   "m": 38,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "cycleway:both": "no",
+    "highway": "service",
+    "name": "Rue Madeleine Malraux",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 141125565,
+   "name": "Passage Albert Camus",
+   "service": null,
+   "m": 38,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Albert Camus"
+   }
+  },
+  {
+   "id": 169975565,
+   "name": "Impasse Andrée Géant",
+   "service": null,
+   "m": 38,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Andrée Géant"
+   }
+  },
+  {
+   "id": 169975566,
+   "name": "Impasse Sainte-Beuve",
+   "service": null,
+   "m": 38,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Sainte-Beuve"
+   }
+  },
+  {
+   "id": 169975574,
+   "name": "Impasse Charles Marie Leconte de Lisle",
+   "service": null,
+   "m": 38,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Charles Marie Leconte de Lisle"
+   }
+  },
+  {
+   "id": 192223615,
+   "name": "Impasse de Chaussas",
+   "service": null,
+   "m": 38,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Chaussas",
+    "surface": "pebblestone"
+   }
+  },
+  {
+   "id": 193344360,
+   "name": "Impasse Raphael",
+   "service": null,
+   "m": 38,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Raphael"
+   }
+  },
+  {
+   "id": 991482910,
+   "name": "Rue Madeleine Malraux",
+   "service": null,
+   "m": 37,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Rue Madeleine Malraux",
+    "oneway": "yes",
+    "sidewalk:left": "yes",
+    "sidewalk:right": "no",
+    "smoothness": "good",
+    "surface": "sett"
+   }
+  },
+  {
+   "id": 232406589,
+   "name": "Impasse Marthe Condat",
+   "service": null,
+   "m": 36,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Marthe Condat",
+    "name:oc": "Androna Marthe Condat",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22779747,
+   "name": "Rue d'Auch",
+   "service": null,
+   "m": 35,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Rue d'Auch",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 31007119,
+   "name": "Impasse de la Colombette",
+   "service": null,
+   "m": 35,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Impasse de la Colombette",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 104434835,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 35,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lanes": "1",
+    "name": "Chemin du Verdon",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 553710699,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 35,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1363865447,
+   "name": "Rue Beppo de Massimi",
+   "service": null,
+   "m": 35,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Rue Beppo de Massimi",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 18757066,
+   "name": "Chemin de Pouvourville",
+   "service": null,
+   "m": 34,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Pouvourville",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23161839,
+   "name": "Avenue des Charmettes",
+   "service": null,
+   "m": 34,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue des Charmettes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33572305,
+   "name": "Impasse Marguerite Duras",
+   "service": "alley",
+   "m": 34,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse Marguerite Duras",
+    "service": "alley",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33572339,
+   "name": "Impasse de Launaguet",
+   "service": "alley",
+   "m": 34,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxheight": "3.9",
+    "name": "Impasse de Launaguet",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 140620021,
+   "name": "Chemin des Daturas",
+   "service": null,
+   "m": 34,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin des Daturas",
+    "oneway": "yes",
+    "source": "Bing"
+   }
+  },
+  {
+   "id": 192267656,
+   "name": "Impasse des Anges",
+   "service": null,
+   "m": 34,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse des Anges",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 233411846,
+   "name": "Chemin de Halage",
+   "service": null,
+   "m": 34,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "bicycle": "designated",
+    "foot": "designated",
+    "highway": "service",
+    "name": "Chemin de Halage",
+    "segregated": "no"
+   }
+  },
+  {
+   "id": 675686858,
+   "name": "Allée H.-Serres",
+   "service": null,
+   "m": 34,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée H.-Serres",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22900220,
+   "name": "Impasse des Teinturiers",
+   "service": null,
+   "m": 33,
+   "q": "Saint-Cyprien",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse des Teinturiers",
+    "name:oc": "Androna dels Tenturièrs",
+    "parking:both": "no",
+    "parking:both:restriction": "no_parking",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23229078,
+   "name": "Place Émile Blouin",
+   "service": null,
+   "m": 32,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Émile Blouin",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 75732158,
+   "name": "Impasse Marie Laurencin",
+   "service": null,
+   "m": 32,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Marie Laurencin",
+    "name:oc": "Androna Marie Laurencin",
+    "source:name:oc": "Données Toulouse Métropole"
+   }
+  },
+  {
+   "id": 170349134,
+   "name": "Allée H.-Serres",
+   "service": null,
+   "m": 32,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée H.-Serres",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 391662932,
+   "name": "Impasse Paul Lambert",
+   "service": null,
+   "m": 32,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Paul Lambert",
+    "source": "ToulouseMetropole - Orthophotoplan 2015"
+   }
+  },
+  {
+   "id": 1363865446,
+   "name": "Rue Beppo de Massimi",
+   "service": null,
+   "m": 32,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Rue Beppo de Massimi",
+    "oneway": "yes",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 198622474,
+   "name": "Impasse de l'Abbé Lestrade",
+   "service": null,
+   "m": 31,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Impasse de l'Abbé Lestrade",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 283421442,
+   "name": "Rue Marc Sangnier",
+   "service": "alley",
+   "m": 31,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Marc Sangnier",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 49324837,
+   "name": "Allée Théodore Despeyrous",
+   "service": null,
+   "m": 30,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée Théodore Despeyrous",
+    "name:etymology:wikidata": "Q100644752",
+    "ref": "Voie 6",
+    "smoothness": "good",
+    "surface": "asphalt",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "id": 383770994,
+   "name": "Rue Madeleine Malraux",
+   "service": null,
+   "m": 30,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Madeleine Malraux",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 31872286,
+   "name": "Avenue des Écoles Jules Julien",
+   "service": null,
+   "m": 29,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue des Écoles Jules Julien",
+    "oneway": "yes",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 35443107,
+   "name": "Route de Bayonne",
+   "service": null,
+   "m": 29,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Route de Bayonne",
+    "name:etymology:wikidata": "Q134674",
+    "oneway": "yes",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 718145777,
+   "name": "Avenue de Luchon",
+   "service": null,
+   "m": 29,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "cycleway": "shared_lane",
+    "highway": "service",
+    "maxspeed": "40",
+    "name": "Avenue de Luchon",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 999728182,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 29,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "shared_lane",
+    "cycleway:right:lane": "pictogram",
+    "highway": "service",
+    "image": "https://storage9.openstreetcam.org/files/photo/2018/9/22/lth/1291963_5_e5933_36.jpg",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 33539581,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 28,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33539582,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 28,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 192965887,
+   "name": "Impasse Jim Morrison",
+   "service": "alley",
+   "m": 28,
+   "q": "Lapujade / Bonnefoy / Périole / Marengo / La Colonne",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Jim Morrison",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 625663961,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 28,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bus": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 625898063,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 28,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30979701,
+   "name": "Impasse Léontine de Castelbajac",
+   "service": null,
+   "m": 27,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "50",
+    "maxspeed:type": "sign",
+    "name": "Impasse Léontine de Castelbajac",
+    "name:oc": "Androna Leontina de Castelbajac",
+    "oneway": "yes",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 371543012,
+   "name": "Rue Maurice et Eugénie de Guérin",
+   "service": null,
+   "m": 27,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Maurice et Eugénie de Guérin",
+    "ref:FR:FANTOIR": "315555794J",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 616124303,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 27,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1494687737,
+   "name": "Allée du Sud",
+   "service": null,
+   "m": 27,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée du Sud"
+   }
+  },
+  {
+   "id": 143888450,
+   "name": "Rue Berthy Albrecht",
+   "service": null,
+   "m": 26,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Berthy Albrecht"
+   }
+  },
+  {
+   "id": 193769012,
+   "name": "Place de Montélimar",
+   "service": null,
+   "m": 26,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place de Montélimar",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 371543038,
+   "name": "Rue Maurice et Eugénie de Guérin",
+   "service": null,
+   "m": 26,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Maurice et Eugénie de Guérin",
+    "oneway": "yes",
+    "ref:FR:FANTOIR": "315555794J",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 404747658,
+   "name": "Impasse Pouvillon",
+   "service": null,
+   "m": 26,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Pouvillon",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 912838023,
+   "name": "Impasse Léontine de Castelbajac",
+   "service": null,
+   "m": 26,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "50",
+    "maxspeed:type": "sign",
+    "name": "Impasse Léontine de Castelbajac",
+    "name:oc": "Androna Leontina de Castelbajac",
+    "oneway": "yes",
+    "source:name:oc": "Données Toulouse Métropole",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1216334044,
+   "name": "Place Geneviève Anthonioz De Gaulle",
+   "service": null,
+   "m": 26,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place Geneviève Anthonioz De Gaulle",
+    "name:oc": "Plaça Geneviève Anthonioz De Gaulle"
+   }
+  },
+  {
+   "id": 23049703,
+   "name": "Rue de l'Arlésienne",
+   "service": null,
+   "m": 25,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de l'Arlésienne",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 107479312,
+   "name": "Rue du Villaret",
+   "service": null,
+   "m": 25,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Villaret",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 224997173,
+   "name": "Allées Charles de Fitte",
+   "service": null,
+   "m": 25,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Allées Charles de Fitte",
+    "name:etymology:wikidata": "Q57243927",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 995412679,
+   "name": "Impasse de Montredon",
+   "service": null,
+   "m": 25,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Montredon"
+   }
+  },
+  {
+   "id": 1503768110,
+   "name": "Impasse René Cabau",
+   "service": null,
+   "m": 25,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse René Cabau",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 91440205,
+   "name": "Impasse de la Farouette",
+   "service": null,
+   "m": 24,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de la Farouette",
+    "name:oc": "Androna de la Faureta",
+    "source:name:oc": "ieo-bdtopoc"
+   }
+  },
+  {
+   "id": 188508009,
+   "name": "Allée Charles Malpel",
+   "service": null,
+   "m": 24,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Charles Malpel",
+    "name:oc": "Andada Charles Malpel",
+    "short_name": "Allée Malpel",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 393278328,
+   "name": "Chemin du Séminaire",
+   "service": null,
+   "m": 24,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin du Séminaire",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 616124214,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 24,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 635794986,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 24,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1108735398,
+   "name": "Chemin de Liffard",
+   "service": null,
+   "m": 24,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Chemin de Liffard",
+    "sidewalk": "left",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1478766660,
+   "name": "Allée M.-Riser",
+   "service": null,
+   "m": 24,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée M.-Riser",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 22339407,
+   "name": "Rue des Flamants",
+   "service": null,
+   "m": 23,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue des Flamants",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 133320966,
+   "name": "Rue du Mont Ventoux",
+   "service": null,
+   "m": 23,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Mont Ventoux",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 553083344,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 23,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Chemin du Verdon",
+    "psv": "yes",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 1333034198,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 23,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "lane",
+    "cycleway:right:lane": "exclusive",
+    "highway": "service",
+    "image": "https://storage9.openstreetcam.org/files/photo/2018/9/22/lth/1291963_5_e5933_36.jpg",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 23345441,
+   "name": "Place des Lotus",
+   "service": "alley",
+   "m": 22,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place des Lotus",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 349350507,
+   "name": "Place Agapito Nadal",
+   "service": null,
+   "m": 22,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Place Agapito Nadal",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 394918441,
+   "name": "Esplanade Claude Cornac",
+   "service": null,
+   "m": 22,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Esplanade Claude Cornac",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1252599604,
+   "name": "Impasse des Minimes",
+   "service": null,
+   "m": 22,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse des Minimes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 223342441,
+   "name": "Impasse Barutel",
+   "service": null,
+   "m": 21,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lane_markings": "no",
+    "lit": "yes",
+    "name": "Impasse Barutel",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 557036010,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 21,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 675686966,
+   "name": "Allée H.-Serres",
+   "service": null,
+   "m": 21,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "level": "1",
+    "name": "Allée H.-Serres",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 33539580,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 20,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 192965886,
+   "name": "Impasse Jim Morrison",
+   "service": "alley",
+   "m": 20,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Jim Morrison",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 371543042,
+   "name": "Rue Maurice et Eugénie de Guérin",
+   "service": null,
+   "m": 20,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Maurice et Eugénie de Guérin",
+    "oneway": "yes",
+    "ref:FR:FANTOIR": "315555794J",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 1333034197,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 20,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:right": "lane",
+    "cycleway:right:lane": "exclusive",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source": "Imagery Maxar Premium",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 1388742545,
+   "name": "Rue Theron de Montaugé",
+   "service": null,
+   "m": 20,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Theron de Montaugé"
+   }
+  },
+  {
+   "id": 23345442,
+   "name": "Place des Mufliers",
+   "service": "alley",
+   "m": 19,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Place des Mufliers",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 164945380,
+   "name": "Rue Alexandra David Neel",
+   "service": null,
+   "m": 19,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Alexandra David Neel"
+   }
+  },
+  {
+   "id": 616124289,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 19,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 625663954,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 19,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 625898061,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 19,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 845199287,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 19,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23270728,
+   "name": "Impasse François Boutaric",
+   "service": "alley",
+   "m": 18,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse François Boutaric",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 45167687,
+   "name": "Rue de la Digue",
+   "service": null,
+   "m": 18,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lanes": "2",
+    "lit": "yes",
+    "name": "Rue de la Digue",
+    "sidewalk": "right",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 197463136,
+   "name": "Rue des Pélicans",
+   "service": null,
+   "m": 18,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue des Pélicans",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 198292585,
+   "name": "Rue François Galabert",
+   "service": null,
+   "m": 18,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue François Galabert"
+   }
+  },
+  {
+   "id": 371542992,
+   "name": "Rue Maurice et Eugénie de Guérin",
+   "service": null,
+   "m": 18,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Maurice et Eugénie de Guérin",
+    "oneway": "yes",
+    "ref:FR:FANTOIR": "315555794J",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 553083348,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 18,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Chemin du Verdon",
+    "psv": "yes",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 625898062,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 18,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 968523129,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 18,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "cycleway:both": "lane",
+    "cycleway:both:lane": "exclusive",
+    "highway": "service",
+    "image": "https://storage9.openstreetcam.org/files/photo/2018/9/22/lth/1291963_5_e5933_36.jpg",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "parking_lane": "none",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 349350506,
+   "name": "Place Agapito Nadal",
+   "service": null,
+   "m": 17,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "level": "0",
+    "name": "Place Agapito Nadal",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 383770993,
+   "name": "Rue Madeleine Malraux",
+   "service": null,
+   "m": 17,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Madeleine Malraux",
+    "oneway": "yes",
+    "parking:condition:left": "ticket",
+    "parking:condition:left:2": "ticket",
+    "parking:condition:left:2:fee_per_hour": "12€",
+    "parking:condition:left:2:maxstay": "2.5 hours",
+    "parking:condition:left:2:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+    "parking:condition:left:3": "residents",
+    "parking:condition:left:3:residents": "DUPUY",
+    "parking:condition:left:3:time_interval": "Mo-Sa 18:00-09:00;PH off;Aug 1-Aug 15 off",
+    "parking:condition:left:default": "free",
+    "parking:condition:left:fee_per_hour": "1.5€",
+    "parking:condition:left:maxstay": "2 hours",
+    "parking:condition:left:time_interval": "Mo-Sa 09:00-20:00;PH off;Aug 1-Aug 15 off",
+    "parking:lane:left": "diagonal",
+    "parking:lane:left:capacity": "7",
+    "parking:lane:left:diagonal": "on_street",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 553083349,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 17,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Chemin du Verdon",
+    "psv": "yes",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 865614987,
+   "name": "Rue Sentenac",
+   "service": null,
+   "m": 17,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Rue Sentenac",
+    "name:etymology:wikidata": "Q3426886",
+    "oneway": "yes"
+   }
+  },
+  {
+   "id": 1221501343,
+   "name": "Boulevard Déodat de Séverac",
+   "service": null,
+   "m": 17,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lanes": "1",
+    "name": "Boulevard Déodat de Séverac",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1324212623,
+   "name": "Rue Arthur Legoust",
+   "service": null,
+   "m": 17,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Arthur Legoust",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 83929689,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 16,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "foot": "permissive",
+    "highway": "service",
+    "name": "Cité Roguet",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 104434834,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 16,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lanes": "1",
+    "name": "Chemin du Verdon",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 164945370,
+   "name": "Passage Bailly",
+   "service": null,
+   "m": 16,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Bailly"
+   }
+  },
+  {
+   "id": 164945373,
+   "name": "Rue Alexandra David Neel",
+   "service": null,
+   "m": 16,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Alexandra David Neel"
+   }
+  },
+  {
+   "id": 199089919,
+   "name": "Rue Poutier",
+   "service": null,
+   "m": 16,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Poutier",
+    "smoothness": "good",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 210381441,
+   "name": "Allée Gabrielle de Coignard",
+   "service": null,
+   "m": 16,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée Gabrielle de Coignard",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 476962219,
+   "name": "Impasse Paul Lambert",
+   "service": null,
+   "m": 16,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Paul Lambert",
+    "source": "ToulouseMetropole - Orthophotoplan 2015"
+   }
+  },
+  {
+   "id": 968523130,
+   "name": "Chemin Carrosse",
+   "service": null,
+   "m": 16,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "bridge": "yes",
+    "cycleway:right": "shared_lane",
+    "cycleway:right:lane": "pictogram",
+    "highway": "service",
+    "layer": "0",
+    "level": "-1",
+    "maxspeed": "30",
+    "name": "Chemin Carrosse",
+    "oneway": "yes",
+    "parking_lane": "none",
+    "source": "Imagery Maxar Premium",
+    "source:maxspeed": "sign",
+    "surface": "asphalt",
+    "survey:date": "2018-09-22"
+   }
+  },
+  {
+   "id": 1347559737,
+   "name": "Impasse de Chaussas",
+   "service": null,
+   "m": 16,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Chaussas",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23345431,
+   "name": "Impasse Paul Verlaine",
+   "service": null,
+   "m": 15,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Paul Verlaine",
+    "surface": "gravel"
+   }
+  },
+  {
+   "id": 30251192,
+   "name": "Avenue Arthur Huc",
+   "service": null,
+   "m": 15,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue Arthur Huc",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 83929691,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 15,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Cité Roguet",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 164945374,
+   "name": "Passage Bailly",
+   "service": null,
+   "m": 15,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Passage Bailly"
+   }
+  },
+  {
+   "id": 632869971,
+   "name": "Rue Abel Autofage",
+   "service": null,
+   "m": 15,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Abel Autofage",
+    "ref:FR:FANTOIR": "315550024M",
+    "short_name": "Rue Autofage",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1230897448,
+   "name": "Impasse du Pont Saint-Michel",
+   "service": null,
+   "m": 15,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "bridge": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "motor_vehicle": "private",
+    "name": "Impasse du Pont Saint-Michel",
+    "smoothness": "excellent",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 23049691,
+   "name": "Impasse de Bitet",
+   "service": null,
+   "m": 14,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Bitet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 83929694,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 14,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Cité Roguet",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 83929695,
+   "name": "Cité Roguet",
+   "service": null,
+   "m": 14,
+   "q": "Saint-Cyprien",
+   "newName": false,
+   "tags": {
+    "access": "private",
+    "foot": "permissive",
+    "highway": "service",
+    "name": "Cité Roguet",
+    "oneway": "yes",
+    "sidewalk:left": "no",
+    "sidewalk:right": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 117994151,
+   "name": "Allée de Brienne",
+   "service": "alley",
+   "m": 14,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée de Brienne",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 382702730,
+   "name": "Rue du Mont Ventoux",
+   "service": null,
+   "m": 14,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Mont Ventoux",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 390473572,
+   "name": "Chemin le Tintoret",
+   "service": null,
+   "m": 14,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Chemin le Tintoret",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "tunnel": "building_passage"
+   }
+  },
+  {
+   "id": 391662895,
+   "name": "Rue de la Touraine",
+   "service": null,
+   "m": 14,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de la Touraine",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 404747765,
+   "name": "Allée Georges Charpak",
+   "service": null,
+   "m": 14,
+   "q": "Casselardit / Fontaine-Bayonne / Cartoucherie",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Georges Charpak",
+    "name:etymology:wikidata": "Q153178",
+    "source": "ToulouseMetropole - Orthophotoplan 2015",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 117994150,
+   "name": "Allée de Brienne",
+   "service": "alley",
+   "m": 13,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée de Brienne",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 149942567,
+   "name": "Avenue du Général Eisenhower",
+   "service": null,
+   "m": 13,
+   "q": "Saint-Simon / Lafourguette / Oncopole - Campus Santé du Futur",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue du Général Eisenhower",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 287273001,
+   "name": "Impasse Jean-François Cailhava",
+   "service": "alley",
+   "m": 13,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Jean-François Cailhava",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 675686967,
+   "name": "Allée H.-Serres",
+   "service": null,
+   "m": 13,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée H.-Serres",
+    "tunnel": "building_passage"
+   }
+  },
+  {
+   "id": 104427129,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 12,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Chemin du Verdon",
+    "psv": "yes",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 361290710,
+   "name": "Impasse de l'Église de Lalande",
+   "service": null,
+   "m": 12,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de l'Église de Lalande",
+    "tunnel": "building_passage"
+   }
+  },
+  {
+   "id": 553083347,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 12,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "name": "Chemin du Verdon",
+    "psv": "yes",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 23229291,
+   "name": "Avenue de l'Hers",
+   "service": "alley",
+   "m": 11,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue de l'Hers",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 26661569,
+   "name": "Chemin des Maraîchers",
+   "service": null,
+   "m": 11,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "lane_markings": "no",
+    "name": "Chemin des Maraîchers",
+    "smoothness": "excellent",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 117994146,
+   "name": "Allée de Brienne",
+   "service": "alley",
+   "m": 11,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée de Brienne",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "paving_stones"
+   }
+  },
+  {
+   "id": 184404865,
+   "name": "Impasse des Minimes",
+   "service": null,
+   "m": 11,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "cycleway:both": "no",
+    "highway": "service",
+    "name": "Impasse des Minimes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 185326537,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 11,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bus": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 198087546,
+   "name": "Rue du Mont Ventoux",
+   "service": null,
+   "m": 11,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Rue du Mont Ventoux",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 241552045,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 11,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bus": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 328067169,
+   "name": "Rue d'Avranches",
+   "service": null,
+   "m": 11,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": false,
+   "tags": {
+    "access": "permissive",
+    "highway": "service",
+    "layer": "-1",
+    "name": "Rue d'Avranches",
+    "tunnel": "building_passage"
+   }
+  },
+  {
+   "id": 827692979,
+   "name": "Impasse Caraman",
+   "service": null,
+   "m": 11,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Impasse Caraman",
+    "surface": "asphalt",
+    "tunnel": "building_passage"
+   }
+  },
+  {
+   "id": 1052072752,
+   "name": "Impasse Bonnet",
+   "service": null,
+   "m": 11,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Bonnet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 196914609,
+   "name": "Rue de l'Argonne",
+   "service": null,
+   "m": 10,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de l'Argonne",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 207343058,
+   "name": "Impasse de Bitet",
+   "service": null,
+   "m": 10,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de Bitet",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 391662893,
+   "name": "Rue Sainte-Odile",
+   "service": null,
+   "m": 10,
+   "q": "Croix-de-Pierre / Route d'Espagne",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "maxspeed": "30",
+    "motor_vehicle": "no",
+    "name": "Rue Sainte-Odile",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 525650993,
+   "name": "Route de Narbonne",
+   "service": null,
+   "m": 10,
+   "q": "Rangueil / Sauzelong / Jules-Julien / Pech-David / Pouvourville",
+   "newName": false,
+   "tags": {
+    "bus": "yes",
+    "highway": "service",
+    "name": "Route de Narbonne",
+    "name:oc": "Rota de Narbona",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1279857996,
+   "name": "Avenue de l'Hers",
+   "service": "alley",
+   "m": 10,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Avenue de l'Hers",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 57706008,
+   "name": "Impasse de l'Église de Lalande",
+   "service": null,
+   "m": 9,
+   "q": "Sept Deniers / Ginestous-Sesquières / Lalande",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de l'Église de Lalande",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 184404866,
+   "name": "Impasse des Minimes",
+   "service": null,
+   "m": 9,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "maxheight:signed": "no",
+    "name": "Impasse des Minimes",
+    "surface": "asphalt",
+    "tunnel": "yes"
+   }
+  },
+  {
+   "id": 23897156,
+   "name": "Chemin de Malepère",
+   "service": null,
+   "m": 8,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Malepère",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 35999344,
+   "name": "Allée Gabrielle de Coignard",
+   "service": null,
+   "m": 8,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Allée Gabrielle de Coignard",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-30/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 103022446,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 8,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bus": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "traffic_calming": "table"
+   }
+  },
+  {
+   "id": 287272973,
+   "name": "Impasse Jean-François Cailhava",
+   "service": "alley",
+   "m": 8,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Jean-François Cailhava",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 391662892,
+   "name": "Impasse de la Touraine",
+   "service": null,
+   "m": 8,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse de la Touraine",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 881077581,
+   "name": "Impasse Séverine",
+   "service": "alley",
+   "m": 8,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Séverine",
+    "name:oc": "Androna Severina",
+    "service": "alley",
+    "source:name:oc": "Données Toulouse Métropole"
+   }
+  },
+  {
+   "id": 1573857328,
+   "name": "Chemin de Malepère",
+   "service": null,
+   "m": 8,
+   "q": "Pont des Demoiselles / Ormeau/ Montaudran / La Terrasse / Malepère",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin de Malepère",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 192137384,
+   "name": "Impasse d'Enveitg",
+   "service": null,
+   "m": 7,
+   "q": "Lardenne / Pradettes / Basso-Cambo",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse d'Enveitg"
+   }
+  },
+  {
+   "id": 255909922,
+   "name": "Impasse du Pont Saint-Michel",
+   "service": null,
+   "m": 7,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "bicycle": "yes",
+    "bridge": "yes",
+    "highway": "service",
+    "maxspeed": "20",
+    "maxweight:signed": "no",
+    "name": "Impasse du Pont Saint-Michel",
+    "smoothness": "excellent",
+    "source:maxspeed": "https://data.toulouse-metropole.fr/explore/dataset/zones-de-rencontre/",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 434991164,
+   "name": "Avenue Léon Blum",
+   "service": null,
+   "m": 7,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": false,
+   "tags": {
+    "access": "destination",
+    "highway": "service",
+    "name": "Avenue Léon Blum",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 1426421208,
+   "name": "Avenue Paul Séjourné",
+   "service": "alley",
+   "m": 7,
+   "q": "Amidonniers / Compans-Caffarelli / Brouardel",
+   "newName": false,
+   "tags": {
+    "bicycle": "yes",
+    "highway": "service",
+    "name": "Avenue Paul Séjourné",
+    "oneway": "yes",
+    "service": "alley",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 30231010,
+   "name": "Chemin du Verdon",
+   "service": null,
+   "m": 6,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin du Verdon",
+    "oneway": "yes",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 50828541,
+   "name": "Rue Louis Courtois de Viçose",
+   "service": null,
+   "m": 6,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue Louis Courtois de Viçose",
+    "name:oc": "Carrièra Louis Courtois de Viçose",
+    "source:name:oc": "Données Toulouse Métropole"
+   }
+  },
+  {
+   "id": 133908210,
+   "name": "Allée Matilda",
+   "service": null,
+   "m": 6,
+   "q": "Saint-Michel / Saint-Agne / Empalot / Le Busca / Île du Ramier / Montplaisir",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Allée Matilda",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 238117802,
+   "name": "Rue de l'Argonne",
+   "service": null,
+   "m": 6,
+   "q": "Bonhoure / Guilheméry / Château de l'Hers / Limayrac / Côte Pavée",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Rue de l'Argonne",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 371543019,
+   "name": "Rue Maurice et Eugénie de Guérin",
+   "service": null,
+   "m": 6,
+   "q": "Jolimont / Soupetard / Roseraie / Gloire / Gramont / Amouroux",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "maxspeed": "30",
+    "name": "Rue Maurice et Eugénie de Guérin",
+    "oneway": "yes",
+    "ref:FR:FANTOIR": "315555794J",
+    "surface": "asphalt",
+    "zone:maxspeed": "FR:30"
+   }
+  },
+  {
+   "id": 390473571,
+   "name": "Chemin le Tintoret",
+   "service": null,
+   "m": 6,
+   "q": "Mirail-Université / Reynerie / Bellefontaine",
+   "newName": false,
+   "tags": {
+    "highway": "service",
+    "name": "Chemin le Tintoret"
+   }
+  },
+  {
+   "id": 392990979,
+   "name": "Impasse Émile Péries",
+   "service": null,
+   "m": 6,
+   "q": "Minimes / Barrière de Paris / Ponts-Jumeaux / La Vache / Raisin / Fondeyre",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Émile Péries",
+    "source": "ToulouseMetropole - Orthophotoplan 2015"
+   }
+  },
+  {
+   "id": 1331675043,
+   "name": "Gare Bus Borderouge",
+   "service": null,
+   "m": 6,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "bus": "yes",
+    "foot": "yes",
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "name": "Gare Bus Borderouge",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "traffic_calming": "table"
+   }
+  },
+  {
+   "id": 342338812,
+   "name": "Rue Étroite",
+   "service": "alley",
+   "m": 5,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "maxspeed": "20",
+    "motor_vehicle": "no",
+    "motorcar": "no",
+    "name": "Rue Étroite",
+    "name:oc": "Carrièra Estreta",
+    "service": "alley",
+    "surface": "sett"
+   }
+  },
+  {
+   "id": 349662505,
+   "name": "Place Agapito Nadal",
+   "service": null,
+   "m": 5,
+   "q": "Fontaine-Lestang / Arènes / Bagatelle / Papus / Tabar / Bordelongue / Mermoz / La Faourette",
+   "newName": true,
+   "tags": {
+    "access": "no",
+    "foot": "yes",
+    "highway": "service",
+    "level": "0",
+    "name": "Place Agapito Nadal",
+    "oneway": "yes",
+    "psv": "yes",
+    "surface": "concrete"
+   }
+  },
+  {
+   "id": 23270727,
+   "name": "Impasse Pierre Bunel",
+   "service": "alley",
+   "m": 4,
+   "q": "Trois Cocus / Borderouge / Croix-Daurade / Paleficat / Grand Selve",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "name": "Impasse Pierre Bunel",
+    "service": "alley"
+   }
+  },
+  {
+   "id": 675682304,
+   "name": "Allée des Enfants",
+   "service": null,
+   "m": 4,
+   "q": "Arènes Romaines / Ancely / Saint-Martin du Touch / Purpan",
+   "newName": false,
+   "tags": {
+    "access": "permissive",
+    "highway": "service",
+    "maxheight:signed": "no",
+    "name": "Allée des Enfants",
+    "oneway": "yes",
+    "tunnel": "building_passage"
+   }
+  },
+  {
+   "id": 827692980,
+   "name": "Impasse Caraman",
+   "service": null,
+   "m": 4,
+   "q": "Les Chalets / Bayard / Belfort / Saint-Aubin / Dupuy",
+   "newName": true,
+   "tags": {
+    "highway": "service",
+    "lit": "yes",
+    "name": "Impasse Caraman",
+    "surface": "asphalt"
+   }
+  },
+  {
+   "id": 342338818,
+   "name": "Rue Étroite",
+   "service": "alley",
+   "m": 0,
+   "q": "Capitole / Arnaud Bernard / Carmes",
+   "newName": true,
+   "tags": {
+    "check_date:surface": "2021-07-12",
+    "highway": "service",
+    "maxheight": "5",
+    "motor_vehicle": "no",
+    "motorcar": "no",
+    "name": "Rue Étroite",
+    "name:oc": "Carrièra Estreta",
+    "service": "alley",
+    "surface": "sett",
+    "tunnel": "building_passage"
+   }
+  }
+ ]
+}
