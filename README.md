@@ -47,6 +47,11 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - **gardés** pour l'instant : les campus universitaires (Paul Sabatier, Jean Jaurès, Capitole) ;
     - un chemin retiré qui longe une rue reste son **trottoir** : le marcher compte toujours pour la rue ;
     - les allées des parcs gardent leur propre règle
+  - 🧪 **Voies de service nommées** (04/12/2026) : une voie classée « service » dans OSM mais qui porte un nom de rue (rue Madeleine Malraux, place Dupuy) compte maintenant :
+    - un nom qu'aucune vraie rue ne porte : c'est une **rue à part entière** (colorée, comptée) ;
+    - le nom d'une rue existante : si elle la longe, c'est sa **contre-allée**, comptée comme un trottoir (la marcher compte pour la rue, jamais exigée) ; loin d'elle, elle ne compte pas ;
+    - restent exclus : allées de parking, accès privés à une maison, drives, accès d'urgence, la voie « Contour » du Mirail et les voies de la gare routière ;
+    - dans le mode Rues, un tap sur une contre-allée ou un bout de voie de service dit à quelle rue il se rattache
   - **Petits chemins sans nom** : un chemin sans nom compte à partir de 50 m. Plus court, il est rattaché à la rue qu'il prolonge (dans son axe, à moins de 12 m de son bout), sinon il est retiré : plus d'amas jaunes autour des bouches de métro et des ponts
   - **Doré** (validée) : la partie manquante fait au plus 10 m + 3 % de la longueur de la rue
   - **Rose** (parcourue) : au moins 30 % de la rue, ou au moins 300 m
@@ -55,7 +60,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - sur une rue rose ou dorée, le nom est écrit par l'appli **en blanc**, avec un liseré de la couleur foncée de la rue (bordeaux sur le rose, brun sur le doré), et masqué sur le fond de carte pour ne pas apparaître deux fois ;
     - les rues non parcourues gardent les noms du fond, avec un **liseré blanc plus épais** (fonds clairs) ;
     - les noms des rues colorées s'affichent aussi sur les fonds **IGN** et **Photo** (dès le zoom 14)
-  - Bords de Garonne et canal du Midi compris. Parkings, allées privées, voies rapides et trottoirs exclus
+  - Bords de Garonne et canal du Midi compris. Parkings, allées privées, voies de service sans nom, voies rapides et trottoirs exclus
   - **Détail d'une rue** : un tap sur une rue rose ou dorée sélectionne **toute la rue**, avec un **halo bleu** continu. La couleur ne reste que sur les **mètres réellement parcourus**. Une frontière de quartier qui suit la rue s'efface presque sous la sélection. Une carte en bas affiche le % parcouru lors de la meilleure marche, les passages, le dernier passage et les tronçons parcourus. La carte se recadre pour montrer toute la rue entre la légende et la carte de stats. Un tap ailleurs ferme tout
   - 🧪 **Mode « 🔍 Rues »** (03/12/2026), dans le menu des modes : pour voir où une rue commence et finit, en marche ou non
     - **activé**, un tap sur **n'importe quelle voie**, même jamais parcourue, la montre **en entier** avec le halo bleu et sa fiche (badge gris « À découvrir », 0 m sur la longueur totale). La carte se recadre sur la rue, comme pour une rue colorée ;

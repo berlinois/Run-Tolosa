@@ -129,13 +129,16 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
    commune de Toulouse (INSEE 31555).
    - **Gardé** : rues, avenues, voies piétonnes, chemins, pistes cyclables,
      escaliers et chemins de halage (bords de Garonne, canal du Midi).
-   - **Exclu** : autoroutes, voies rapides, accès de parking et voies de
-     service, accès privés, trottoirs et passages piétons.
+   - **Exclu** : autoroutes, voies rapides, accès privés, trottoirs et passages
+     piétons, et les voies de service (`highway=service`) sauf celles qui ont un
+     nom (règle du 04/12/2026). Même nommées, restent exclues : `service=parking_aisle`,
+     `driveway`, `drive-through`, `emergency_access`, et les noms « Contour… » (Mirail)
+     et « Gare Bus… ».
    - Chaque voie est coupée aux intersections, et le résultat va dans
      `public/streets/toulouse.json`.
    - Chaque tronçon est rattaché à l'un des **20 quartiers officiels**
      (OSM `admin_level=10`), pour les futures stats par quartier.
-   - Volume : environ 37 800 tronçons, 1 940 km, 4,2 Mo.
+   - Volume : environ 38 760 tronçons, 1 980 km, 4,3 Mo.
    - Les petits quartiers sont construits à partir des IRIS par
      `scripts/build-neighbourhoods.mjs`, qui produit aussi
      `petits-quartiers-troncons.json` : les tronçons de chaque petit
@@ -175,6 +178,11 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
    `public/streets/trottoirs.json` (paires [tronçon de la rue, échantillon] par trottoir, ~660 Ko) ;
    si le fichier ne correspond pas à la version de `toulouse.json` ou aux réglages, l'appli le
    recalcule (~1 s). À relancer après chaque nouvelle extraction des rues.
+   **Voies de service nommées** (validé le 04/12/2026, `street-index.ts`) : une voie de service
+   dont le nom n'est porté par aucune autre voie est une rue ordinaire. Si le nom est celui d'une
+   rue existante, c'est un morceau de cette rue (`isServicePiece`) : isolé, jamais regroupé, et
+   `minor`. Quand il la longe, `side-paths.ts` en fait une voie d'accompagnement (même nom exigé) :
+   le marcher compte pour la rue. Sinon il ne compte pas (bout de voie loin de la rue).
    **Trous bouchés** (validé le 02/12/2026, `fillGaps` dans `street-coverage.ts`, `GAP_FILL_M` = 20 m) :
    pendant une même marche, un morceau non compté de 20 m au plus, entouré de parties faites, compte
    comme fait : trou dans un tronçon, trou à cheval sur une jonction (fin d'un tronçon + début du
@@ -268,6 +276,8 @@ scripts/
   extract-water.mjs        Garonne et canaux (OSM) → eau.geojson  ✅
   extract-treasures.mjs    trésors : familles OSM, street art, Wikipédia ✅
   build-side-paths.ts      trottoirs précalculés → trottoirs.json ✅
+  overpass.mjs             appel Overpass partagé (essais, miroirs) : parcs, terrains ✅
+  probe-service-roads.mjs  sonde des voies de service nommées → docs/services-sonde.json
 ```
 
 ### Parcs
@@ -303,10 +313,10 @@ Retour dans l'appli : `TrackingStore` écoute `App` « resume », relit la march
 
 ### Mode Rues
 
-Bouton « 🔍 Rues » (`streetMode` dans `map.ts`, non mémorisé, exclusif avec Quartiers et Parcs). Hors de ce mode, seul le calque `streets` (rues roses et dorées) répond au tap. Dans ce mode, `pickStreet` (`streets/street-pick.ts`) cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant. Le calcul est un balayage des 37 800 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
+Bouton « 🔍 Rues » (`streetMode` dans `map.ts`, non mémorisé, exclusif avec Quartiers et Parcs). Hors de ce mode, seul le calque `streets` (rues roses et dorées) répond au tap. Dans ce mode, `pickStreet` (`streets/street-pick.ts`) cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant. Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
 
 - La voie la plus proche **qui compte** passe en premier : une rue non `minor`, ou une allée de parc. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo, fiche et `status` null (« À découvrir »). Une allée donne `selectAllee` : les tronçons du parc de même nom qui se touchent, ou, sans nom, ceux qui se suivent (extrémité partagée par eux deux seulement). Ses mètres faits sont le cumul des marches (`unionMask`), et ses parties faites prennent la couleur du parc.
-- Sinon, la plus proche **qui ne compte pas** donne un message (`snack`, 2,5 s). On y lit la catégorie du terrain fermé (`CoverageStore.closedGround`, lu dans `terrains.json`), la rue longée par un trottoir (`index.sides`) ou le petit chemin sans nom.
+- Sinon, la plus proche **qui ne compte pas** donne un message (`snack`, 2,5 s). On y lit la catégorie du terrain fermé (`CoverageStore.closedGround`, lu dans `terrains.json`), la rue longée par un trottoir (`index.sides`), la contre-allée ou le bout de voie de service d'une rue, ou le petit chemin sans nom.
 
 ### Quartier filtré (Faites / À faire)
 
