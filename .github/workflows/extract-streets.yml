@@ -8,7 +8,7 @@ on:
       what:
         description: "Quoi extraire : tout, rues ou quartiers"
         type: choice
-        options: [tout, rues, quartiers, iris, eau, parcs, tresors, tresors-liste, streetart, sonde, terrains, osm]
+        options: [tout, rues, quartiers, iris, eau, parcs, tresors, tresors-liste, streetart, sonde, terrains, osm, services]
         default: tout
   push:
     paths:
@@ -39,9 +39,13 @@ jobs:
         if: ${{ inputs.what == 'sonde' }}
         run: node scripts/probe-neighbourhoods.mjs
 
-      - name: Sonde OSM ponctuelle (lecture seule, docs/osm-sonde.json)
+      - name: Sonde OSM ponctuelle (lecture seule, docs/osm-sonde.json docs/services-sonde.json)
         if: ${{ inputs.what == 'osm' }}
         run: node scripts/probe-osm.mjs
+
+      - name: Sonde des voies de service nommées (lecture seule, docs/services-sonde.json)
+        if: ${{ inputs.what == 'services' }}
+        run: node scripts/probe-service-roads.mjs
 
       - name: Extraction des rues
         if: ${{ github.event_name == 'push' || inputs.what == 'tout' || inputs.what == 'rues' }}
@@ -85,7 +89,7 @@ jobs:
       - name: Commit du référentiel
         if: ${{ always() }}
         run: |
-          if [ -z "$(git status --porcelain public/streets public/tresors docs/tresors-cache.json docs/tresors-sonde.json docs/street-art-sonde.json docs/osm-sonde.json)" ]; then
+          if [ -z "$(git status --porcelain public/streets public/tresors docs/tresors-cache.json docs/tresors-sonde.json docs/street-art-sonde.json docs/osm-sonde.json docs/services-sonde.json)" ]; then
             echo "Aucun changement"; exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -96,6 +100,7 @@ jobs:
           [ -f docs/tresors-sonde.json ] && git add docs/tresors-sonde.json
           [ -f docs/street-art-sonde.json ] && git add docs/street-art-sonde.json
           [ -f docs/osm-sonde.json ] && git add docs/osm-sonde.json
+          [ -f docs/services-sonde.json ] && git add docs/services-sonde.json
           git commit -m "Référentiel OSM de Toulouse régénéré [skip ci]"
           git pull --rebase --quiet
           git push
