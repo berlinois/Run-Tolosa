@@ -10,9 +10,14 @@ way(area.t)["highway"="service"]["name"];
 out tags geom;`;
 
 // Overpass répond parfois 502 : plusieurs essais, sur deux serveurs.
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const SERVERS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+];
 let json = null;
-for (let attempt = 0; attempt < 8 && !json; attempt++) {
+for (let attempt = 0; attempt < 12 && !json; attempt++) {
   const url = SERVERS[attempt % SERVERS.length];
   try {
     const res = await fetch(url, {
@@ -21,12 +26,13 @@ for (let attempt = 0; attempt < 8 && !json; attempt++) {
       body: new URLSearchParams({ data: QUERY }),
       signal: AbortSignal.timeout(240_000),
     });
-    if (res.ok) json = await res.json();
-    else console.warn(`${url} : HTTP ${res.status}`);
+    const text = await res.text();
+    if (res.ok && text.trimStart().startsWith('{')) json = JSON.parse(text);
+    else console.warn(`${url} : HTTP ${res.status} ${text.slice(0, 160).replace(/\s+/g, ' ')}`);
   } catch (e) {
     console.warn(`${url} : ${e.message}`);
   }
-  if (!json) await new Promise((r) => setTimeout(r, 30_000));
+  if (!json) await new Promise((r) => setTimeout(r, 20_000));
 }
 if (!json) throw new Error('Overpass indisponible');
 
