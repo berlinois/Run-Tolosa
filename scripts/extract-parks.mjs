@@ -2,8 +2,8 @@
 // Usage : node scripts/extract-parks.mjs   → public/streets/parcs.geojson
 // Un parc est validé en entier quand on a parcouru au moins 50 % de la longueur de ses chemins.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { overpass } from './overpass.mjs';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const QUERY = `
 [out:json][timeout:180];
 area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="31555"]->.t;
@@ -13,23 +13,6 @@ out tags geom;
 /** Un parc doit contenir au moins cette longueur de chemins pour compter (écarte les squares sans allée). */
 const MIN_PATHS_M = 150;
 
-async function overpass(query) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
-    try {
-      const res = await fetch(OVERPASS, {
-        method: 'POST',
-        headers: { 'User-Agent': 'run-tolosa-street-extractor/1.0 (personal, non-commercial)', Accept: 'application/json' },
-        body: new URLSearchParams({ data: query }),
-      });
-      if (res.ok) return res.json();
-      console.warn(`Overpass HTTP ${res.status}, tentative ${attempt}/4`);
-    } catch (e) {
-      console.warn(`Overpass injoignable (${e.cause?.code ?? e.message}), tentative ${attempt}/4`);
-    }
-    await new Promise((r) => setTimeout(r, 30_000 * attempt));
-  }
-  throw new Error('Overpass indisponible');
-}
 
 const key = (p) => `${p[0]},${p[1]}`;
 /** Recolle des morceaux de contour (relations) en anneaux fermés. */

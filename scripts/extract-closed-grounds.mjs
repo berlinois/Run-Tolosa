@@ -11,8 +11,8 @@
 // Les campus universitaires (amenity=university) restent ouverts. Les allées des parcs gardent
 // leur propre règle (exception des parcs) et ne sont jamais retirées ici.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { overpass } from './overpass.mjs';
 
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const AREA = 'area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="31555"]->.t;';
 
 /** [id, libellé, sélecteurs de tags, sorte, filtre éventuel sur les tags du terrain]. */
@@ -44,28 +44,6 @@ const PATHS = new Set(['footway', 'cycleway', 'path', 'pedestrian', 'steps', 'br
 /** Grandes routes : jamais retirées, même dans un site fermé. */
 const MAJOR = new Set(['primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'trunk', 'trunk_link']);
 
-async function overpass(query) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
-    try {
-      const res = await fetch(OVERPASS, {
-        method: 'POST',
-        headers: { 'User-Agent': 'run-tolosa-street-extractor/1.0 (personal, non-commercial)', Accept: 'application/json' },
-        body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.timeout(240_000),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        if (json.remark && !json.elements?.length) throw new Error(json.remark);
-        return json;
-      }
-      console.warn(`Overpass HTTP ${res.status}, tentative ${attempt}/4`);
-    } catch (e) {
-      console.warn(`Overpass en échec (${e.cause?.code ?? e.message}), tentative ${attempt}/4`);
-    }
-    await new Promise((r) => setTimeout(r, 30_000 * attempt));
-  }
-  throw new Error('Overpass indisponible');
-}
 
 const key = (p) => `${p[0]},${p[1]}`;
 /** Recolle des morceaux de contour (relations) en anneaux fermés. */
