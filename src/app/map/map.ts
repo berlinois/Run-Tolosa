@@ -1340,16 +1340,12 @@ export class MapView implements OnDestroy {
       const mPerPx = (40_075_016.686 * Math.cos((at.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
       const pick = pickStreet(ctx, [at.lng, at.lat], Math.max(4, r * mPerPx), this.coverage.closedGround);
       this.snack.set(null);
-      if (pick?.kind === 'ignored') {
+      if (!pick || pick.kind === 'ignored') {
+        // Tap à côté : on ferme la fiche ouverte, sans message (geste pour sortir d'une rue).
+        // Sans fiche ouverte, une voie qui ne compte pas dit pourquoi ; le vide ne dit rien.
+        const wasOpen = !!this.selection();
         this.selection.set(null);
-        this.showSnack(pick.message);
-        return;
-      }
-      if (!pick) {
-        // Rien sous le doigt : une voie du fond de carte absente du référentiel (voie de service,
-        // place piétonne…) ne compte pas, on le dit plutôt que de ne rien faire.
-        this.selection.set(null);
-        this.showSnack("Aucune voie de l'appli ici : celle du fond de carte ne compte pas.");
+        if (pick && !wasOpen) this.showSnack(pick.message);
         return;
       }
       const sel = pick.selection;
