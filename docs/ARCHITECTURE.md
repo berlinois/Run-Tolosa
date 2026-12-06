@@ -305,6 +305,14 @@ Les campus universitaires (`amenity=university`) ne sont pas retirés, ni les al
 
 `CoverageStore` lit le fichier (ignoré si sa `version` n'est pas celle de `toulouse.json`) et le passe à `buildStreetIndex` : ces tronçons sont isolés (jamais regroupés) et `minor`, donc ni colorés ni comptés. Ils restent dans `sides` : un chemin retiré qui longe une rue compte toujours pour elle.
 
+### Comète de position
+
+Ma position est dessinée en comète (`map.ts`) : source `me` (point, calques `me-glow` halo violet et `me` tête blanche) et source `me-tail` (`lineMetrics`, calques `me-tail-glow` et `me-tail` en `line-gradient` le long de `line-progress`). Pendant une marche, la tête est le dernier point de `liveTrack` et la queue ses 45 derniers mètres (`cometTail`, `COMET_TAIL_M`) ; hors marche, la tête est la position de « me localiser », sans queue. La trace bleue (`live`) reste dessous.
+
+### Question des trésors en fin de marche
+
+`TreasureAsk` se passe à tout moment : « Plus tard » (en-tête), « Voir mon récap → » (pied collant, `position: sticky`), « Passer » (feuille réduite) et le bouton retour d'Android appellent `finish()`. Les trésors sans réponse restent « frôlés », à confirmer dans l'album.
+
 ### Menu des modes et retour dans l'appli
 
 Les modes de la carte (`districtMode`, `parkMode`, `streetMode`, exclusifs) et les écrans Trésors et Fond de carte s'ouvrent depuis un seul bouton (`menuOpen`, `pickMode` dans `map.ts`). Le bouton replié montre le mode allumé (`activeMode`). Le bouton retour d'Android replie d'abord le menu.

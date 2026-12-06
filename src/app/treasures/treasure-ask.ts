@@ -18,10 +18,14 @@ import { nearPhrase, shortFamily } from './treasures';
       @if (compact()) {
         <div class="bar">
           <span id="ask-title">AVANT TON RÉCAP · {{ list().length }} FRÔLÉ{{ list().length > 1 ? 'S' : '' }}</span>
-          <button type="button" class="grow" (click)="expand()">⌃ Agrandir</button>
+          <span class="acts">
+            <button type="button" class="grow" (click)="expand()">⌃ Agrandir</button>
+            <button type="button" class="skip-c" (click)="finish()">Passer</button>
+          </span>
         </div>
       } @else {
         <div class="hero">
+          <button type="button" class="later" (click)="finish()">Plus tard</button>
           <div class="t">MARCHE TERMINÉE</div>
           <div class="big" id="ask-title">Avant ton récap…</div>
           <div class="sub">Tu as frôlé {{ list().length }} trésor{{ list().length > 1 ? 's' : '' }} sans répondre</div>
@@ -48,9 +52,11 @@ import { nearPhrase, shortFamily } from './treasures';
         }
         @if (!compact()) {
           <div class="note">Un tap sur un trésor le montre sur la carte, sans quitter cette étape. Sans réponse, il reste « frôlé » : tu pourras répondre depuis l'album 💎.</div>
-          <button type="button" class="go" (click)="finish()">Voir mon récap →</button>
         }
       </div>
+      @if (!compact()) {
+        <div class="foot"><button type="button" class="go" (click)="finish()">Voir mon récap →</button></div>
+      }
     </div>
   `,
   styles: `
@@ -65,11 +71,17 @@ import { nearPhrase, shortFamily } from './treasures';
     }
     .bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #7a5600; }
     .grow { border: 0; background: none; color: #1565C0; font-weight: 700; font-size: 12.5px; letter-spacing: 0; }
-    .hero { padding: 14px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 50% 25%, #FFD66B, #B8860B 55%, #6b4a00); border-radius: 22px 22px 0 0; }
+    .hero { position: relative; padding: 14px 16px; text-align: center; color: #fff; background: radial-gradient(circle at 50% 25%, #FFD66B, #B8860B 55%, #6b4a00); border-radius: 22px 22px 0 0; }
+    .later {
+      position: absolute; top: 8px; right: 8px; border: 0; border-radius: 14px; padding: 6px 11px;
+      background: #ffffff33; color: #fff; font-weight: 700; font-size: 12.5px;
+    }
+    .acts { display: flex; gap: 6px; align-items: center; }
+    .skip-c { border: 0; border-radius: 12px; padding: 5px 10px; background: #eceff1; color: #546e7a; font-weight: 700; font-size: 12.5px; letter-spacing: 0; }
     .t { font-size: 12px; letter-spacing: .18em; }
     .big { font-size: 22px; font-weight: 800; margin-top: 4px; }
     .sub { font-size: 13px; }
-    .body { padding: 6px 16px 16px; }
+    .body { padding: 6px 16px 4px; }
     .row { display: flex; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid #eceff1; border-radius: 12px; }
     .row.sel { background: #FFF6D6; box-shadow: inset 0 0 0 2px #F2B705; }
     .ic { width: 50px; height: 50px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 26px; background: #f7f3f4; object-fit: cover; }
@@ -82,13 +94,15 @@ import { nearPhrase, shortFamily } from './treasures';
     .seg .yes { background: #E8F5E9; color: #2E7D32; box-shadow: inset 0 0 0 1.5px #A5D6A7; }
     .seg .no { background: #eceff1; color: #546e7a; }
     .note { margin-top: 8px; font-size: 12px; color: #78909c; }
-    .go { display: block; width: 100%; border: 0; border-radius: 20px; padding: 11px 0; margin-top: 12px; font-weight: 700; font-size: 14px; background: #F2B705; color: #3e2c00; }
+    /* Toujours visible, même quand la liste défile. */
+    .foot { position: sticky; bottom: 0; padding: 8px 16px 14px; background: #fff; box-shadow: 0 -6px 10px -6px #0002; }
+    .go { display: block; width: 100%; border: 0; border-radius: 20px; padding: 11px 0; font-weight: 700; font-size: 14px; background: #F2B705; color: #3e2c00; }
   `,
 })
 export class TreasureAsk {
-  /** Retour : la carte réduite remonte la liste ; la question elle-même ne se ferme qu'avec « Voir mon récap ». */
+  /** Retour : on passe la question (les trésors restent « frôlés ») et on va au récap. */
   private readonly backAsk = onBack(41, () => {
-    if (this.compact()) this.expand();
+    this.finish();
     return true;
   });
 

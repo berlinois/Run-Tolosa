@@ -16,7 +16,7 @@ import { App } from '@capacitor/app';
 import { onBack } from '../core/back.service';
 import { Capacitor } from '@capacitor/core';
 import { LngLatBounds, Map as MlMap, Marker, type GeoJSONSource } from 'maplibre-gl';
-import type { Feature, FeatureCollection, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson';
 import { LocationService } from '../core/location.service';
 import type { Position } from '@capacitor/geolocation';
 import { SplashService } from '../core/splash.service';
@@ -54,6 +54,10 @@ const STREET_CASING = '#9A6B00';
 const PINK_COLOR = '#EC6A9C';
 const PINK_CASING = '#8E2450';
 const LIVE_COLOR = '#1E88E5';
+/** Comète de la position (même violet que la comète de « Revivre »). */
+const COMET_COLOR = '#7C4DFF';
+/** Longueur de la queue de la comète pendant une marche (m). */
+const COMET_TAIL_M = 45;
 /** Opacité des autres rues pendant « Revivre la marche » et en fin de marche (maquette M2 validée). */
 const DIM_OPACITY = 0.18;
 /** Contour du quartier sélectionné : violet, pour ne pas le confondre avec la marche en cours (bleue). */
@@ -642,9 +646,16 @@ export class MapView implements OnDestroy {
       if (!this.styleReady()) return;
       this.applyDistrictModeStyle(this.districtMode());
     });
+    // Ma position = une comète : pendant une marche, sur le dernier point reçu, avec une queue
+    // le long des derniers mètres ; sinon sur la position de « me localiser », sans queue.
     effect(() => {
       if (!this.styleReady()) return;
-      this.source('me')?.setData(this.myPosition() ?? { type: 'FeatureCollection', features: [] });
+      const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
+      const pts = this.tracking.status().walk ? this.tracking.liveTrack() : [];
+      const last = pts.at(-1);
+      const head = last ? { type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: [last.lon, last.lat] } } : this.myPosition();
+      this.source('me')?.setData(head ?? empty);
+      this.source('me-tail')?.setData(cometTail(pts) ?? empty);
     });
   }
 
@@ -1025,17 +1036,27 @@ export class MapView implements OnDestroy {
       paint: { 'line-color': dark ? '#4FC3F7' : LIVE_COLOR, 'line-width': 3.5 },
     });
 
+    // Comète de ma position : queue effilée (dégradé le long de la ligne), halo violet, tête blanche.
+    map.addSource('me-tail', { type: 'geojson', data: empty, lineMetrics: true });
+    const tail = (alpha: number) => ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(124,77,255,0)', 1, `rgba(124,77,255,${alpha})`] as never;
+    map.addLayer({
+      id: 'me-tail-glow', type: 'line', source: 'me-tail',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-width': ['interpolate', ['linear'], ['line-progress'], 0, 3, 1, 22] as never, 'line-gradient': tail(0.45), 'line-blur': 3 },
+    });
+    map.addLayer({
+      id: 'me-tail', type: 'line', source: 'me-tail',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-width': ['interpolate', ['linear'], ['line-progress'], 0, 1.5, 1, 7] as never, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(124,77,255,0)', 0.7, 'rgba(124,77,255,0.9)', 1, 'rgba(255,255,255,1)'] as never },
+    });
     map.addSource('me', { type: 'geojson', data: empty });
     map.addLayer({
-      id: 'me',
-      type: 'circle',
-      source: 'me',
-      paint: {
-        'circle-radius': 7,
-        'circle-color': '#e53935',
-        'circle-stroke-width': 3,
-        'circle-stroke-color': '#fff',
-      },
+      id: 'me-glow', type: 'circle', source: 'me',
+      paint: { 'circle-radius': 26, 'circle-color': COMET_COLOR, 'circle-opacity': 0.5, 'circle-blur': 0.8 },
+    });
+    map.addLayer({
+      id: 'me', type: 'circle', source: 'me',
+      paint: { 'circle-radius': 8, 'circle-color': '#ffffff', 'circle-stroke-width': 3, 'circle-stroke-color': COMET_COLOR },
     });
   }
 
@@ -1570,6 +1591,20 @@ export class MapView implements OnDestroy {
 }
 
 /** Palette douce : une couleur par petit quartier (stable d'une ouverture à l'autre). */
+/** Queue de la comète : les COMET_TAIL_M derniers mètres de la marche, de l'arrière vers la tête. */
+function cometTail(pts: readonly { lat: number; lon: number }[]): Feature<LineString> | null {
+  if (pts.length < 2) return null;
+  const line: [number, number][] = [[pts.at(-1)!.lon, pts.at(-1)!.lat]];
+  let acc = 0;
+  for (let k = pts.length - 2; k >= 0 && acc < COMET_TAIL_M; k--) {
+    const a = pts[k + 1], b = pts[k];
+    acc += Math.hypot((a.lon - b.lon) * 80_500, (a.lat - b.lat) * 111_320);
+    line.push([b.lon, b.lat]);
+  }
+  if (acc < 1) return null;
+  return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.reverse() } };
+}
+
 const LAST_POSITION_KEY = 'run-tolosa.last-position';
 
 /** Dernière position connue (localStorage), pour ouvrir la carte au bon endroit. */
