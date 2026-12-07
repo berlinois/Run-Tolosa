@@ -517,14 +517,17 @@ public class TrackingService extends Service {
 
         String text = "Démarrage…";
         JSONObject m = meta;
+        long startedAt = m != null ? m.optLong("startedAt", 0) : 0;
         if (m != null) {
-            text = String.format(Locale.FRANCE, "%.2f km · %d points",
-                    m.optDouble("distanceM", 0) / 1000.0, m.optInt("pointCount", 0));
+            text = String.format(Locale.FRANCE, "%.2f km parcourus", m.optDouble("distanceM", 0) / 1000.0);
         }
-        return new NotificationCompat.Builder(this, CHANNEL_ID)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setContentTitle("Run Tolosa enregistre ta marche")
-                .setContentText(text)
+                .setContentText(text);
+        // Temps de marche : chronomètre d'Android, qui avance seul à la seconde depuis le départ.
+        if (startedAt > 0) b.setWhen(startedAt).setShowWhen(true).setUsesChronometer(true);
+        return b
                 .setContentIntent(contentIntent)
                 .addAction(0, "Arrêter", stopIntent)
                 .setOngoing(true)
