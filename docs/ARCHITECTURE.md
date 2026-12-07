@@ -313,6 +313,10 @@ Ma position est dessinée en comète (`map.ts`) : source `me` (point, calques `m
 
 Pendant une marche, un tap sur un trésor de la feuille « Trésors frôlés » (`TreasureLive`) ouvre sa fiche (`ui.sheet`, rendue par `TreasureAlbum` au-dessus de la feuille ; le retour ferme la fiche d'abord). La fiche d'un trésor frôlé (`state.pending`) montre la description, le lien Wikipédia ou Street Art Cities et la recherche web, comme un trésor trouvé.
 
+Le 💎 (`TreasureLive`) ne montre que les frôlés de la marche encore à moins de `RECENT_GRAZE_M` (200 m) du dernier point, triés par `graze.at` décroissant ; les autres vont dans « Plus tôt dans la marche » (`showEarlier`, remis à faux à chaque ouverture).
+
+**Passages** (`grazesOf`) : un passage commence à moins de `GRAZE_M` (50 m) et finit au-delà de `GRAZE_EXIT_M` (80 m). `grazesOf` rend le dernier passage de chaque trésor (`enter`, plus petite distance et son moment). `answer` note `answeredAt` ; dans la même marche, `applyGrazes` remet en attente un trésor répondu « pas vu » dont le dernier passage a commencé après la réponse. Côté Android, `TreasureProximity` garde l'ensemble `inside` (zones où l'on est) : un trésor vibre à chaque entrée, plus jamais une fois trouvé (`TrackingService` relit `treasures-state.json` à chaque frôlement).
+
 `TreasureAsk` se passe à tout moment : « Plus tard » (en-tête), « Voir mon récap → » (pied collant, `position: sticky`), « Passer » (feuille réduite) et le bouton retour d'Android appellent `finish()`. Les trésors sans réponse restent « frôlés », à confirmer dans l'album.
 
 ### Menu des modes et retour dans l'appli

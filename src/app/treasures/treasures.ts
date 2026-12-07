@@ -43,6 +43,10 @@ export const GRAZE_M = 50;
 /** Approche pendant une marche : silhouette plus marquée, puis halo doré et bandeau (maquettes B1 / B2 validées). */
 export const APPROACH_FAR_M = 250;
 export const APPROACH_NEAR_M = 80;
+/** On est sorti de la zone d'un trésor au-delà de cette distance : y revenir le refait frôler (07/12/2026). */
+export const GRAZE_EXIT_M = APPROACH_NEAR_M;
+/** Pendant une marche, le 💎 ne montre que les frôlés encore à moins de cette distance (07/12/2026). */
+export const RECENT_GRAZE_M = 200;
 
 /** Ce que l'utilisateur sait d'un trésor (treasures-state.json). */
 export interface TreasureState {
@@ -52,6 +56,8 @@ export interface TreasureState {
   graze?: { at: number; walkId: string; distM: number };
   /** Frôlé et sans réponse « vu / pas vu ». */
   pending?: boolean;
+  /** Moment de la dernière réponse : un « pas vu » est redemandé si on revient dans la zone après. */
+  answeredAt?: number;
   /** Coup de cœur (« J'ai aimé »), pour retrouver ses trésors préférés. */
   liked?: boolean;
   /** Copie du trésor au moment où il a été trouvé : il reste dans l'album s'il disparaît de la liste (« effacée »). */
@@ -98,28 +104,52 @@ export class TreasureGrid {
   }
 }
 
-/** Trésors frôlés par une trace : plus petite distance (points assez précis) et moment du passage. */
-export function grazesOf(points: readonly TrackPoint[], grid: TreasureGrid, radius = GRAZE_M): Map<string, { distM: number; at: number }> {
-  const out = new Map<string, { distM: number; at: number }>();
+/** Passage dans la zone d'un trésor : plus petite distance et son moment, moment d'entrée. */
+export interface Graze { distM: number; at: number; enter?: number }
+
+/**
+ * Trésors frôlés (moins de `radius`) par une trace, avec leur DERNIER passage : entrée dans la zone,
+ * sortie au-delà de GRAZE_EXIT_M, puis éventuel retour (nouveau passage).
+ */
+export function grazesOf(points: readonly TrackPoint[], grid: TreasureGrid, radius = GRAZE_M): Map<string, Graze> {
+  const out = new Map<string, Graze>();
+  const inside = new Map<string, Graze>();
+  const exit = Math.max(radius, GRAZE_EXIT_M);
   for (const p of points) {
     if (p.acc > MAX_POINT_ACCURACY_M) continue;
-    for (const { t, d } of grid.around(p.lat, p.lon, radius)) {
-      const cur = out.get(t.id);
-      if (!cur || d < cur.distM) out.set(t.id, { distM: Math.round(d), at: p.t });
+    const near = grid.around(p.lat, p.lon, exit);
+    const ids = new Set(near.map((x) => x.t.id));
+    for (const id of inside.keys()) if (!ids.has(id)) inside.delete(id);
+    for (const { t, d } of near) {
+      if (d > radius) continue;
+      const cur = inside.get(t.id);
+      if (!cur) {
+        const g = { distM: Math.round(d), at: p.t, enter: p.t };
+        inside.set(t.id, g);
+        out.set(t.id, g);
+      } else if (d < cur.distM) {
+        cur.distM = Math.round(d);
+        cur.at = p.t;
+      }
     }
   }
   return out;
 }
 
 /** Enregistre les trésors frôlés par une marche : ceux pas encore trouvés deviennent « en attente de réponse ». */
-export function applyGrazes(state: StateFile, walkId: string, grazes: Map<string, { distM: number; at: number }>): StateFile {
+export function applyGrazes(state: StateFile, walkId: string, grazes: Map<string, Graze>): StateFile {
   const byId = { ...state.byId };
   for (const [id, g] of grazes) {
     const cur = byId[id] ?? {};
     if (cur.found) continue;
-    // Déjà frôlé pendant cette marche : on garde la plus petite distance, la réponse éventuelle reste.
     if (cur.graze?.walkId === walkId) {
-      if (g.distM < cur.graze.distM) byId[id] = { ...cur, graze: { ...cur.graze, distM: g.distM, at: g.at } };
+      // Revenu dans la zone après avoir répondu « pas vu » : la question revient.
+      if (!cur.pending && g.enter !== undefined && g.enter > (cur.answeredAt ?? Infinity)) {
+        byId[id] = { ...cur, graze: { at: g.at, walkId, distM: g.distM }, pending: true };
+        continue;
+      }
+      // Sinon, même passage ou réponse donnée depuis : on suit le dernier passage, la réponse reste.
+      if (g.at !== cur.graze.at || g.distM !== cur.graze.distM) byId[id] = { ...cur, graze: { at: g.at, walkId, distM: g.distM } };
       continue;
     }
     byId[id] = { ...cur, graze: { at: g.at, walkId, distM: g.distM }, pending: true };
@@ -131,8 +161,8 @@ export function applyGrazes(state: StateFile, walkId: string, grazes: Map<string
 export function answer(state: StateFile, t: Treasure, seen: boolean, now = Date.now()): StateFile {
   const cur = state.byId[t.id] ?? {};
   const next: TreasureState = seen
-    ? { ...cur, pending: false, found: { at: cur.graze?.at ?? now, walkId: cur.graze?.walkId ?? null }, snap: t }
-    : { ...cur, pending: false };
+    ? { ...cur, pending: false, answeredAt: now, found: { at: cur.graze?.at ?? now, walkId: cur.graze?.walkId ?? null }, snap: t }
+    : { ...cur, pending: false, answeredAt: now };
   return { ...state, byId: { ...state.byId, [t.id]: next } };
 }
 

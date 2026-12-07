@@ -328,8 +328,9 @@ public class TrackingService extends Service {
     }
 
     /**
-     * Liste des trésors (embarquée dans l'appli) moins ceux déjà trouvés (treasures-state.json,
-     * écrit par l'appli) et ceux déjà signalés pendant cette marche. Null si la liste est illisible.
+     * Liste des trésors (embarquée dans l'appli), ceux déjà trouvés (treasures-state.json, écrit par
+     * l'appli) et ceux déjà signalés pendant cette marche (pas de vibration avant d'en être sorti).
+     * Null si la liste est illisible.
      */
     private TreasureProximity loadTreasures(String walkId) {
         try {
@@ -345,29 +346,24 @@ public class TrackingService extends Service {
                 lats[i] = t.getDouble("lat");
                 lons[i] = t.getDouble("lng");
             }
-            Set<String> ignored = new HashSet<>();
-            File state = new File(getFilesDir(), "treasures-state.json");
-            if (state.isFile()) {
-                JSONObject byId;
-                try (InputStream in = new java.io.FileInputStream(state)) {
-                    byId = new JSONObject(readAll(in)).optJSONObject("byId");
-                }
-                if (byId != null) {
-                    for (java.util.Iterator<String> it = byId.keys(); it.hasNext(); ) {
-                        String id = it.next();
-                        JSONObject s = byId.getJSONObject(id);
-                        JSONObject graze = s.optJSONObject("graze");
-                        boolean grazedNow = graze != null && walkId.equals(graze.optString("walkId"));
-                        if (s.has("found") || grazedNow) ignored.add(id);
-                    }
+            Set<String> found = new HashSet<>();
+            Set<String> inside = new HashSet<>();
+            JSONObject byId = readTreasureState();
+            if (byId != null) {
+                for (java.util.Iterator<String> it = byId.keys(); it.hasNext(); ) {
+                    String id = it.next();
+                    JSONObject s = byId.getJSONObject(id);
+                    JSONObject graze = s.optJSONObject("graze");
+                    if (s.has("found")) found.add(id);
+                    else if (graze != null && walkId.equals(graze.optString("walkId"))) inside.add(id);
                 }
             }
             SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
             String alerted = prefs.getString(PREF_ALERTED, "");
             if (alerted.startsWith(walkId + "|")) {
-                for (String id : alerted.substring(walkId.length() + 1).split(",")) if (!id.isEmpty()) ignored.add(id);
+                for (String id : alerted.substring(walkId.length() + 1).split(",")) if (!id.isEmpty()) inside.add(id);
             }
-            return new TreasureProximity(ids, lats, lons, ignored);
+            return new TreasureProximity(ids, lats, lons, found, inside);
         } catch (Exception e) {
             Log.w(TAG, "Trésors indisponibles pour la vibration", e);
             return null;
@@ -380,6 +376,18 @@ public class TrackingService extends Service {
         if (t == null) return;
         List<String> hits = t.check(location.getLatitude(), location.getLongitude(), location.getAccuracy());
         if (hits.isEmpty()) return;
+        // Un trésor a pu être trouvé depuis le début de la marche (« Je l'ai vu ») : on relit l'état.
+        JSONObject byId = readTreasureState();
+        if (byId != null) {
+            List<String> nowFound = new ArrayList<>();
+            for (String id : hits) {
+                JSONObject s = byId.optJSONObject(id);
+                if (s != null && s.has("found")) nowFound.add(id);
+            }
+            t.addFound(nowFound);
+            hits.removeAll(nowFound);
+            if (hits.isEmpty()) return;
+        }
         String walkId = meta != null ? meta.optString("id") : "";
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         String cur = prefs.getString(PREF_ALERTED, "");
@@ -388,6 +396,18 @@ public class TrackingService extends Service {
         list.addAll(hits);
         prefs.edit().putString(PREF_ALERTED, walkId + "|" + String.join(",", list)).apply();
         vibrate();
+    }
+
+    /** Trésors connus de l'utilisateur (treasures-state.json, écrit par l'appli), ou null. */
+    private JSONObject readTreasureState() {
+        File state = new File(getFilesDir(), "treasures-state.json");
+        if (!state.isFile()) return null;
+        try (InputStream in = new java.io.FileInputStream(state)) {
+            return new JSONObject(readAll(in)).optJSONObject("byId");
+        } catch (Exception e) {
+            Log.w(TAG, "État des trésors illisible", e);
+            return null;
+        }
     }
 
     private static String readAll(InputStream in) throws java.io.IOException {

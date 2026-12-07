@@ -11,34 +11,43 @@ import java.util.Set;
 /**
  * Trésors frôlés pendant une marche, côté service GPS : marche aussi écran éteint ou appli fermée.
  * Même règle que l'appli (src/app/treasures/treasures.ts) : point GPS assez précis (≤ 25 m),
- * trésor à moins de 50 m, pas déjà trouvé, pas déjà signalé pendant cette marche.
+ * trésor à moins de 50 m, pas déjà trouvé. Un trésor n'est signalé qu'une fois par passage :
+ * il faut s'en éloigner au-delà de 80 m puis revenir à moins de 50 m pour qu'il vibre à nouveau.
  * Sans dépendance Android, pour être testable avec un simple JDK.
  */
 public final class TreasureProximity {
 
     public static final double GRAZE_M = 50;
+    /** Au-delà, on est sorti de la zone du trésor (GRAZE_EXIT_M dans l'appli). */
+    public static final double EXIT_M = 80;
     public static final double MAX_ACCURACY_M = 25;
     /** Cases d'environ 550 m × 400 m : seuls les trésors des cases voisines d'un point sont testés. */
     private static final double STEP = 0.005;
 
     private final Map<String, List<Integer>> cells = new HashMap<>();
+    private final Map<String, Integer> index = new HashMap<>();
     private final String[] ids;
     private final double[] lats;
     private final double[] lons;
-    private final Set<String> ignored = new HashSet<>();
+    private final Set<String> found = new HashSet<>();
+    /** Trésors dont on est dans la zone (déjà signalés pour ce passage). */
+    private final Set<String> inside = new HashSet<>();
 
     /**
-     * @param ids     identifiants des trésors
-     * @param lats    latitudes
-     * @param lons    longitudes
-     * @param ignored trésors déjà trouvés, ou déjà signalés pendant cette marche
+     * @param ids    identifiants des trésors
+     * @param lats   latitudes
+     * @param lons   longitudes
+     * @param found  trésors déjà trouvés (jamais signalés)
+     * @param inside trésors déjà signalés pendant cette marche : pas de nouvelle vibration avant d'en être sorti
      */
-    public TreasureProximity(String[] ids, double[] lats, double[] lons, Collection<String> ignored) {
+    public TreasureProximity(String[] ids, double[] lats, double[] lons, Collection<String> found, Collection<String> inside) {
         this.ids = ids;
         this.lats = lats;
         this.lons = lons;
-        this.ignored.addAll(ignored);
+        this.found.addAll(found);
+        this.inside.addAll(inside);
         for (int i = 0; i < ids.length; i++) {
+            index.put(ids[i], i);
             cells.computeIfAbsent(key(cell(lats[i]), cell(lons[i])), k -> new ArrayList<>()).add(i);
         }
     }
@@ -58,19 +67,29 @@ public final class TreasureProximity {
         return Math.hypot(x, y) * 6_371_000;
     }
 
-    /** Nouveaux trésors frôlés par ce point (chacun n'est signalé qu'une fois). */
+    /** Trésors trouvés depuis (réponse « Je l'ai vu » dans l'appli) : plus jamais signalés. */
+    public void addFound(Collection<String> ids) {
+        found.addAll(ids);
+    }
+
+    /** Trésors frôlés par ce point : entrée dans leur zone (un signal par passage). */
     public List<String> check(double lat, double lon, double accuracy) {
         List<String> out = new ArrayList<>();
         if (accuracy > MAX_ACCURACY_M) return out;
+        // Sortie de zone : au-delà de EXIT_M, le prochain retour sera un nouveau passage.
+        inside.removeIf(id -> {
+            Integer k = index.get(id);
+            return k == null || distM(lat, lon, lats[k], lons[k]) > EXIT_M;
+        });
         long ci = cell(lat), cj = cell(lon);
         for (long di = -1; di <= 1; di++) {
             for (long dj = -1; dj <= 1; dj++) {
                 List<Integer> list = cells.get(key(ci + di, cj + dj));
                 if (list == null) continue;
                 for (int k : list) {
-                    if (ignored.contains(ids[k])) continue;
+                    if (found.contains(ids[k]) || inside.contains(ids[k])) continue;
                     if (distM(lat, lon, lats[k], lons[k]) <= GRAZE_M) {
-                        ignored.add(ids[k]);
+                        inside.add(ids[k]);
                         out.add(ids[k]);
                     }
                 }

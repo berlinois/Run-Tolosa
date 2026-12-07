@@ -15,7 +15,7 @@ describe('trésors', () => {
   it('frôlé = passé à moins de 50 m, avec la plus petite distance et son moment', () => {
     const g = grazesOf([pt(43.6004, 1.45, 1), pt(43.6002, 1.45, 2), pt(43.6003, 1.45, 3)], grid);
     expect([...g.keys()]).toEqual(['a']);
-    expect(g.get('a')).toEqual({ distM: 22, at: 2 });
+    expect(g.get('a')).toEqual({ distM: 22, at: 2, enter: 1 });
   });
 
   it('ignore les points imprécis', () => {
@@ -46,6 +46,28 @@ describe('trésors', () => {
     s = applyGrazes(s, 'w1', new Map([['b', { distM: 35, at: 7 }]]));
     expect(s.byId['b'].pending).toBe(false);
     expect(s.byId['b'].graze?.distM).toBe(35);
+  });
+
+  it('retour dans la zone : un nouveau passage commence après une sortie au-delà de 80 m', () => {
+    // A à 22 m (t=1), on s'éloigne à 110 m (t=2), retour à 11 m (t=3).
+    const g = grazesOf([pt(43.6002, 1.45, 1), pt(43.601, 1.45, 2), pt(43.6001, 1.45, 3)], grid);
+    expect(g.get('a')).toEqual({ distM: 11, at: 3, enter: 3 });
+    // À 60 m seulement (pas sorti) : toujours le même passage.
+    const h = grazesOf([pt(43.6002, 1.45, 1), pt(43.60055, 1.45, 2), pt(43.6001, 1.45, 3)], grid);
+    expect(h.get('a')?.enter).toBe(1);
+  });
+
+  it('« pas vu » puis retour dans la zone pendant la même marche : la question revient', () => {
+    let s: StateFile = { walkIds: [], byId: {} };
+    s = applyGrazes(s, 'w1', new Map([['b', { distM: 45, at: 6, enter: 6 }]]));
+    s = answer(s, B, false, 10);
+    // Toujours le même passage (entré à 6, avant la réponse) : rien ne change.
+    s = applyGrazes(s, 'w1', new Map([['b', { distM: 40, at: 12, enter: 6 }]]));
+    expect(s.byId['b'].pending).toBe(false);
+    // Sorti puis revenu (entré à 20) : à nouveau frôlé.
+    s = applyGrazes(s, 'w1', new Map([['b', { distM: 8, at: 21, enter: 20 }]]));
+    expect(s.byId['b'].pending).toBe(true);
+    expect(s.byId['b'].graze).toEqual({ at: 21, walkId: 'w1', distM: 8 });
   });
 
   it('import : fusion sans rien perdre', () => {

@@ -3,7 +3,7 @@ import { onBack } from '../core/back.service';
 import { TrackingStore } from '../tracking/tracking.store';
 import { TreasureStore, type TreasureView } from './treasure.store';
 import { TreasureUiService } from './treasure-ui.service';
-import { APPROACH_NEAR_M, shortFamily } from './treasures';
+import { APPROACH_NEAR_M, distM, RECENT_GRAZE_M, shortFamily } from './treasures';
 
 /**
  * Trésors pendant une marche (maquettes B2, D1, D2, D3) et pop-up « Trésor trouvé » (B3) :
@@ -24,19 +24,19 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
           </div>
         }
       }
-      @if (pendingNow().length; as count) {
-        <button type="button" class="tfab" (click)="asking.set(true)" [attr.aria-label]="count + ' trésor(s) frôlé(s)'">
+      @if (recent().length; as count) {
+        <button type="button" class="tfab" (click)="openAsk()" [attr.aria-label]="count + ' trésor(s) frôlé(s)'">
           💎<span class="n">{{ count }}</span><span class="sp a">✨</span><span class="sp b">✨</span>
         </button>
       }
     }
 
-    @if (asking() && pendingNow().length) {
+    @if (asking() && recent().length) {
       <div class="backdrop" (click)="asking.set(false)"></div>
       <div class="sheet" role="dialog" aria-modal="true" aria-label="Trésors frôlés">
         <div class="grab"></div>
-        @if (pendingNow().length === 1) {
-          @let t = pendingNow()[0];
+        @if (recent().length === 1 && !earlier().length) {
+          @let t = recent()[0];
           <div class="h3">✨ TRÉSOR FRÔLÉ · {{ t.state.graze?.distM }} M</div>
           <button type="button" class="one" (click)="ui.sheet.set(t.id)">
             @if (t.t) { <img class="ic big" [src]="t.t" alt="" /> } @else { <div class="ic big">{{ icon(t.f) }}</div> }
@@ -54,8 +54,8 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
           <button type="button" class="later" (click)="asking.set(false)">Plus tard · on te le redemande en fin de marche</button>
           <div class="note">« Pas vu » : il reste à trouver, tu pourras le chercher une autre fois.</div>
         } @else {
-          <div class="h3">✨ {{ pendingNow().length }} TRÉSORS FRÔLÉS</div>
-          @for (t of pendingNow(); track t.id) {
+          <div class="h3">✨ {{ recent().length }} TRÉSOR{{ recent().length > 1 ? 'S' : '' }} FRÔLÉ{{ recent().length > 1 ? 'S' : '' }} · AUTOUR DE TOI</div>
+          @for (t of recent(); track t.id) {
             <div class="row">
               @if (t.t) { <img class="ic" [src]="t.t" alt="" /> } @else { <div class="ic">{{ icon(t.f) }}</div> }
               <button type="button" class="mid" (click)="ui.sheet.set(t.id)">
@@ -66,6 +66,25 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
                 <button type="button" (click)="answer(t, false)">Pas vu</button>
               </div>
             </div>
+          }
+          @if (earlier().length) {
+            <button type="button" class="earlier" (click)="showEarlier.set(!showEarlier())" [attr.aria-expanded]="showEarlier()">
+              <span>Plus tôt dans la marche ({{ earlier().length }})</span><span class="chev" [class.open]="showEarlier()">›</span>
+            </button>
+            @if (showEarlier()) {
+              @for (t of earlier(); track t.id) {
+                <div class="row old">
+                  @if (t.t) { <img class="ic" [src]="t.t" alt="" /> } @else { <div class="ic">{{ icon(t.f) }}</div> }
+                  <button type="button" class="mid" (click)="ui.sheet.set(t.id)">
+                    <b>{{ t.n }}</b><div class="muted">{{ short(t.f) }} · {{ t.state.graze?.distM }} m</div><span class="more">Voir la fiche ›</span>
+                  </button>
+                  <div class="seg">
+                    <button type="button" (click)="answer(t, true)">Vu</button>
+                    <button type="button" (click)="answer(t, false)">Pas vu</button>
+                  </div>
+                </div>
+              }
+            }
           }
           <button type="button" class="btn light" (click)="asking.set(false)">Plus tard</button>
         }
@@ -142,6 +161,10 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
     .mid { flex: 1; min-width: 0; font-size: 14px; border: 0; background: none; padding: 0; text-align: left; color: inherit; font-family: inherit; }
     .seg { display: flex; gap: 4px; }
     .seg button { border: 0; font-size: 12.5px; font-weight: 700; padding: 7px 10px; border-radius: 16px; background: #eceff1; color: #546e7a; }
+    .earlier { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; background: none; padding: 12px 2px 4px; font-size: 13px; font-weight: 700; color: #546e7a; }
+    .chev { display: inline-block; font-size: 18px; transition: transform .2s; }
+    .chev.open { transform: rotate(90deg); }
+    .row.old { opacity: .85; }
     .btn { display: block; width: 100%; border: 0; border-radius: 20px; padding: 10px 0; font-weight: 700; font-size: 14px; margin-top: 12px; }
     .light { background: #eceff1; color: #263238; }
     .pop {
@@ -173,12 +196,24 @@ export class TreasureLive {
   protected readonly store = inject(TreasureStore);
   protected readonly ui = inject(TreasureUiService);
   protected readonly asking = signal(false);
+  /** Ligne « Plus tôt dans la marche » dépliée ; repliée à chaque ouverture. */
+  protected readonly showEarlier = signal(false);
 
   protected readonly walkId = computed(() => (this.tracking.status().recording ? this.tracking.status().walk?.id ?? null : null));
   /** Frôlés pendant la marche en cours, sans réponse. */
   protected readonly pendingNow = computed(() => {
     const id = this.walkId();
     return id ? this.store.pending().filter((t) => t.state.graze?.walkId === id) : [];
+  });
+  /** Frôlés encore à moins de RECENT_GRAZE_M de ma position : ce que montre le 💎, le plus récent en haut. */
+  protected readonly recent = computed(() => this.split().recent);
+  /** Les autres frôlés de la marche, sans réponse : ligne repliée « Plus tôt dans la marche ». */
+  protected readonly earlier = computed(() => this.split().earlier);
+  private readonly split = computed(() => {
+    const last = this.tracking.liveTrack().at(-1);
+    const all = [...this.pendingNow()].sort((a, b) => (b.state.graze?.at ?? 0) - (a.state.graze?.at ?? 0));
+    const isNear = (t: TreasureView) => !!last && distM({ lat: last.lat, lng: last.lon }, t) <= RECENT_GRAZE_M;
+    return { recent: all.filter(isNear), earlier: all.filter((t) => !isNear(t)) };
   });
   /** Trésor à moins de 80 m, ni trouvé ni déjà frôlé pendant cette marche. */
   protected readonly near = computed(() => {
@@ -217,9 +252,14 @@ export class TreasureLive {
     };
   }
 
+  protected openAsk(): void {
+    this.showEarlier.set(false);
+    this.asking.set(true);
+  }
+
   protected async answer(t: TreasureView, seen: boolean): Promise<void> {
     await this.store.answer(t, seen);
-    if (this.pendingNow().length === 0) this.asking.set(false);
+    if (this.recent().length === 0) this.asking.set(false);
     if (seen) this.ui.found.set(this.store.byId().get(t.id) ?? null);
   }
 
