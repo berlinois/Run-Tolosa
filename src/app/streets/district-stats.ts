@@ -64,25 +64,28 @@ export const TODO_WITH_PINK_SHARE = 0.6;
 
 /**
  * Tronçons « à faire » du quartier : ceux dont la rue n'est ni dorée ni rose (`status` none) et,
- * avec `withPink`, ceux des rues roses, encore à finir (`status` pink).
+ * avec `withPink`, ceux des rues roses et des allées des parcs roses, encore à finir (`status` pink).
  */
 export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageContext, withPink = false): FeatureCollection<LineString> {
   const features: FeatureCollection<LineString>['features'] = [];
   for (const id of segmentIds) {
     const s = ctx.streets.byId.get(id);
     const street = ctx.index.streetOf.get(id);
-    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.index.streets[street].park) continue;
+    if (!s || street === undefined) continue;
+    const info = ctx.index.streets[street];
     const st = ctx.byStreet.get(street)?.status ?? null;
     if (st === 'gold' || (st === 'pink' && !withPink)) continue;
+    // Allées de parc : seulement celles d'un parc rose (à finir), avec `withPink`.
+    if (info.park ? st !== 'pink' : info.minor) continue;
     features.push({ type: 'Feature', properties: { id, status: st ?? 'none' }, geometry: { type: 'LineString', coordinates: s.coords } });
   }
   return { type: 'FeatureCollection', features };
 }
 
-/** Tronçons des rues dorées du quartier. */
+/** Tronçons des rues dorées du quartier, et allées de ses parcs dorés. */
 export function districtGoldIds(segmentIds: readonly string[], ctx: CoverageContext): string[] {
   return segmentIds.filter((id) => {
     const street = ctx.index.streetOf.get(id);
-    return street !== undefined && !ctx.index.streets[street].park && ctx.byStreet.get(street)?.status === 'gold';
+    return street !== undefined && ctx.byStreet.get(street)?.status === 'gold';
   });
 }
