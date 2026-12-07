@@ -38,10 +38,14 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
         @if (pendingNow().length === 1) {
           @let t = pendingNow()[0];
           <div class="h3">✨ TRÉSOR FRÔLÉ · {{ t.state.graze?.distM }} M</div>
-          <div class="one">
+          <button type="button" class="one" (click)="ui.sheet.set(t.id)">
             @if (t.t) { <img class="ic big" [src]="t.t" alt="" /> } @else { <div class="ic big">{{ icon(t.f) }}</div> }
-            <div><div class="name">{{ t.n }}</div><div class="muted">{{ familyName(t.f) }}{{ t.a ? ' · ' + t.a : t.q ? ' · ' + t.q : '' }}</div></div>
-          </div>
+            <div>
+              <div class="name">{{ t.n }}</div>
+              <div class="muted">{{ familyName(t.f) }}{{ t.a ? ' · ' + t.a : t.q ? ' · ' + t.q : '' }}</div>
+              <span class="more">Voir la fiche ›</span>
+            </div>
+          </button>
           <div class="ask">Tu l'as vu ?</div>
           <div class="yn">
             <button type="button" class="yes" (click)="answer(t, true)">✓ Je l'ai vu</button>
@@ -54,7 +58,9 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
           @for (t of pendingNow(); track t.id) {
             <div class="row">
               @if (t.t) { <img class="ic" [src]="t.t" alt="" /> } @else { <div class="ic">{{ icon(t.f) }}</div> }
-              <div class="mid"><b>{{ t.n }}</b><div class="muted">{{ short(t.f) }} · {{ t.state.graze?.distM }} m</div></div>
+              <button type="button" class="mid" (click)="ui.sheet.set(t.id)">
+                <b>{{ t.n }}</b><div class="muted">{{ short(t.f) }} · {{ t.state.graze?.distM }} m</div><span class="more">Voir la fiche ›</span>
+              </button>
               <div class="seg">
                 <button type="button" (click)="answer(t, true)">Vu</button>
                 <button type="button" (click)="answer(t, false)">Pas vu</button>
@@ -120,7 +126,8 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
     }
     .grab { width: 40px; height: 5px; border-radius: 3px; background: #cfd8dc; margin: 0 auto 10px; }
     .h3 { font-size: 12px; letter-spacing: .12em; font-weight: 700; color: #7a5600; }
-    .one { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+    .one { display: flex; gap: 12px; align-items: center; margin-top: 10px; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit; font-family: inherit; }
+    .more { display: inline-block; margin-top: 3px; color: #1565C0; font-size: 12.5px; font-weight: 700; }
     .name { font-size: 19px; font-weight: 800; }
     .muted { color: #78909c; font-size: 12px; }
     .ic { width: 50px; height: 50px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 26px; background: #f7f3f4; object-fit: cover; }
@@ -132,7 +139,7 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
     .later { display: block; width: 100%; border: 0; background: none; margin-top: 10px; font-size: 13px; color: #78909c; }
     .note { margin-top: 6px; font-size: 12px; color: #78909c; }
     .row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid #eceff1; }
-    .mid { flex: 1; min-width: 0; font-size: 14px; }
+    .mid { flex: 1; min-width: 0; font-size: 14px; border: 0; background: none; padding: 0; text-align: left; color: inherit; font-family: inherit; }
     .seg { display: flex; gap: 4px; }
     .seg button { border: 0; font-size: 12.5px; font-weight: 700; padding: 7px 10px; border-radius: 16px; background: #eceff1; color: #546e7a; }
     .btn { display: block; width: 100%; border: 0; border-radius: 20px; padding: 10px 0; font-weight: 700; font-size: 14px; margin-top: 12px; }
@@ -159,7 +166,8 @@ import { APPROACH_NEAR_M, shortFamily } from './treasures';
 export class TreasureLive {
   /** Retour : pop-up « Trésor trouvé », puis la liste des frôlés. */
   private readonly backFound = onBack(90, () => (this.ui.found() ? (this.ui.found.set(null), true) : false));
-  private readonly backAsk = onBack(85, () => (this.asking() ? (this.asking.set(false), true) : false));
+  // Une fiche ouverte par-dessus (ui.sheet) se ferme d'abord.
+  private readonly backAsk = onBack(85, () => (this.asking() && !this.ui.sheet() ? (this.asking.set(false), true) : false));
 
   private readonly tracking = inject(TrackingStore);
   protected readonly store = inject(TreasureStore);

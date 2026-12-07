@@ -75,6 +75,14 @@ import { GRAZE_M } from './treasures';
           @if (distance() !== null) { <span class="chip">📍 à {{ km(distance()!) }} d'ici</span> }
         </div>
         @if (t.state.pending) {
+          <!-- Frôlé : de quoi savoir ce que c'est (description, liens, recherche web). -->
+          @if (t.d) { <p class="desc">{{ t.d }}</p> }
+          @if (t.h) {
+            <a class="btn dark" [href]="t.h">Voir sur Street Art Cities ↗</a>
+          } @else if (t.w) {
+            <a class="btn light" [href]="t.w">Lire sur Wikipédia ↗</a>
+          }
+          <a class="btn web" [href]="webSearch(t.n)">🔎 Rechercher « Toulouse {{ t.n }} » sur le web ↗</a>
           <div class="ask">Tu l'as vu en passant ?</div>
           <div class="yn">
             <button type="button" class="yes" (click)="seen.emit(true)">✓ Je l'ai vu</button>

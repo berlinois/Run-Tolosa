@@ -311,6 +311,8 @@ Ma position est dessinée en comète (`map.ts`) : source `me` (point, calques `m
 
 ### Question des trésors en fin de marche
 
+Pendant une marche, un tap sur un trésor de la feuille « Trésors frôlés » (`TreasureLive`) ouvre sa fiche (`ui.sheet`, rendue par `TreasureAlbum` au-dessus de la feuille ; le retour ferme la fiche d'abord). La fiche d'un trésor frôlé (`state.pending`) montre la description, le lien Wikipédia ou Street Art Cities et la recherche web, comme un trésor trouvé.
+
 `TreasureAsk` se passe à tout moment : « Plus tard » (en-tête), « Voir mon récap → » (pied collant, `position: sticky`), « Passer » (feuille réduite) et le bouton retour d'Android appellent `finish()`. Les trésors sans réponse restent « frôlés », à confirmer dans l'album.
 
 ### Menu des modes et retour dans l'appli
