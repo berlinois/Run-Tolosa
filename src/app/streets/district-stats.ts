@@ -59,13 +59,30 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
 }
 
 /** Tronçons du quartier dont la rue n'est ni dorée ni rose (« À faire »). */
-export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageContext): FeatureCollection<LineString> {
+/** À partir de cette part parcourue (doré + rose), « À faire » montre aussi les rues roses à finir (07/12/2026). */
+export const TODO_WITH_PINK_SHARE = 0.6;
+
+/**
+ * Tronçons « à faire » du quartier : ceux dont la rue n'est ni dorée ni rose (`status` none) et,
+ * avec `withPink`, ceux des rues roses, encore à finir (`status` pink).
+ */
+export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageContext, withPink = false): FeatureCollection<LineString> {
   const features: FeatureCollection<LineString>['features'] = [];
   for (const id of segmentIds) {
     const s = ctx.streets.byId.get(id);
     const street = ctx.index.streetOf.get(id);
-    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.index.streets[street].park || ctx.byStreet.get(street)?.status) continue;
-    features.push({ type: 'Feature', properties: { id }, geometry: { type: 'LineString', coordinates: s.coords } });
+    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.index.streets[street].park) continue;
+    const st = ctx.byStreet.get(street)?.status ?? null;
+    if (st === 'gold' || (st === 'pink' && !withPink)) continue;
+    features.push({ type: 'Feature', properties: { id, status: st ?? 'none' }, geometry: { type: 'LineString', coordinates: s.coords } });
   }
   return { type: 'FeatureCollection', features };
+}
+
+/** Tronçons des rues dorées du quartier. */
+export function districtGoldIds(segmentIds: readonly string[], ctx: CoverageContext): string[] {
+  return segmentIds.filter((id) => {
+    const street = ctx.index.streetOf.get(id);
+    return street !== undefined && !ctx.index.streets[street].park && ctx.byStreet.get(street)?.status === 'gold';
+  });
 }

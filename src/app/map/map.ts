@@ -29,7 +29,7 @@ import { RecapStore } from '../recap/recap.store';
 import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
 import { districtMask, orientedRings } from '../streets/district-mask';
-import { districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
+import { TODO_WITH_PINK_SHARE, districtGoldIds, districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
@@ -627,11 +627,15 @@ export class MapView implements OnDestroy {
       const lines = filter !== 'all' && d ? d.outline.geometry.coordinates : [];
       this.source('district-mask')?.setData(lines.length ? districtMask(lines) : { type: 'FeatureCollection', features: [] });
       this.source('district-mask-edge')?.setData({ type: 'MultiLineString', coordinates: orientedRings(lines) });
-      this.source('district-todo')?.setData(filter === 'todo' && d && ctx ? districtTodoLines(d.ids, ctx) : { type: 'FeatureCollection', features: [] });
+      // Quartier parcouru à 60 % ou plus : « À faire » montre aussi les rues roses (à finir) et cache
+      // les dorées du quartier, pour ne voir que ce qui reste.
+      const withPink = filter === 'todo' && !!d && d.stats.totalM > 0 && d.stats.doneM / d.stats.totalM >= TODO_WITH_PINK_SHARE;
+      this.source('district-todo')?.setData(filter === 'todo' && d && ctx ? districtTodoLines(d.ids, ctx, withPink) : { type: 'FeatureCollection', features: [] });
       // Seules les rues colorées DU QUARTIER grossissent.
       const inDistrict = filter === 'done' && d ? d.ids : null;
-      map.setPaintProperty('streets-casing', 'line-width', lineWidth(8, inDistrict));
-      map.setPaintProperty('streets', 'line-width', lineWidth(6, inDistrict));
+      const hidden = withPink && d && ctx ? districtGoldIds(d.ids, ctx) : null;
+      map.setPaintProperty('streets-casing', 'line-width', lineWidth(8, inDistrict, hidden));
+      map.setPaintProperty('streets', 'line-width', lineWidth(6, inDistrict, hidden));
     });
     // Trésors : calques (dès que la liste des familles est là) et données.
     effect(() => {
@@ -822,7 +826,7 @@ export class MapView implements OnDestroy {
         type: 'line',
         source: 'district-todo',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': TODO_CASING, 'line-width': width(8 * FILTER_SCALE) },
+        paint: { 'line-color': ['match', ['get', 'status'], 'pink', PINK_CASING, TODO_CASING], 'line-width': width(8 * FILTER_SCALE) },
       },
       beforeLabels,
     );
@@ -832,7 +836,7 @@ export class MapView implements OnDestroy {
         type: 'line',
         source: 'district-todo',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': TODO_COLOR, 'line-width': width(6 * FILTER_SCALE) },
+        paint: { 'line-color': ['match', ['get', 'status'], 'pink', PINK_COLOR, TODO_COLOR], 'line-width': width(6 * FILTER_SCALE) },
       },
       beforeLabels,
     );
@@ -1641,10 +1645,12 @@ function inPolygon([x, y]: [number, number], g: Polygon | MultiPolygon): boolean
 
 /**
  * Épaisseur d'un trait selon le zoom (base = épaisseur au zoom 15). Avec `scaled`,
- * les tronçons dont l'id est dans la liste sont FILTER_SCALE fois plus épais.
+ * les tronçons dont l'id est dans la liste sont FILTER_SCALE fois plus épais ; avec `hidden`, effacés.
  */
-function lineWidth(base: number, scaled?: readonly string[] | null) {
-  const w = (v: number) => (scaled ? ['case', ['in', ['get', 'id'], ['literal', scaled]], v * FILTER_SCALE, v] : v);
+function lineWidth(base: number, scaled?: readonly string[] | null, hidden?: readonly string[] | null) {
+  const big = (v: number) => (scaled ? ['case', ['in', ['get', 'id'], ['literal', scaled]], v * FILTER_SCALE, v] : v);
+  // `hidden` : tronçons effacés (épaisseur nulle).
+  const w = (v: number) => (hidden?.length ? ['case', ['in', ['get', 'id'], ['literal', hidden]], 0, big(v)] : big(v));
   return ['interpolate', ['exponential', 1.6], ['zoom'], 12, w(base * 0.4), 15, w(base), 18, w(base * 2.6)] as never;
 }
 

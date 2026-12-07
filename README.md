@@ -79,6 +79,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
       - En **Faites** et **À faire**, tout ce qui entoure le quartier est assombri (voile semi-transparent, bord adouci) : seul le quartier ressort. Pas de voile en **Tout**
       - **Faites** : le fond de carte est grisé, les rues dorées et roses du quartier sont 1,6 fois plus épaisses
       - **À faire** : le fond est grisé, les rues restantes du quartier sont dessinées en gris (liseré foncé), 1,6 fois plus épaisses. Les rues dorées et roses restent visibles
+      - 🧪 **Quartier parcouru à 60 % ou plus** (07/12/2026, « % parcouru » de la carte, doré + rose) : **À faire** montre aussi les **rues roses**, à finir, en rose épais, et cache les rues dorées du quartier. On ne voit plus que ce qui reste : gris à découvrir, rose à finir
 - ✅ **Parcs**
   - **117 parcs** de Toulouse qui ont des allées (OpenStreetMap, `scripts/extract-parks.mjs` → `public/streets/parcs.geojson`)
   - 🧪 **Exception des parcs** (02/12/2026) : à l'intérieur d'un parc, ses **allées** (toutes les voies piétonnes, nommées ou non) ne sont pas des rues :
