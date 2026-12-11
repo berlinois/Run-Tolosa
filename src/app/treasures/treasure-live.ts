@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { onBack } from '../core/back.service';
 import { TrackingStore } from '../tracking/tracking.store';
 import { TreasureStore, type TreasureView } from './treasure.store';
@@ -198,6 +198,8 @@ export class TreasureLive {
   protected readonly asking = signal(false);
   /** Ligne « Plus tôt dans la marche » dépliée ; repliée à chaque ouverture. */
   protected readonly showEarlier = signal(false);
+
+  private readonly fabSync = effect(() => this.ui.fabShown.set(this.recent().length > 0));
 
   protected readonly walkId = computed(() => (this.tracking.status().recording ? this.tracking.status().walk?.id ?? null : null));
   /** Frôlés pendant la marche en cours, sans réponse. */

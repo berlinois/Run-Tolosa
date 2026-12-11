@@ -13,4 +13,6 @@ export class TreasureUiService {
   readonly mapSelection = signal<string | null>(null);
   /** Pop-up « Trésor trouvé » (après « Je l'ai vu »). */
   readonly found = signal<TreasureView | null>(null);
+  /** Bouton 💎 des trésors frôlés affiché : le bouton Focus se place au-dessus. */
+  readonly fabShown = signal(false);
 }

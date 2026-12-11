@@ -34,6 +34,7 @@ import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { pickStreet } from '../streets/street-pick';
+import { FOCUS_MIN_ZOOM, FOCUS_START, farEnd, focusTargetAt, stepFocus, type FocusPark, type FocusState, type FocusTarget } from '../streets/focus';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
 import { ParkCard } from '../parks/park-card';
@@ -165,6 +166,15 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       </div>
     }
 
+    @if (walkId() && !replay()) {
+      <!-- Mode Focus : cadre la rue où l'on marche (au-dessus du 💎 quand il est là). -->
+      <button type="button" class="fab focus" [class.on]="focusActive()" [class.up]="treasureUi.fabShown()" (click)="toggleFocus()"
+        [attr.aria-pressed]="focusActive()" aria-label="Mode Focus : cadrer la rue où je marche">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" /><path d="M7 17c3-1 4-8 10-9" />
+        </svg>
+      </button>
+    }
     <button class="fab locate" type="button" (click)="locate()" [disabled]="locating()" aria-label="Me localiser">
       {{ locating() ? '…' : '📍' }}
     </button>
@@ -225,6 +235,9 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       background: #fff; color: #37474f; box-shadow: 0 2px 6px #0004;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
+    .focus { bottom: calc(env(safe-area-inset-bottom) + 156px); color: #455A64; }
+    .focus.up { bottom: calc(env(safe-area-inset-bottom) + 224px); }
+    .focus.on { background: #1E88E5; color: #fff; box-shadow: 0 0 0 3px #fff, 0 3px 8px #0005; }
     .modes {
       position: absolute; z-index: 12; right: 10px; top: calc(env(safe-area-inset-top) + 10px);
       width: 52px; height: 52px; border: 0; border-radius: 50%; padding: 0;
@@ -352,6 +365,20 @@ export class MapView implements OnDestroy {
   protected readonly districtMode = signal(false);
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
   protected readonly selection = signal<StreetSelection | null>(null);
+  /** Marche en cours (enregistrement actif) : seul moment où le mode Focus existe. */
+  protected readonly walkId = computed(() => (this.tracking.status().recording ? this.tracking.status().walk?.id ?? null : null));
+  /** Mode Focus : allumé pour la marche dont l'id est mémorisé (survit à un redémarrage de l'appli). */
+  private readonly focusWalk = signal<string | null>(loadFocusWalk());
+  protected readonly focusActive = computed(() => !!this.walkId() && this.focusWalk() === this.walkId());
+  /** Rue (ou parc) cadrée par le mode Focus. */
+  private readonly focusTarget = signal<FocusTarget | null>(null);
+  private focusState: FocusState = FOCUS_START;
+  /** Rue plus longue que l'écran : on suit ma position jusqu'à voir son autre bout. */
+  private focusFollowTo: [number, number] | null = null;
+  /** Carte déplacée au doigt : plus de mouvement de caméra jusqu'au prochain changement de rue. */
+  private focusPaused = false;
+  private readonly focusParks = computed<FocusPark[]>(() =>
+    this.parks().map((f) => ({ id: f.properties.id, name: f.properties.name, rings: f.geometry.coordinates.map((poly) => poly[0] as [number, number][]) })));
   /** Quartier dont on a tapé le nom (feature « stats d'un quartier »). */
   protected readonly districtSelection = signal<{
     stats: DistrictStats; outline: Feature<MultiLineString>; ids: string[];
@@ -661,6 +688,115 @@ export class MapView implements OnDestroy {
       this.source('me')?.setData(head ?? empty);
       this.source('me-tail')?.setData(cometTail(pts) ?? empty);
     });
+    // Mode Focus : à chaque point GPS, la rue sous mes pieds (changement après 20 m) et la caméra.
+    effect(() => {
+      const active = this.focusActive();
+      const last = active ? this.tracking.liveTrack().at(-1) : undefined;
+      const ctx = this.coverage.context();
+      const parks = this.focusParks();
+      if (!this.styleReady()) return;
+      untracked(() => {
+        if (!active || !ctx) {
+          this.focusState = FOCUS_START;
+          this.focusFollowTo = null;
+          this.focusTarget.set(null);
+          return;
+        }
+        if (!last) return;
+        const at: [number, number] = [last.lon, last.lat];
+        const before = this.focusState.current?.key;
+        this.focusState = stepFocus(this.focusState, at, focusTargetAt(ctx, at, parks));
+        const target = this.focusState.current;
+        if (!target) return;
+        if (target.key !== before) {
+          this.focusTarget.set(target);
+          this.focusPaused = false;
+          this.frameFocus(target, at);
+        } else if (!this.focusPaused) {
+          if (this.focusFollowTo) this.followFocus(at);
+          else this.keepInView(at);
+        }
+      });
+    });
+    effect(() => {
+      if (!this.styleReady()) return;
+      const t = this.focusTarget();
+      this.source('focus-halo')?.setData(t
+        ? { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: t.lines } }
+        : { type: 'FeatureCollection', features: [] });
+    });
+    // Fin de la marche : le mode Focus s'éteint (on oublie la marche mémorisée). Au démarrage
+    // de l'appli, la marche n'est pas encore connue : on ne regarde que la fin d'une marche vue.
+    let seenWalk: string | null = null;
+    effect(() => {
+      const id = this.walkId();
+      if (seenWalk && id !== seenWalk && untracked(() => this.focusWalk()) === seenWalk) {
+        this.focusWalk.set(null);
+        saveFocusWalk(null);
+      }
+      seenWalk = id;
+    });
+  }
+
+  protected toggleFocus(): void {
+    const id = this.walkId();
+    const next = this.focusActive() ? null : id;
+    this.focusWalk.set(next);
+    saveFocusWalk(next);
+  }
+
+  /** Zone visible pour le cadrage : sous la légende, au-dessus de la barre de marche, à gauche des boutons. */
+  private focusPadding(): { top: number; bottom: number; left: number; right: number } {
+    const container = this.map!.getContainer().getBoundingClientRect();
+    const legend = document.querySelector('app-map .legend')?.getBoundingClientRect();
+    const top = Math.max(24, (legend?.bottom ?? 0) - container.top) + 16;
+    const p = { top, bottom: 170, left: 24, right: 84 };
+    return top + p.bottom > container.height - 80 ? { top: 24, bottom: 24, left: 16, right: 16 } : p;
+  }
+
+  /** Nouvelle rue : toute la rue à l'écran ; trop longue pour le zoom 15, on la suit depuis ma position. */
+  private frameFocus(target: FocusTarget, at: [number, number]): void {
+    const map = this.map;
+    if (!map) return;
+    const bounds = new LngLatBounds();
+    for (const line of target.lines) for (const p of line) bounds.extend(p);
+    if (bounds.isEmpty()) return;
+    const padding = this.focusPadding();
+    const cam = map.cameraForBounds(bounds, { padding, maxZoom: 17.5 });
+    if (cam?.zoom !== undefined && cam.zoom >= FOCUS_MIN_ZOOM) {
+      this.focusFollowTo = null;
+      map.fitBounds(bounds, { padding, maxZoom: 17.5, bearing: map.getBearing(), duration: 800 });
+    } else {
+      this.focusFollowTo = farEnd(target.lines, at);
+      map.easeTo({ center: at, zoom: FOCUS_MIN_ZOOM, padding, duration: 800 });
+    }
+  }
+
+  /** Ma position à l'écran, dans la zone dégagée (hors légende, barre et boutons) ? */
+  private inView(p: [number, number]): boolean {
+    const map = this.map!;
+    const padding = this.focusPadding();
+    const { width, height } = map.getContainer().getBoundingClientRect();
+    const px = map.project(p);
+    return px.x >= padding.left && px.x <= width - padding.right && px.y >= padding.top && px.y <= height - padding.bottom;
+  }
+
+  /** Hors d'une rue qui compte (place, parvis), on garde la rue cadrée, mais sans me perdre de vue. */
+  private keepInView(at: [number, number]): void {
+    if (this.map && !this.inView(at)) this.map.easeTo({ center: at, padding: this.focusPadding(), duration: 800 });
+  }
+
+  /** Rue longue : centré sur moi, jusqu'à ce que son autre bout soit à l'écran ; ensuite la caméra ne bouge plus. */
+  private followFocus(at: [number, number]): void {
+    const map = this.map;
+    const end = this.focusFollowTo;
+    if (!map || !end) return;
+    if (this.inView(end)) {
+      this.focusFollowTo = null;
+      this.keepInView(at);
+      return;
+    }
+    map.easeTo({ center: at, padding: this.focusPadding(), duration: 800 });
   }
 
   private source(id: string): GeoJSONSource | undefined {
@@ -694,6 +830,9 @@ export class MapView implements OnDestroy {
     // Sans toucher aux données pendant le geste (ce qui saccadait) : on masque les calques
     // d'un coup (changement de visibilité, quasi gratuit), puis on vide les données une fois
     // la carte immobile.
+    // Carte bougée au doigt en mode Focus : on la laisse là jusqu'à la prochaine rue.
+    map.on('dragstart', () => { if (this.focusActive()) this.focusPaused = true; });
+    map.on('zoomstart', (e) => { if (this.focusActive() && (e as { originalEvent?: Event }).originalEvent) this.focusPaused = true; });
     map.on('movestart', (e) => {
       if (!(e as { originalEvent?: Event }).originalEvent || !this.walkHighlight() || this.highlightPinned()) return;
       this.showHighlight(false);
@@ -945,6 +1084,18 @@ export class MapView implements OnDestroy {
 
     // Rue sélectionnée : AU-DESSUS des frontières de quartiers (le halo, presque
     // opaque, ne laisse deviner qu'une trace de frontière sous la rue sélectionnée).
+    // Mode Focus : la rue où l'on marche, même halo que la rue sélectionnée.
+    map.addSource('focus-halo', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'focus-halo',
+        type: 'line',
+        source: 'focus-halo',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#A9D2F5', 'line-width': width(18), 'line-blur': 1.5, 'line-opacity': 0.9 },
+      },
+      beforeLabels,
+    );
     map.addSource('selection-halo', { type: 'geojson', data: empty });
     map.addLayer(
       {
@@ -1626,6 +1777,26 @@ function saveLastPosition(lngLat: [number, number]): void {
     localStorage.setItem(LAST_POSITION_KEY, JSON.stringify(lngLat));
   } catch {
     /* stockage indisponible : on repartira du centre de Toulouse */
+  }
+}
+
+const FOCUS_KEY = 'run-tolosa.focus';
+
+/** Marche pour laquelle le mode Focus est allumé (null : éteint). */
+function loadFocusWalk(): string | null {
+  try {
+    return localStorage.getItem(FOCUS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveFocusWalk(id: string | null): void {
+  try {
+    if (id) localStorage.setItem(FOCUS_KEY, id);
+    else localStorage.removeItem(FOCUS_KEY);
+  } catch {
+    /* stockage indisponible : le mode tiendra jusqu'à la fermeture de l'appli */
   }
 }
 

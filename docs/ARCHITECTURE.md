@@ -309,6 +309,17 @@ Les campus universitaires (`amenity=university`) ne sont pas retirés, ni les al
 
 Ma position est dessinée en comète (`map.ts`) : source `me` (point, calques `me-glow` halo violet et `me` tête blanche) et source `me-tail` (`lineMetrics`, calques `me-tail-glow` et `me-tail` en `line-gradient` le long de `line-progress`). Pendant une marche, la tête est le dernier point de `liveTrack` et la queue ses 45 derniers mètres (`cometTail`, `COMET_TAIL_M`) ; hors marche, la tête est la position de « me localiser », sans queue. La trace bleue (`live`) reste dessous.
 
+### Mode Focus
+
+Bouton `.fab.focus` de `map.ts`, affiché seulement pendant une marche (`walkId`), à 156 px du bas, ou 224 px quand le 💎 est là (`TreasureUiService.fabShown`, tenu par `TreasureLive`). L'id de la marche est mémorisé (`run-tolosa.focus` dans `localStorage`) : `focusActive` vaut vrai tant que c'est la marche en cours, ce qui survit à un redémarrage ; la fin de la marche l'efface.
+
+La logique pure est dans `streets/focus.ts` :
+- `focusTargetAt` : la voie qui compte (`!minor`, ou allée de parc) la plus proche, à moins de `FOCUS_SNAP_M` (20 m) ; une allée donne le parc entier ; sans voie proche mais dans un parc, le parc ; sinon `null` ;
+- `stepFocus` : la première cible est adoptée tout de suite ; une autre ne l'est qu'après `FOCUS_SWITCH_M` (20 m) dessus ; `null` ne change rien (carrefour, place) ;
+- `farEnd` : le bout de la rue le plus loin de ma position au moment du changement.
+
+À chaque point GPS, `map.ts` avance l'état et dessine la cible dans la source `focus-halo` (même style que `selection-halo`). Nouvelle cible : `cameraForBounds` ; si le zoom obtenu est au moins `FOCUS_MIN_ZOOM` (15), `fitBounds`, sinon `easeTo` sur ma position au zoom 15 et suivi (`focusFollowTo`) jusqu'à ce que `farEnd` soit dans la zone dégagée (`focusPadding` : sous la légende, au-dessus de la barre de marche, à gauche des boutons). Ensuite, la caméra ne bouge que si ma position sort de cette zone (`keepInView`). Un glisser ou un zoom au doigt (`dragstart`, `zoomstart` avec `originalEvent`) met `focusPaused` jusqu'au prochain changement de cible.
+
 ### Question des trésors en fin de marche
 
 Pendant une marche, un tap sur un trésor de la feuille « Trésors frôlés » (`TreasureLive`) ouvre sa fiche (`ui.sheet`, rendue par `TreasureAlbum` au-dessus de la feuille ; le retour ferme la fiche d'abord). La fiche d'un trésor frôlé (`state.pending`) montre la description, le lien Wikipédia ou Street Art Cities et la recherche web, comme un trésor trouvé.

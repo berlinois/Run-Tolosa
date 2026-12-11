@@ -20,6 +20,14 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - Bouton « Démarrer / Arrêter ». 🧪 Style **brique** (03/12/2026) : barre de 56 px alignée sur le bouton 📍, avec le nombre de marches enregistrées dedans ; en marche, une **barre sombre** réunit le chrono, la distance, les pas et le bouton ■ d'arrêt. Le GPS est lu toutes les 2 s, **même écran éteint**, avec une notification qui affiche la distance, 🧪 le **temps de marche** (chronomètre qui avance à la seconde, 07/12/2026) et un bouton Arrêter
   - **Suivi en direct** : chrono, distance, pas, trace en cours en **bleu**
   - 🧪 **Comète de position** (06/12/2026) : ta position est une **comète violette** (tête blanche, halo, queue sur les 45 derniers mètres), toujours sur le dernier point GPS, avec la trace bleue derrière. Elle remplace le point rouge, aussi hors marche (position du bouton 📍, sans queue)
+  - 🧪 **Mode Focus** (11/12/2026) : bouton rond à droite (icône cadrage), seulement pendant une marche, au-dessus du 💎 quand il est là
+    - la **rue où tu marches** (une rue qui compte) a le halo bleu, et la carte la **cadre en entier**, sans jamais dézoomer au-delà du zoom 15
+    - **rue trop longue** pour l'écran : la carte reste centrée sur toi au zoom 15 jusqu'à voir l'autre bout de la rue, puis ne bouge plus
+    - **changement de rue après 20 m** dessus : au carrefour, on garde la rue précédente et son cadrage
+    - **dans un parc**, c'est le parc entier qui est cadré
+    - hors d'une rue qui compte (place, parvis), la rue reste cadrée, mais la carte se recentre sur toi si tu sors de l'écran
+    - tu **bouges la carte** au doigt : elle reste là jusqu'à la rue suivante
+    - s'éteint à la fin de la marche ; reste allumé si l'appli redémarre pendant la marche
   - 🧪 **Retour dans l'appli pendant une marche** (déverrouillage, autre appli) : la carte se **recentre sur ta position**, au zoom du bouton 📍. Rien ne bouge si quelque chose est ouvert (fiche, récap, animation, fin de marche, menu, Mes marches). Hors marche, la carte reste où elle était
   - **Confirmation d'arrêt** : le tap sur « Arrêter » ouvre « Terminer la marche ? », avec la durée et la distance. Le bouton vert **Oui, arrêter la marche** arrête, le bouton **Continuer à marcher** ne coupe rien
   - **Récap de fin de marche** (style « trophée ») :
