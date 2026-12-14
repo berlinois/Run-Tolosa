@@ -12,6 +12,7 @@ import { MATCHER_ID, matchWalk } from './matcher';
 import { computeStreetCoverage, fillGaps, type RawCoverage, type StreetCoverage } from './street-coverage';
 import { STREET_INDEX_DEFAULTS, buildStreetIndex, type ParkAllees, type StreetIndex } from './street-index';
 import { parkAllees, type ParkFeature } from '../parks/park-progress';
+import { RemovedStore } from './removed.store';
 import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
@@ -61,6 +62,7 @@ export class CoverageStore {
   private readonly file = signal<CoverageFile | null>(null);
   private running: Promise<void> = Promise.resolve();
   private readonly recaps = inject(RecapStore);
+  private readonly removed = inject(RemovedStore);
   private quartierOf?: Promise<Map<string, string>>;
 
   readonly error = signal<string | null>(null);
@@ -75,8 +77,14 @@ export class CoverageStore {
   private readonly index = computed(() => {
     const streets = this.streets();
     if (!streets) return null;
-    const sides = this.sidePaths ? decodeSidePaths(this.sidePaths, streets, STREET_INDEX_DEFAULTS.side) : null;
-    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, this.parkAllees, this.closed);
+    let sides = this.sidePaths ? decodeSidePaths(this.sidePaths, streets, STREET_INDEX_DEFAULTS.side) : null;
+    // Tronçons retirés à la main (removed.ts) : traités comme un terrain fermé, et jamais
+    // trottoir ni allée (marcher dessus ne compte plus pour rien).
+    const removed = this.removed.ids();
+    if (!removed.size) return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, this.parkAllees, this.closed);
+    if (sides) sides = new Map([...sides].filter(([id]) => !removed.has(id)));
+    const allees = this.parkAllees.map((p) => ({ ...p, segmentIds: p.segmentIds.filter((id) => !removed.has(id)) }));
+    return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, allees, new Set([...this.closed, ...removed]));
   });
 
   /** Couverture complète, recalculée quand les marches ou les rues changent. */
@@ -282,6 +290,7 @@ export class CoverageStore {
         this.closed = new Set(closedOk ? Object.keys(closedOk.segments) : []);
         this.closedGrounds = closedOk;
         this.parkAllees = (parks?.features ?? []).map((f) => ({ id: f.properties.id, name: f.properties.name, segmentIds: parkAllees(f.properties, streets) }));
+        await this.removed.load();
         this.streets.set(streets);
         return streets;
       });

@@ -3,6 +3,7 @@ import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from '../walks/walks-ui.service';
+import { RemovedStore } from '../streets/removed.store';
 import { Export, type ExportResult, type ImportResult } from './export.plugin';
 
 type Destination = 'downloads' | 'picker';
@@ -28,6 +29,9 @@ type Destination = 'downloads' | 'picker';
           </button>
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); importZip()">
             <span class="emo">⤒</span><span>Importer<small>remettre les marches d'un zip</small></span>
+          </button>
+          <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); removed.pageOpen.set(true)">
+            <span class="emo">🚧</span><span>Tronçons retirés<small>les voir, les remettre sur la carte</small></span>
           </button>
         </div>
       }
@@ -147,6 +151,7 @@ export class ExportButton {
   protected readonly dialogOpen = signal(false);
   protected readonly menuOpen = signal(false);
   private readonly walksUi = inject(WalksUiService);
+  protected readonly removed = inject(RemovedStore);
 
   protected openWalks(): void {
     this.menuOpen.set(false);

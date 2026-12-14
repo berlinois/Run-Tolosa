@@ -34,6 +34,8 @@ import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
 import { pickStreet } from '../streets/street-pick';
+import { streetPieces, type StreetPiece } from '../streets/removed';
+import { RemovedStore } from '../streets/removed.store';
 import { FOCUS_MIN_ZOOM, FOCUS_START, farEnd, focusTargetAt, stepFocus, type FocusPark, type FocusState, type FocusTarget } from '../streets/focus';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
@@ -78,6 +80,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
 
 @Component({
   selector: 'app-map',
+  host: { '[class.trimming]': '!!trim()' },
   imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay, ParkCard, TreasureCard, TreasureAsk],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -180,7 +183,34 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     </button>
 
     @if (selection(); as sel) {
-      <app-street-card [selection]="sel" (closed)="selection.set(null)" />
+      <app-street-card [selection]="sel" [removable]="streetMode() && !sel.allee" [removedCount]="selectionRemoved()" (remove)="startTrim()" (closed)="selection.set(null)" />
+    }
+    @if (trim(); as t) {
+      <!-- Retirer des tronçons : un tap choisit un tronçon, un autre l'enlève du choix. -->
+      <div class="trim-top" role="status">
+        <b>Retirer des tronçons</b>
+        <span>{{ t.name }} · touche un tronçon pour le choisir, retouche pour l'enlever</span>
+      </div>
+      <div class="trim-bar" role="dialog" aria-label="Retirer des tronçons">
+        <label class="trim-all">
+          <span>Toute la rue</span>
+          <input type="checkbox" role="switch" [checked]="trimAll()" (change)="setTrimAll($any($event.target).checked)" />
+          <i aria-hidden="true"></i>
+        </label>
+        <div class="trim-info">
+          @if (trimChosen(); as c) {
+            <b>{{ c.n }} tronçon{{ c.n > 1 ? 's' : '' }}</b> choisi{{ c.n > 1 ? 's' : '' }} · {{ c.m }} m · ne compteront plus
+          } @else {
+            Aucun tronçon choisi
+          }
+        </div>
+        <div class="trim-actions">
+          <button type="button" class="cancel" (click)="cancelTrim()">Annuler</button>
+          <button type="button" class="go" [disabled]="!trimChosen()" (click)="applyTrim()">
+            Retirer {{ trimChosen() ? trimChosen()!.n + ' tronçon' + (trimChosen()!.n > 1 ? 's' : '') : 'les tronçons' }}
+          </button>
+        </div>
+      </div>
     }
     @if (recaps.pending(); as r) {
       @if (!tracking.shortWalk()) {
@@ -235,6 +265,32 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       background: #fff; color: #37474f; box-shadow: 0 2px 6px #0004;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
+    :host(.trimming) .legend, :host(.trimming) .modes, :host(.trimming) .fab { display: none; }
+    .trim-top {
+      position: fixed; z-index: 45; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 12px);
+      padding: 10px 14px; border-radius: 14px; background: #263238; color: #fff; box-shadow: 0 3px 10px #0004;
+    }
+    .trim-top b { display: block; font-size: 15px; }
+    .trim-top span { color: #B0BEC5; font-size: 12.5px; }
+    .trim-bar {
+      position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; color: #263238;
+      padding: 12px 14px calc(env(safe-area-inset-bottom) + 18px); background: #fff;
+      border-radius: 20px 20px 0 0; box-shadow: 0 -4px 16px #0003;
+    }
+    .trim-all { display: flex; align-items: center; gap: 10px; padding: 4px 0 10px; border-bottom: 1px solid #eceff1; font-size: 15px; font-weight: 600; }
+    .trim-all span { flex: 1; }
+    .trim-all input { position: absolute; opacity: 0; pointer-events: none; }
+    .trim-all i { width: 46px; height: 28px; border-radius: 14px; background: #CFD8DC; position: relative; transition: background .15s; }
+    .trim-all i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: transform .15s; }
+    .trim-all input:checked + i { background: #D32F2F; }
+    .trim-all input:checked + i::after { transform: translateX(18px); }
+    .trim-info { margin: 10px 0; font-size: 14px; color: #546E7A; }
+    .trim-info b { color: #263238; }
+    .trim-actions { display: flex; gap: 10px; }
+    .trim-actions button { height: 48px; border-radius: 12px; font-size: 15px; font-weight: 700; }
+    .trim-actions .cancel { flex: 1; border: 1.5px solid #B0BEC5; background: #fff; color: #37474F; font-weight: 600; }
+    .trim-actions .go { flex: 1.4; border: 0; background: #D32F2F; color: #fff; }
+    .trim-actions .go:disabled { background: #E0E0E0; color: #9E9E9E; }
     .focus { bottom: calc(env(safe-area-inset-bottom) + 156px); color: #455A64; }
     .focus.up { bottom: calc(env(safe-area-inset-bottom) + 224px); }
     .focus.on { background: #1E88E5; color: #fff; box-shadow: 0 0 0 3px #fff, 0 3px 8px #0005; }
@@ -295,7 +351,10 @@ const PARK_LABEL_MIN_PATH_M = 2000;
 })
 export class MapView implements OnDestroy {
   /** Retour sur la carte : fonds de carte, fiche d'un trésor, rue, parc, quartier sélectionnés. */
+  /** Retirer des tronçons : le retour annule, avant tout le reste de la carte. */
+  private readonly backTrim = onBack(35, () => (this.trim() ? (this.cancelTrim(), true) : false));
   private readonly backMap = onBack(30, () => {
+    if (this.removedStore.preview()) { this.removedStore.preview.set(null); return true; }
     if (this.menuOpen()) { this.menuOpen.set(false); return true; }
     if (this.layersOpen()) { this.layersOpen.set(false); return true; }
     if (this.treasureUi.mapSelection()) { this.treasureUi.mapSelection.set(null); return true; }
@@ -365,6 +424,27 @@ export class MapView implements OnDestroy {
   protected readonly districtMode = signal(false);
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
   protected readonly selection = signal<StreetSelection | null>(null);
+  protected readonly removedStore = inject(RemovedStore);
+  /** Retirer des tronçons (depuis la fiche, en mode Rues) : la rue découpée, et les tronçons choisis. */
+  protected readonly trim = signal<{ name: string; district: string; pieces: StreetPiece[] } | null>(null);
+  private readonly trimSel = signal<ReadonlySet<string>>(new Set());
+  protected readonly trimAll = computed(() => {
+    const t = this.trim();
+    return !!t && t.pieces.length > 0 && this.trimSel().size === t.pieces.length;
+  });
+  protected readonly trimChosen = computed(() => {
+    const t = this.trim(), sel = this.trimSel();
+    if (!t || !sel.size) return null;
+    const m = t.pieces.filter((p) => sel.has(p.key)).reduce((a, p) => a + p.lengthM, 0);
+    return { n: sel.size, m: Math.round(m) };
+  });
+  /** Tronçons déjà retirés de la rue sélectionnée (même nom, même quartier). */
+  protected readonly selectionRemoved = computed(() => {
+    const sel = this.selection(), ctx = this.coverage.context();
+    if (!sel || !ctx) return 0;
+    const district = ctx.streets.byId.get(sel.segmentIds[0])?.district ?? '';
+    return this.removedStore.pieces().filter((p) => p.name === sel.name && p.district === district).length;
+  });
   /** Marche en cours (enregistrement actif) : seul moment où le mode Focus existe. */
   protected readonly walkId = computed(() => (this.tracking.status().recording ? this.tracking.status().walk?.id ?? null : null));
   /** Mode Focus : allumé pour la marche dont l'id est mémorisé (survit à un redémarrage de l'appli). */
@@ -745,6 +825,40 @@ export class MapView implements OnDestroy {
         ? { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: t.lines } }
         : { type: 'FeatureCollection', features: [] });
     });
+    // Retirer des tronçons : chaque tronçon à part (rouge pointillé si choisi), sa longueur, ses bouts.
+    effect(() => {
+      const map = this.map;
+      if (!this.styleReady() || !map?.getLayer('trim-pieces')) return;
+      const t = this.trim(), sel = this.trimSel();
+      const preview = this.removedStore.preview();
+      const ctx = untracked(() => this.coverage.context());
+      const features: Feature<MultiLineString>[] = [];
+      if (t) {
+        for (const p of t.pieces) {
+          const on = sel.has(p.key);
+          features.push({ type: 'Feature', properties: { key: p.key, sel: on ? 1 : 0, label: `${on ? '× ' : ''}${Math.round(p.lengthM)} m` }, geometry: { type: 'MultiLineString', coordinates: p.lines } });
+        }
+      } else if (preview && ctx) {
+        // Depuis « Tronçons retirés » : les tronçons montrés en rouge pointillé.
+        const lines = preview.map((id) => ctx.streets.byId.get(id)?.coords).filter((c) => !!c);
+        features.push({ type: 'Feature', properties: { key: '', sel: 1, label: '' }, geometry: { type: 'MultiLineString', coordinates: lines } });
+      }
+      const ends: Feature<Point>[] = t
+        ? t.pieces.flatMap((p) => p.lines.flatMap((l) => [l[0], l[l.length - 1]])).map((c) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: c } }))
+        : [];
+      this.source('trim-pieces')?.setData({ type: 'FeatureCollection', features });
+      this.source('trim-ends')?.setData({ type: 'FeatureCollection', features: ends });
+      map.setLayoutProperty('trim-veil', 'visibility', t || preview ? 'visible' : 'none');
+    });
+    // « Voir sur la carte » depuis « Tronçons retirés » : on cadre les tronçons montrés.
+    effect(() => {
+      const ids = this.removedStore.preview();
+      const ctx = untracked(() => this.coverage.context());
+      if (!ids || !ctx || !this.map) return;
+      const bounds = new LngLatBounds();
+      for (const id of ids) for (const c of ctx.streets.byId.get(id)?.coords ?? []) bounds.extend(c);
+      if (!bounds.isEmpty()) this.map.fitBounds(bounds, { padding: { top: 140, bottom: 160, left: 40, right: 80 }, maxZoom: 18, duration: 700 });
+    });
     // Fin de la marche : le mode Focus s'éteint (on oublie la marche mémorisée). Au démarrage
     // de l'appli, la marche n'est pas encore connue : on ne regarde que la fin d'une marche vue.
     let seenWalk: string | null = null;
@@ -756,6 +870,52 @@ export class MapView implements OnDestroy {
       }
       seenWalk = id;
     });
+  }
+
+  /** Bouton barrière de la fiche : la rue découpée en tronçons, cadrée, rien de choisi. */
+  protected startTrim(): void {
+    const sel = this.selection(), ctx = this.coverage.context();
+    if (!sel || !ctx) return;
+    const pieces = streetPieces(sel.segmentIds, ctx);
+    if (!pieces.length) return;
+    this.trim.set({ name: sel.name, district: ctx.streets.byId.get(sel.segmentIds[0])?.district ?? '', pieces });
+    this.trimSel.set(new Set());
+    this.selection.set(null);
+    this.snack.set(null);
+    const map = this.map;
+    if (!map) return;
+    const bounds = new LngLatBounds();
+    for (const p of pieces) for (const l of p.lines) for (const c of l) bounds.extend(c);
+    map.fitBounds(bounds, { padding: { top: 110, bottom: 230, left: 40, right: 40 }, maxZoom: 19, duration: 700 });
+  }
+
+  /** Interrupteur « Toute la rue » : tout choisir, ou revenir à rien de choisi. */
+  protected setTrimAll(on: boolean): void {
+    const t = this.trim();
+    this.trimSel.set(new Set(on && t ? t.pieces.map((p) => p.key) : []));
+  }
+
+  protected cancelTrim(): void {
+    this.trim.set(null);
+    this.trimSel.set(new Set());
+  }
+
+  /** « Retirer N tronçons » : enregistrés, puis la fiche de ce qui reste de la rue (s'il en reste). */
+  protected applyTrim(): void {
+    const t = this.trim(), sel = this.trimSel();
+    if (!t || !sel.size) return;
+    const chosen = t.pieces.filter((p) => sel.has(p.key));
+    const rest = t.pieces.filter((p) => !sel.has(p.key));
+    const now = Date.now();
+    void this.removedStore.add(chosen.map((p) => ({ key: p.key, segmentIds: p.segmentIds, name: t.name, district: t.district, lengthM: p.lengthM, at: now })));
+    this.cancelTrim();
+    const m = Math.round(chosen.reduce((a, p) => a + p.lengthM, 0));
+    this.showSnack(`${chosen.length} tronçon${chosen.length > 1 ? 's' : ''} retiré${chosen.length > 1 ? 's' : ''} (${m} m)`);
+    const ctx = this.coverage.context(); // recalculé sans les tronçons retirés
+    const left = rest[0]?.segmentIds[0];
+    const next = left && ctx ? selectStreet(left, ctx) : null;
+    this.selection.set(next);
+    if (next) this.fitToSelection(next.halo.geometry.coordinates, 'app-street-card', 17.5);
   }
 
   protected toggleFocus(): void {
@@ -1212,6 +1372,25 @@ export class MapView implements OnDestroy {
     });
 
     // Comète de ma position : queue effilée (dégradé le long de la ligne), halo violet, tête blanche.
+    // Retirer des tronçons : voile, tronçons (rouge pointillé si choisis), longueurs et bouts.
+    map.addLayer({ id: 'trim-veil', type: 'background', layout: { visibility: 'none' }, paint: { 'background-color': dark ? '#101315' : '#ffffff', 'background-opacity': 0.45 } });
+    map.addSource('trim-pieces', { type: 'geojson', data: empty });
+    map.addSource('trim-ends', { type: 'geojson', data: empty });
+    map.addLayer({ id: 'trim-case', type: 'line', source: 'trim-pieces', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 16 } });
+    map.addLayer({
+      id: 'trim-pieces', type: 'line', source: 'trim-pieces', layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: {
+        'line-color': ['case', ['==', ['get', 'sel'], 1], '#D32F2F', '#546E7A'],
+        'line-width': 11,
+        'line-dasharray': ['case', ['==', ['get', 'sel'], 1], ['literal', [1.2, 0.6]], ['literal', [1, 0]]] as never,
+      },
+    });
+    map.addLayer({ id: 'trim-ends', type: 'circle', source: 'trim-ends', paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#37474F', 'circle-stroke-width': 2.5 } });
+    map.addLayer({
+      id: 'trim-labels', type: 'symbol', source: 'trim-pieces',
+      layout: { 'symbol-placement': 'line-center', 'text-field': ['get', 'label'], 'text-font': LABEL_FONT, 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true, 'text-offset': [0, -1.3] },
+      paint: { 'text-color': ['case', ['==', ['get', 'sel'], 1], '#B71C1C', '#263238'], 'text-halo-color': '#ffffff', 'text-halo-width': 2.5 },
+    });
     map.addSource('me-tail', { type: 'geojson', data: empty, lineMetrics: true });
     const tail = (alpha: number) => ['interpolate', ['linear'], ['line-progress'], 0, 'rgba(124,77,255,0)', 1, `rgba(124,77,255,${alpha})`] as never;
     map.addLayer({
@@ -1498,6 +1677,19 @@ export class MapView implements OnDestroy {
   /** Tap : une rue rose ou dorée sous le doigt → sélection ; ailleurs → on désélectionne. */
   private onMapClick(x: number, y: number): void {
     const map = this.map;
+    // Retirer des tronçons : un tap choisit ou enlève un tronçon, rien d'autre.
+    if (this.trim()) {
+      const r = 16;
+      const key = map?.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: ['trim-pieces'] })[0]?.properties?.['key'] as string | undefined;
+      if (key) {
+        const next = new Set(this.trimSel());
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        this.trimSel.set(next);
+      }
+      return;
+    }
+    this.removedStore.preview.set(null); // les tronçons montrés depuis « Tronçons retirés » s'effacent
     this.districtSelection.set(null); // tout tap sur la carte ferme les stats du quartier
     this.walksUi.focus.set(null); // et retire la marche affichée seule
     if (!this.highlightPinned()) this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
@@ -1534,7 +1726,7 @@ export class MapView implements OnDestroy {
     if (this.streetMode()) {
       const at = map.unproject([x, y]);
       const mPerPx = (40_075_016.686 * Math.cos((at.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
-      const pick = pickStreet(ctx, [at.lng, at.lat], Math.max(4, r * mPerPx), this.coverage.closedGround);
+      const pick = pickStreet(ctx, [at.lng, at.lat], Math.max(4, r * mPerPx), this.coverage.closedGround, this.removedStore.ids());
       this.snack.set(null);
       if (!pick || pick.kind === 'ignored') {
         // Tap à côté : on ferme la fiche ouverte, sans message (geste pour sortir d'une rue).

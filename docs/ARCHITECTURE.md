@@ -320,6 +320,8 @@ La logique pure est dans `streets/focus.ts` :
 
 À chaque point GPS, `map.ts` avance l'état et dessine la cible dans la source `focus-halo` (même style que `selection-halo`). Nouvelle cible : `cameraForBounds` ; si le zoom obtenu est au moins `FOCUS_MIN_ZOOM` (15), `fitBounds`, sinon `easeTo` sur ma position au zoom 15 et suivi (`focusFollowTo`) jusqu'à ce que `farEnd` soit dans la zone dégagée (`focusPadding` : sous la légende, au-dessus de la barre de marche, à gauche des boutons). Ensuite, la caméra ne bouge que si ma position sort de cette zone (`keepInView`). Un glisser ou un zoom au doigt (`dragstart`, `zoomstart` avec `originalEvent`) met `focusPaused` jusqu'au prochain changement de cible.
 
+Les points sont tous passés à `stepFocus`, depuis le dernier traité (`focusDone`, au plus `FOCUS_CATCH_UP` = 500 d'un coup) : au retour dans l'appli, la marche relue d'un coup compte bien les mètres faits sur la nouvelle rue. Le retour (`tracking.resumed`) recadre alors la cible du mode Focus au lieu de recentrer au zoom 16.
+
 ### Question des trésors en fin de marche
 
 Pendant une marche, un tap sur un trésor de la feuille « Trésors frôlés » (`TreasureLive`) ouvre sa fiche (`ui.sheet`, rendue par `TreasureAlbum` au-dessus de la feuille ; le retour ferme la fiche d'abord). La fiche d'un trésor frôlé (`state.pending`) montre la description, le lien Wikipédia ou Street Art Cities et la recherche web, comme un trésor trouvé.
@@ -342,6 +344,16 @@ Bouton « 🔍 Rues » (`streetMode` dans `map.ts`, non mémorisé, exclusif ave
 
 - La voie la plus proche **qui compte** passe en premier : une rue non `minor`, ou une allée de parc. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo, fiche et `status` null (« À découvrir »). Une allée donne `selectAllee` : les tronçons du parc de même nom qui se touchent, ou, sans nom, ceux qui se suivent (extrémité partagée par eux deux seulement). Ses mètres faits sont le cumul des marches (`unionMask`), et ses parties faites prennent la couleur du parc.
 - Sinon, la plus proche **qui ne compte pas** donne un message (`snack`, 2,5 s). On y lit la catégorie du terrain fermé (`CoverageStore.closedGround`, lu dans `terrains.json`), la rue longée par un trottoir (`index.sides`), la contre-allée ou le bout de voie de service d'une rue, ou le petit chemin sans nom. Pas de message si une fiche de rue était ouverte (le tap la ferme), ni quand rien n'est sous le doigt.
+
+### Tronçons retirés à la main
+
+Depuis la fiche d'une rue en mode Rues (bouton barrière, `StreetCard.removable`), `map.ts` passe en mode `trim` : `streetPieces` (`streets/removed.ts`) découpe la rue en tronçons de carrefour à carrefour. Deux tronçons OSM sont recollés si leur extrémité commune n'est touchée par aucune autre voie qui compte (degré calculé une fois par index, `countedDegree`). Ensuite, un tronçon de moins de `PIECE_MIN_M` (25 m) est fondu dans le voisin le plus court qui partage un carrefour. La clé d'un tronçon est le plus petit id de ses tronçons OSM.
+
+Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `trim-ends` et `trim-labels` (longueur). Pendant ce mode, un tap ne fait que choisir ou enlever un tronçon (`trimSel`), la légende et les boutons ronds sont masqués (`:host(.trimming)`), et le retour Android annule.
+
+`RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickStreet` les ignore complètement (pas de message). Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
+
+Page `RemovedPage` (« … » › Tronçons retirés) : une carte par rue (même nom, même quartier), « Remettre » pour toute la rue ou par tronçon, et « Voir sur la carte » (`RemovedStore.preview`, dessiné dans `trim-pieces` jusqu'au prochain tap).
 
 ### Quartier filtré (Faites / À faire)
 

@@ -44,6 +44,7 @@ export function pickStreet(
   at: [number, number],
   radiusM: number,
   closedGround: (segmentId: string) => ClosedGround | undefined = () => undefined,
+  removed: ReadonlySet<string> = new Set(),
 ): StreetPick | null {
   const dLon = radiusM / M_PER_DEG_LON, dLat = radiusM / M_PER_DEG_LAT;
   let counted: { id: string; d: number } | null = null;
@@ -51,6 +52,7 @@ export function pickStreet(
   for (const s of ctx.streets.segments) {
     const [x0, y0, x1, y1] = s.bbox;
     if (at[0] < x0 - dLon || at[0] > x1 + dLon || at[1] < y0 - dLat || at[1] > y1 + dLat) continue;
+    if (removed.has(s.id)) continue; // retiré à la main : plus touchable du tout
     const d = distToLine(at, s.coords);
     if (d > radiusM) continue;
     const street = ctx.index.streetOf.get(s.id);

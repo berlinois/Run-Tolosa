@@ -28,6 +28,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - hors d'une rue qui compte (place, parvis), la rue reste cadrée, mais la carte se recentre sur toi si tu sors de l'écran
     - tu **bouges la carte** au doigt : elle reste là jusqu'à la rue suivante
     - s'éteint à la fin de la marche ; reste allumé si l'appli redémarre pendant la marche
+    - au **retour dans l'appli**, tous les points reçus entre-temps sont pris en compte : la nouvelle rue prend le halo, et la carte la recadre (au lieu du zoom du bouton 📍)
   - 🧪 **Retour dans l'appli pendant une marche** (déverrouillage, autre appli) : la carte se **recentre sur ta position**, au zoom du bouton 📍. Rien ne bouge si quelque chose est ouvert (fiche, récap, animation, fin de marche, menu, Mes marches). Hors marche, la carte reste où elle était
   - **Confirmation d'arrêt** : le tap sur « Arrêter » ouvre « Terminer la marche ? », avec la durée et la distance. Le bouton vert **Oui, arrêter la marche** arrête, le bouton **Continuer à marcher** ne coupe rien
   - **Récap de fin de marche** (style « trophée ») :
@@ -61,6 +62,13 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - le nom d'une rue existante : si elle la longe, c'est sa **contre-allée**, comptée comme un trottoir (la marcher compte pour la rue, jamais exigée) ; loin d'elle, elle ne compte pas ;
     - restent exclus : allées de parking, accès privés à une maison, drives, accès d'urgence, la voie « Contour » du Mirail et les voies de la gare routière ;
     - dans le mode Rues, un tap sur une contre-allée ou un bout de voie de service dit à quelle rue il se rattache
+  - 🧪 **Retirer des tronçons à la main** (14/12/2026) : pour une fausse rue (barrière de résidence, parking privé)
+    - en mode Rues, bouton **🚧 barrière** sur la fiche de la rue : la carte zoome sur la rue, découpée en **tronçons de carrefour à carrefour** (un bout de moins de 25 m est fondu dans son voisin : pas de mini-tronçon), avec leur longueur
+    - un tap choisit un tronçon (rouge pointillé), un second tap l'enlève du choix ; l'interrupteur **Toute la rue** choisit tout, et coupé, revient à rien de choisi
+    - en bas, **Annuler** ou **Retirer N tronçons**
+    - un tronçon retiré disparaît partout : ni doré, ni rose, ni gris dans « À faire », plus touchable en mode Rues, et ses mètres déjà marchés ne comptent plus. Si toute la rue est retirée, elle disparaît complètement
+    - les bouts de chemin rattachés à une rue se retirent avec elle, par le même écran
+    - **« … » › Tronçons retirés** : la liste par rue (quartier, tronçons, mètres, date), **Remettre** toute la rue ou tronçon par tronçon, et **Voir sur la carte**
   - **Petits chemins sans nom** : un chemin sans nom compte à partir de 50 m. Plus court, il est rattaché à la rue qu'il prolonge (dans son axe, à moins de 12 m de son bout), sinon il est retiré : plus d'amas jaunes autour des bouches de métro et des ponts
   - **Doré** (validée) : la partie manquante fait au plus 10 m + 3 % de la longueur de la rue
   - **Rose** (parcourue) : au moins 30 % de la rue, ou au moins 300 m
