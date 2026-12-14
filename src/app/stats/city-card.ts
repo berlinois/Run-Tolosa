@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, output } from '@a
 import { CoverageStore } from '../streets/coverage.store';
 import { TreasureStore } from '../treasures/treasure.store';
 import { QuartiersStore } from './quartiers.store';
-import { streetShare } from '../streets/street-counts';
+import { streetShare, streetsLeft } from '../streets/street-counts';
 import { citySummary } from './stats';
 
 /**
@@ -26,7 +26,7 @@ import { citySummary } from './stats';
         <div class="counts">
           <span><i class="dot g"></i>{{ n(c.gold) }} dorée{{ c.gold > 1 ? 's' : '' }}</span>
           <span><i class="dot p"></i>{{ n(c.pink) }} rose{{ c.pink > 1 ? 's' : '' }}</span>
-          <span class="rest"><i class="dot n"></i>{{ n(c.streets - c.gold - c.pink) }} restantes</span>
+          <span class="rest"><i class="dot n"></i>{{ n(left(c)) }} restantes</span>
         </div>
         <div class="tiles">
           <div><b>{{ c.quartiersStarted }} <small>/ {{ c.quartiers }}</small></b><span>quartiers commencés</span></div>
@@ -82,6 +82,9 @@ export class CityCard {
     return Math.round(v);
   }
   /** Part des rues parcourues, en %. */
+  protected left(c: { streets: number; gold: number; pink: number }): number {
+    return streetsLeft(c);
+  }
   protected share(c: { streets: number; gold: number; pink: number }): number {
     return streetShare(c) * 100;
   }

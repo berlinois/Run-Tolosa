@@ -364,6 +364,7 @@ La légende a disparu le 14/12/2026. À sa place, `CornerStats` (`stats/corner-s
 - `isStreet` : une **rue** des compteurs, soit une voie de la ville avec un nom. Utilisée par tous les compteurs de rues, les noms écrits sur les rues, le quartier principal et les rues citées du récap.
 - `statusChange` (rien → rose `np`, rien → doré `ng`, rose → doré `pg`) et `changesBetween` (rues et parcs qui changent entre deux couvertures) : récap, animation « Revivre », 7 jours.
 - `totalsOf` (rues, dorées, roses, parcs, parcs faits) et `streetShare` (part de 0 à 1) : bloc Toulouse, total de Mes marches, part de Toulouse du récap.
+- `streetsLeft` (rues ni dorées ni roses) : tuile « à faire » de la fiche quartier, coin des stats, bloc Toulouse. La fiche quartier prend aussi son % dans `streetShare`.
 - `rawUntil` : couverture réduite aux marches finies avant une date.
 
 Les compteurs d'un récap viennent tous de `recapCounts` (`recap-builder.ts`), avec `countV = COUNT_VERSION` (2). `CoverageStore.backfillRecaps` rejoue les marches dans l'ordre, et recalcule les compteurs des récaps d'une ancienne règle (`countV` absent : toutes les voies comptées, part de Toulouse en mètres), sans toucher à leur stat rigolote ni à leur record. Même chose quand la liste des tronçons retirés change : chaque récap garde l'empreinte de cette liste au moment du calcul (`removedKey`, dans `removed.ts` ; `RemovedStore.key`), et Mes marches relance le rattrapage à son ouverture si l'empreinte a changé. Le rejeu s'arrête à la dernière marche à traiter et réutilise l'état d'après une marche comme état d'avant la suivante : une couverture par marche, environ 16 ms chacune sur PC.
@@ -403,7 +404,7 @@ Menu « ⋯ » › Mesures de vitesse : les mesures en texte (version, appareil,
 
 ### Quartier filtré (Faites / À faire)
 
-La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
+La carte de stats d'un quartier (`district-card.ts`, version « tuiles » du 14/12/2026 : trois tuiles dorées / roses / à faire, puis une ligne d'icônes et les trésors en pastilles) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
 
 - calques `district-mask` (le monde moins le quartier, gris `#37474F` à 45 %) et `district-mask-edge` (trait large et flou, décalé vers l'extérieur, pour adoucir le bord), sous le contour violet (le bleu est réservé à la marche en cours) : ils assombrissent tout autour du quartier en Faites / À faire. `district-mask.ts` recolle les morceaux de contour des petits quartiers en anneaux fermés et les oriente : le quartier en sens horaire (trou du voile), une enclave en sens anti-horaire (voilée) ;
 - calque `district-veil` (type `background`, gris semi-opaque) juste sous `streets-casing` : il grise le fond et les parcs, pas nos rues ni les frontières ;

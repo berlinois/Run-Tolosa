@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import type { DistrictFilter, DistrictStats } from './district-stats';
+import { streetShare, streetsLeft } from './street-counts';
+
+const counts = (s: DistrictStats) => ({ streets: s.streets, gold: s.goldStreets, pink: s.pinkStreets });
 
 /** Carte compacte en bas de l'écran : stats du quartier dont on a tapé le nom. */
 @Component({
@@ -16,15 +19,17 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
         <button type="button" class="close" (click)="closed.emit()" aria-label="Fermer">✕</button>
       </div>
 
+      <!-- 14/12/2026 : version « tuiles » (maquette B), des icônes plutôt que des libellés. -->
+      <div class="tiles">
+        <div class="tile gold"><b>{{ s.goldStreets }}</b><span>★ dorée{{ s.goldStreets > 1 ? 's' : '' }}</span></div>
+        <div class="tile pink"><b>{{ s.pinkStreets }}</b><span>● rose{{ s.pinkStreets > 1 ? 's' : '' }}</span></div>
+        <div class="tile none"><b>{{ left(s) }}</b><span>○ à faire</span></div>
+      </div>
       <div class="bar" aria-hidden="true">
-        <span class="gold" [style.width.%]="pct(s.goldStreets)"></span>
-        <span class="pink" [style.width.%]="pct(s.pinkStreets)"></span>
+        <span class="gold" [style.width.%]="w(s.goldStreets)"></span>
+        <span class="pink" [style.width.%]="w(s.pinkStreets)"></span>
       </div>
-      <div class="bar-legend">
-        <span><i class="dot gold"></i>{{ pct(s.goldStreets) }} % validé</span>
-        <span><i class="dot pink"></i>{{ pct(s.goldStreets + s.pinkStreets) }} % parcouru</span>
-        <span class="muted">{{ s.streets }} rues · {{ km(s.totalM) }}</span>
-      </div>
+      <p class="share"><b>{{ pct(s) }} %</b>&nbsp;<span class="muted">des {{ s.streets }} rue{{ s.streets > 1 ? 's' : '' }}</span></p>
 
       <div class="seg" role="group" aria-label="Rues mises en valeur">
         @for (f of filters; track f.id) {
@@ -34,18 +39,21 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
         }
       </div>
 
-      <dl>
-        <div><dt>Rues dorées</dt><dd>{{ s.goldStreets }} <small>/ {{ s.streets }}</small></dd></div>
-        <div><dt>Rues parcourues</dt><dd>{{ s.goldStreets + s.pinkStreets }} <small>/ {{ s.streets }}</small></dd></div>
-        <div><dt>Km validés</dt><dd>{{ km(s.goldM) }}</dd></div>
-        <div><dt>Km parcourus</dt><dd>{{ km(s.doneM) }}</dd></div>
-        <div><dt>Marches</dt><dd>{{ s.walks }}</dd></div>
-        <div><dt>Dernier passage</dt><dd>{{ s.lastAt ? date(s.lastAt) : '–' }}</dd></div>
-        <div class="wide"><dt>Tronçons</dt><dd>{{ s.segments.gold }} dorés · {{ s.segments.pink }} roses · {{ s.segments.none }} non faits</dd></div>
-        @if (treasures(); as t) {
-          <div class="wide"><dt>Trésors</dt><dd>💎 {{ t.found }} <small>/ {{ t.total }}</small>@for (f of t.fams; track f.icon) { · {{ f.icon }} {{ f.found }}/{{ f.total }} }</dd></div>
+      <div class="row">
+        <span aria-label="Marches">👟 {{ s.walks }} <small>marche{{ s.walks > 1 ? 's' : '' }}</small></span>
+        <span aria-label="Distance parcourue">📏 {{ kmNum(s.doneM) }} <small>/ {{ kmNum(s.totalM) }} km</small></span>
+        @if (s.lastAt) {
+          <span aria-label="Dernier passage">🕒 {{ date(s.lastAt) }}</span>
         }
-      </dl>
+      </div>
+      @if (treasures(); as t) {
+        <div class="chips" aria-label="Trésors">
+          <span class="chip">💎 {{ t.found }}/{{ t.total }}</span>
+          @for (f of t.fams; track f.icon) {
+            <span class="chip">{{ f.icon }} {{ f.found }}/{{ f.total }}</span>
+          }
+        </div>
+      }
     </div>
   `,
   styles: `
@@ -59,13 +67,17 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
     .title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
     .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #B8505E; color: #fff; }
     .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; }
+    .tile b { display: block; font-size: 22px; line-height: 1.1; }
+    .tile span { font-size: 11px; }
+    .tile.gold { background: #FFF4CC; color: #6b4e00; }
+    .tile.pink { background: #FDE3EE; color: #8e2f55; }
+    .tile.none { background: #eef1f3; color: #455a64; }
+    .share { margin: 5px 0 0; font-size: 13px; }
     .bar { display: flex; height: 8px; margin-top: 10px; border-radius: 4px; overflow: hidden; background: #eceff1; }
     .bar .gold { background: #F2B705; }
     .bar .pink { background: #EC6A9C; }
-    .bar-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; font-size: 12px; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
-    .dot.gold { background: #F2B705; }
-    .dot.pink { background: #EC6A9C; }
     .muted { color: #78909c; }
     .seg { display: flex; gap: 3px; margin-top: 10px; padding: 3px; border-radius: 20px; background: #eceff1; }
     .seg button {
@@ -75,10 +87,9 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
     .seg .on { background: #fff; color: #263238; box-shadow: 0 1px 3px #0003; }
     .seg .on.done { background: #F2B705; color: #3e2c00; }
     .seg .on.todo { background: #B0BEC5; color: #263238; }
-    dl { margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
-    dl .wide { grid-column: 1 / -1; }
-    dt { font-size: 11px; color: #78909c; }
-    dd { margin: 1px 0 0; font-size: 14px; font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 14px; font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { padding: 4px 9px; border-radius: 14px; background: #f3f1f6; font-size: 13px; font-weight: 600; }
     small { font-weight: 400; color: #78909c; }
   `,
 })
@@ -96,16 +107,25 @@ export class DistrictCard {
   ];
 
   /** Part des rues du quartier, en % (14/12/2026 : on compte en rues, plus en mètres). */
-  protected pct(n: number): string {
-    const total = this.stats().streets;
-    if (total <= 0) return '0';
-    const v = (Math.max(0, n) / total) * 100;
+  protected pct(s: DistrictStats): string {
+    const v = streetShare(counts(s)) * 100;
     return v > 0 && v < 1 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
   }
-  protected km(m: number): string {
-    return m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m)} m`;
+  protected left(s: DistrictStats): number {
+    return streetsLeft(counts(s));
+  }
+  /** Largeur d'un morceau de la barre, en % des rues du quartier. */
+  protected w(n: number): number {
+    const total = this.stats().streets;
+    return total > 0 ? (Math.max(0, n) / total) * 100 : 0;
+  }
+  /** Km sans l'unité (elle suit le total : « 6,8 / 21,4 km »). */
+  protected kmNum(m: number): string {
+    return (m / 1000).toFixed(1).replace('.', ',');
   }
   protected date(t: number): string {
-    return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const d = new Date(t);
+    const year = d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {};
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...year });
   }
 }

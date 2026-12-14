@@ -5,7 +5,7 @@ import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from '../walks/walks-ui.service';
 import { isFalseStart } from '../walks/walks-page';
 import { QuartiersStore } from './quartiers.store';
-import { streetShare } from '../streets/street-counts';
+import { streetShare, streetsLeft } from '../streets/street-counts';
 import { DAY_MS, quartierAt, quartierProgress, weekSummary, type QuartierProgress } from './stats';
 
 /** Hors changement de rue, le récap du quartier en marche est quand même recalculé tous les… */
@@ -225,7 +225,7 @@ export class CornerStats {
     return Math.round(v);
   }
   protected rest(p: QuartierProgress): number {
-    return p.streets - p.gold - p.pink;
+    return streetsLeft(p);
   }
   protected w(p: QuartierProgress, n: number): number {
     return p.streets > 0 ? (Math.max(0, n) / p.streets) * 100 : 0;

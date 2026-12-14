@@ -86,6 +86,11 @@ export function streetShare(t: { streets: number; gold: number; pink: number }):
   return t.streets > 0 ? (t.gold + t.pink) / t.streets : 0;
 }
 
+/** Rues pas encore parcourues (ni dorées ni roses). */
+export function streetsLeft(t: { streets: number; gold: number; pink: number }): number {
+  return Math.max(0, t.streets - t.gold - t.pink);
+}
+
 /** Couverture brute réduite aux marches finies avant `until` (exclu). */
 export function rawUntil(raw: RawCoverage, until: number): RawCoverage {
   const keep = new Set(Object.keys(raw.walkDates).filter((id) => raw.walkDates[id] < until));

@@ -15,12 +15,12 @@ describe('DistrictCard', () => {
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Guilheméry');
-    expect(text).toContain('15 % validé'); // 6 / 40 rues
-    expect(text).toContain('23 % parcouru'); // 9 / 40 rues
-    expect(text).toContain('40 rues · 12,0 km');
-    expect(text).toContain('6 / 40'); // rues dorées
-    expect(text).toContain('9 / 40'); // rues parcourues
-    expect(text).toContain('20 dorés · 5 roses · 94 non faits');
+    const tiles = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.tile')].map((t) => t.textContent!.replace(/\s+/g, ' ').trim());
+    expect(tiles).toEqual(['6★ dorées', '3● roses', '31○ à faire']);
+    expect(text).toContain('23 % des 40 rues'); // 9 / 40 rues parcourues
+    expect(text).toContain('👟 4 marches');
+    expect(text).toContain('📏 2,0 / 12,0 km');
+    expect(text).not.toContain('Tronçons');
   });
 
   it('les boutons Tout / Faites / À faire changent le filtre', async () => {
