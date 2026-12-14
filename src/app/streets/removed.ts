@@ -4,7 +4,7 @@ import { mergeLines } from './street-selection';
 
 /**
  * Tronçons retirés à la main (validé le 14/12/2026) : une voie qui n'en est pas une (barrière de
- * résidence, parking privé) se retire depuis la fiche de la rue, en mode Rues. Ses tronçons
+ * résidence, parking privé) se retire depuis la fiche de la rue. Ses tronçons
  * deviennent comme ceux d'un terrain fermé : ni colorés, ni comptés, ni touchables, et leurs
  * mètres déjà marchés ne comptent plus. On les remet depuis « … » › Tronçons retirés.
  *

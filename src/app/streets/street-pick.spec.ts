@@ -28,35 +28,32 @@ const parks = [{ id: 'p1', name: 'Grand Rond', segmentIds: ['a1', 'a2', 'a3'] }]
 const index = buildStreetIndex(streets, STREET_INDEX_DEFAULTS, null, parks, new Set(['f']));
 const raw: RawCoverage = { walkDates: { w1: 5 }, segments: { a1: { w1: [1, '111111'] } } };
 const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
-const ground = (id: string) => (id === 'f' ? { id: 'grandes-ecoles', label: 'Grandes écoles (INSA, ENVT, ISAE…)', kind: 'ferme' as const } : undefined);
 
-describe('mode Rues : voie sous le doigt', () => {
+describe('tap sur la carte : voie sous le doigt', () => {
   it('une rue jamais parcourue : toute la rue, « à découvrir »', () => {
-    const pick = pickStreet(ctx, [1.4005, 43.6], 15, ground);
-    expect(pick?.kind).toBe('street');
-    if (pick?.kind !== 'street') return;
-    expect(pick.selection.segmentIds.sort()).toEqual(['r1', 'r2']);
-    expect(pick.selection.status).toBeNull();
-    expect(pick.selection.bestM).toBe(0);
-    expect(pick.selection.halo.geometry.coordinates).toHaveLength(1); // un seul trait de bout en bout
+    const pick = pickStreet(ctx, [1.4005, 43.6], 15);
+    expect(pick).not.toBeNull();
+    if (!pick) return;
+    expect(pick.segmentIds.sort()).toEqual(['r1', 'r2']);
+    expect(pick.status).toBeNull();
+    expect(pick.bestM).toBe(0);
+    expect(pick.halo.geometry.coordinates).toHaveLength(1); // un seul trait de bout en bout
   });
 
   it('un chemin qui ne compte pas ne masque pas la rue voisine, même plus proche du doigt', () => {
-    const pick = pickStreet(ctx, [1.4001, 43.6 + 9 * M], 15, ground);
-    expect(pick?.kind).toBe('street');
+    expect(pickStreet(ctx, [1.4001, 43.6 + 9 * M], 15)?.name).toBe('Rue des Tests');
   });
 
-  it('seul sous le doigt, un chemin qui ne compte pas donne un message', () => {
-    expect(pickStreet(ctx, [1.4001, 43.6 + 20 * M], 10, ground)).toEqual({ kind: 'ignored', message: 'Trottoir de « Rue des Tests » : il compte pour cette rue.' });
-    expect(pickStreet(ctx, [1.4301, 43.6], 10, ground)).toEqual({ kind: 'ignored', message: 'Petit chemin sans nom (moins de 50 m) : il ne compte pas.' });
-    expect(pickStreet(ctx, [1.4105, 43.6], 10, ground)).toEqual({ kind: 'ignored', message: 'Terrain fermé au public (grandes écoles) : cette voie ne compte pas.' });
+  it('seul sous le doigt, un chemin qui ne compte pas est ignoré, sans message', () => {
+    expect(pickStreet(ctx, [1.4001, 43.6 + 20 * M], 10)).toBeNull(); // trottoir
+    expect(pickStreet(ctx, [1.4301, 43.6], 10)).toBeNull(); // petit chemin sans nom
+    expect(pickStreet(ctx, [1.4105, 43.6], 10)).toBeNull(); // terrain fermé
   });
 
   it("une allée de parc : l'allée seule, pas tout le parc, avec ce qui en a été fait", () => {
-    const pick = pickStreet(ctx, [1.4205, 43.6], 10, ground);
-    expect(pick?.kind).toBe('street');
-    if (pick?.kind !== 'street') return;
-    const s = pick.selection;
+    const pick = pickStreet(ctx, [1.4205, 43.6], 10);
+    expect(pick).not.toBeNull();
+    const s = pick!;
     expect(s.allee).toBe(true);
     expect(s.segmentIds.sort()).toEqual(['a1', 'a2']);
     expect(s.name).toBe('Allée Jules Guesde');
@@ -67,6 +64,6 @@ describe('mode Rues : voie sous le doigt', () => {
   });
 
   it('rien sous le doigt : rien', () => {
-    expect(pickStreet(ctx, [1.5, 43.7], 15, ground)).toBeNull();
+    expect(pickStreet(ctx, [1.5, 43.7], 15)).toBeNull();
   });
 });

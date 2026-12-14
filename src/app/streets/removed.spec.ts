@@ -24,9 +24,10 @@ const all: StreetSegment[] = [
   seg('n1', p(80), p(80, 100), 100, 'Rue N'),
   seg('o1', p(88), p(88, -100), 100, 'Rue O'),
 ];
-const build = () => {
+/** Comme CoverageStore : les tronçons retirés sont ajoutés aux terrains fermés de l'index. */
+const build = (removed: string[] = []) => {
   const streets: Streets = { version: 't', segments: all, byId: new Map(all.map((s) => [s.id, s])) };
-  const index = buildStreetIndex(streets, STREET_INDEX_DEFAULTS, null, [], new Set());
+  const index = buildStreetIndex(streets, STREET_INDEX_DEFAULTS, null, [], new Set(removed));
   const raw: RawCoverage = { walkDates: {}, segments: {} };
   return { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) } as CoverageContext;
 };
@@ -42,8 +43,8 @@ describe('tronçons retirés : découpage', () => {
   });
 
   it('un tronçon retiré ne se touche plus', () => {
-    const ctx = build();
-    expect(pickStreet(ctx, p(20, 2), 10)?.kind).toBe('street');
-    expect(pickStreet(ctx, p(20, 2), 10, undefined, new Set(['m1']))).toBeNull();
+    expect(pickStreet(build(), p(20, 2), 10)?.name).toBe('Rue M');
+    expect(pickStreet(build(['m1']), p(20, 2), 10)).toBeNull();
+    expect(pickStreet(build(['m1']), p(60, 2), 10)?.segmentIds).not.toContain('m1');
   });
 });

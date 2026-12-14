@@ -219,7 +219,7 @@ src/app/
     street-coverage.ts     statut et stats par rue               ✅
     street-selection.ts    rue entière, stats, parties faites    ✅
     street-card.ts         carte « détail d'une rue »            ✅
-    street-pick.ts         mode Rues : voie sous le doigt, allée de parc, « ne compte pas » 🧪
+    street-pick.ts         tap : voie qui compte sous le doigt, ou allée de parc 🧪
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
     district-mask.ts       voile autour du quartier filtré       ✅
@@ -318,7 +318,7 @@ La logique pure est dans `streets/focus.ts` :
 - `stepFocus` : la première cible est adoptée tout de suite ; une autre ne l'est qu'après `FOCUS_SWITCH_M` (20 m) dessus ; `null` ne change rien (carrefour, place) ;
 - `farEnd` : le bout de la rue le plus loin de ma position au moment du changement.
 
-À chaque point GPS, `map.ts` avance l'état et dessine la cible dans la source `focus-halo` (même style que `selection-halo`). Nouvelle cible : `cameraForBounds` ; si le zoom obtenu est au moins `FOCUS_MIN_ZOOM` (15), `fitBounds`, sinon `easeTo` sur ma position au zoom 15 et suivi (`focusFollowTo`) jusqu'à ce que `farEnd` soit dans la zone dégagée (`focusPadding` : sous la légende, au-dessus de la barre de marche, à gauche des boutons). Ensuite, la caméra ne bouge que si ma position sort de cette zone (`keepInView`). Un glisser ou un zoom au doigt (`dragstart`, `zoomstart` avec `originalEvent`) met `focusPaused` jusqu'au prochain changement de cible.
+À chaque point GPS, `map.ts` avance l'état et dessine la cible dans la source `focus-halo` (vert léger `FOCUS_COLOR` #A6E3B5, opacité 0,85, pour la distinguer du halo bleu de la sélection ; le bouton allumé est vert #2E9E57). Nouvelle cible : `cameraForBounds` ; si le zoom obtenu est au moins `FOCUS_MIN_ZOOM` (15), `fitBounds`, sinon `easeTo` sur ma position au zoom 15 et suivi (`focusFollowTo`) jusqu'à ce que `farEnd` soit dans la zone dégagée (`focusPadding` : sous la légende, au-dessus de la barre de marche, à gauche des boutons). Ensuite, la caméra ne bouge que si ma position sort de cette zone (`keepInView`). Un glisser ou un zoom au doigt (`dragstart`, `zoomstart` avec `originalEvent`) met `focusPaused` jusqu'au prochain changement de cible.
 
 Les points sont tous passés à `stepFocus`, depuis le dernier traité (`focusDone`, au plus `FOCUS_CATCH_UP` = 500 d'un coup) : au retour dans l'appli, la marche relue d'un coup compte bien les mètres faits sur la nouvelle rue. Le retour (`tracking.resumed`) recadre alors la cible du mode Focus au lieu de recentrer au zoom 16.
 
@@ -334,24 +334,25 @@ Le 💎 (`TreasureLive`) ne montre que les frôlés de la marche encore à moins
 
 ### Menu des modes et retour dans l'appli
 
-Les modes de la carte (`districtMode`, `parkMode`, `streetMode`, exclusifs) et les écrans Trésors et Fond de carte s'ouvrent depuis un seul bouton (`menuOpen`, `pickMode` dans `map.ts`). Le bouton replié montre le mode allumé (`activeMode`). Le bouton retour d'Android replie d'abord le menu.
+Les modes de la carte (`districtMode`, `parkMode`, exclusifs) et les écrans Trésors et Fond de carte s'ouvrent depuis un seul bouton (`menuOpen`, `pickMode` dans `map.ts`). Le bouton replié montre le mode allumé (`activeMode`). Le bouton retour d'Android replie d'abord le menu.
 
 Retour dans l'appli : `TrackingStore` écoute `App` « resume », relit la marche (`refresh`, protégé contre les relectures qui se croisent par `refreshSeq`), puis incrémente `resumed`. Pendant une marche, la carte se recentre alors sur le dernier point de `liveTrack` (zoom 16), seulement si rien n'est ouvert (`nothingOpen`).
 
-### Mode Rues
+### Tap sur une voie
 
-Bouton « 🔍 Rues » (`streetMode` dans `map.ts`, non mémorisé, exclusif avec Quartiers et Parcs). Hors de ce mode, seul le calque `streets` (rues roses et dorées) répond au tap. Dans ce mode, `pickStreet` (`streets/street-pick.ts`) cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant. Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
+Il n'y a plus de mode Rues (retiré le 14/12/2026) : hors mode Parcs et hors trésor, tout tap passe par `pickStreet` (`streets/street-pick.ts`), qui cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant (4 m au moins). Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
 
-- La voie la plus proche **qui compte** passe en premier : une rue non `minor`, ou une allée de parc. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo, fiche et `status` null (« À découvrir »). Une allée donne `selectAllee` : les tronçons du parc de même nom qui se touchent, ou, sans nom, ceux qui se suivent (extrémité partagée par eux deux seulement). Ses mètres faits sont le cumul des marches (`unionMask`), et ses parties faites prennent la couleur du parc.
-- Sinon, la plus proche **qui ne compte pas** donne un message (`snack`, 2,5 s). On y lit la catégorie du terrain fermé (`CoverageStore.closedGround`, lu dans `terrains.json`), la rue longée par un trottoir (`index.sides`), la contre-allée ou le bout de voie de service d'une rue, ou le petit chemin sans nom. Pas de message si une fiche de rue était ouverte (le tap la ferme), ni quand rien n'est sous le doigt.
+- Seule une voie **qui compte** est prise : une rue non `minor`, ou une allée de parc. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo bleu, fiche et `status` null (« À découvrir »). Une allée donne `selectAllee` : les tronçons du parc de même nom qui se touchent, ou, sans nom, ceux qui se suivent (extrémité partagée par eux deux seulement). Ses mètres faits sont le cumul des marches (`unionMask`), et ses parties faites prennent la couleur du parc.
+- Sinon `null` : la fiche ouverte se ferme, sans aucun message.
+- En mode Parcs, le tap ouvre la fiche du parc touché.
 
 ### Tronçons retirés à la main
 
-Depuis la fiche d'une rue en mode Rues (bouton barrière, `StreetCard.removable`), `map.ts` passe en mode `trim` : `streetPieces` (`streets/removed.ts`) découpe la rue en tronçons de carrefour à carrefour. Deux tronçons OSM sont recollés si leur extrémité commune n'est touchée par aucune autre voie qui compte (degré calculé une fois par index, `countedDegree`). Ensuite, un tronçon de moins de `PIECE_MIN_M` (25 m) est fondu dans le voisin le plus court qui partage un carrefour. La clé d'un tronçon est le plus petit id de ses tronçons OSM.
+Depuis la fiche d'une rue (bouton barrière, pas sur une allée, `StreetCard.removable`), `map.ts` passe en mode `trim` : `streetPieces` (`streets/removed.ts`) découpe la rue en tronçons de carrefour à carrefour. Deux tronçons OSM sont recollés si leur extrémité commune n'est touchée par aucune autre voie qui compte (degré calculé une fois par index, `countedDegree`). Ensuite, un tronçon de moins de `PIECE_MIN_M` (25 m) est fondu dans le voisin le plus court qui partage un carrefour. La clé d'un tronçon est le plus petit id de ses tronçons OSM.
 
 Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `trim-ends` et `trim-labels` (longueur). Pendant ce mode, un tap ne fait que choisir ou enlever un tronçon (`trimSel`), la légende et les boutons ronds sont masqués (`:host(.trimming)`), et le retour Android annule.
 
-`RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickStreet` les ignore complètement (pas de message). Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
+`RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickStreet` ne prend jamais une voie `minor`, donc ne les voit plus. Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
 
 **Export / import** : `ExportPlugin` met `removed-segments.json` dans le zip. À l'import, `WalkZipImporter` le dépose en `removed-segments.import.json`, et `RemovedStore.mergeImport` (à l'import et au démarrage) ajoute les tronçons dont aucun tronçon OSM n'est déjà retiré sur le téléphone : rien n'est remis ni écrasé.
 

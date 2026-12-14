@@ -50,7 +50,7 @@ interface Group {
               }
             </div>
           } @empty {
-            <p class="empty">Aucun tronçon retiré. En mode Rues, le bouton 🚧 d'une fiche de rue permet d'en retirer (barrière, parking privé…).</p>
+            <p class="empty">Aucun tronçon retiré. Le bouton 🚧 de la fiche d'une rue permet d'en retirer (barrière, parking privé…).</p>
           }
         </div>
       </div>

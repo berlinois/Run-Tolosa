@@ -1,20 +1,18 @@
 import type { Feature, LineString, MultiLineString } from 'geojson';
 import { shortBigDistrict } from './big-district-names';
-import type { ClosedGround, CoverageContext } from './coverage.store';
+import type { CoverageContext } from './coverage.store';
 import { coveredParts } from './matcher';
 import { maskShare, unionMask } from './street-coverage';
 import { mergeLines, selectStreet, type StreetSelection } from './street-selection';
 
 /**
- * Mode « Rues » (validé le 03/12/2026) : un tap montre N'IMPORTE QUELLE voie du référentiel,
- * même jamais parcourue, pour voir où elle commence et où elle finit.
- *  - une rue qui compte : sa fiche et son halo, comme une rue rose ou dorée ;
- *  - une allée de parc : l'allée elle-même (pas tout le parc), avec ce qui en a été fait ;
- *  - une voie qui ne compte pas (trottoir, terrain fermé, petit chemin) : un court message.
+ * Tap sur la carte (validé le 03/12/2026, sans mode depuis le 14/12/2026) : un tap montre
+ * N'IMPORTE QUELLE voie qui compte du référentiel, même jamais parcourue, pour voir où elle
+ * commence et où elle finit :
+ *  - une rue : sa fiche et son halo, qu'elle soit rose, dorée ou pas encore faite ;
+ *  - une allée de parc : l'allée elle-même (pas tout le parc), avec ce qui en a été fait.
+ * Une voie qui ne compte pas (trottoir, terrain fermé, petit chemin, tronçon retiré) est ignorée.
  */
-export type StreetPick =
-  | { kind: 'street'; selection: StreetSelection }
-  | { kind: 'ignored'; message: string };
 
 const M_PER_DEG_LAT = 111_320;
 const M_PER_DEG_LON = 80_500; // à la latitude de Toulouse
@@ -35,65 +33,28 @@ function distToLine(p: [number, number], line: readonly [number, number][]): num
 }
 
 /**
- * Voie sous le doigt (à moins de `radiusM`) : la plus proche parmi celles qui comptent, sinon la
- * plus proche de celles qui ne comptent pas (un trottoir ne masque pas la rue qu'il longe).
- * `closedGround` : terrain fermé au public d'un tronçon (terrains.json), s'il en est un.
+ * Voie qui compte sous le doigt (à moins de `radiusM`), la plus proche : un trottoir ou un
+ * chemin qui ne compte pas ne masque jamais la rue voisine. Les tronçons retirés à la main sont
+ * des voies qui ne comptent pas dans l'index (CoverageStore) : ignorés eux aussi.
  */
 export function pickStreet(
   ctx: CoverageContext,
   at: [number, number],
   radiusM: number,
-  closedGround: (segmentId: string) => ClosedGround | undefined = () => undefined,
-  removed: ReadonlySet<string> = new Set(),
-): StreetPick | null {
+): StreetSelection | null {
   const dLon = radiusM / M_PER_DEG_LON, dLat = radiusM / M_PER_DEG_LAT;
-  let counted: { id: string; d: number } | null = null;
-  let ignored: { id: string; d: number } | null = null;
+  let best: { id: string; d: number } | null = null;
   for (const s of ctx.streets.segments) {
     const [x0, y0, x1, y1] = s.bbox;
     if (at[0] < x0 - dLon || at[0] > x1 + dLon || at[1] < y0 - dLat || at[1] > y1 + dLat) continue;
-    if (removed.has(s.id)) continue; // retiré à la main : plus touchable du tout
-    const d = distToLine(at, s.coords);
-    if (d > radiusM) continue;
     const street = ctx.index.streetOf.get(s.id);
     const info = street !== undefined ? ctx.index.streets[street] : undefined;
-    const counts = !!info && (!!info.park || !info.minor);
-    if (counts) {
-      if (!counted || d < counted.d) counted = { id: s.id, d };
-    } else if (!ignored || d < ignored.d) ignored = { id: s.id, d };
+    if (!info || (info.minor && !info.park)) continue;
+    const d = distToLine(at, s.coords);
+    if (d <= radiusM && (!best || d < best.d)) best = { id: s.id, d };
   }
-  if (counted) {
-    const info = ctx.index.streets[ctx.index.streetOf.get(counted.id)!];
-    const selection = info.park ? selectAllee(counted.id, ctx) : selectStreet(counted.id, ctx);
-    return selection ? { kind: 'street', selection } : null;
-  }
-  if (ignored) return { kind: 'ignored', message: ignoredMessage(ignored.id, ctx, closedGround) };
-  return null;
-}
-
-/** Pourquoi une voie ne compte pas, en une phrase courte. */
-function ignoredMessage(id: string, ctx: CoverageContext, closedGround: (segmentId: string) => ClosedGround | undefined): string {
-  const seg = ctx.streets.byId.get(id);
-  const ground = closedGround(id);
-  if (ground) {
-    const what = ground.label.replace(/ \(.*\)$/, '');
-    return ground.kind === 'ferme'
-      ? `Terrain fermé au public (${what.toLowerCase()}) : cette voie ne compte pas.`
-      : `Chemin intérieur (${what.toLowerCase()}) : il ne compte pas.`;
-  }
-  const side = ctx.index.sides.get(id);
-  if (seg?.highway === 'service') {
-    return side
-      ? `Contre-allée de « ${seg.name} » : elle compte pour cette rue.`
-      : `Voie de service de « ${seg.name} » : elle ne compte pas, la rue est ailleurs.`;
-  }
-  if (side) {
-    const along = side.find((x) => !!x);
-    const name = along ? ctx.streets.byId.get(along[0])?.name : '';
-    return name ? `Trottoir de « ${name} » : il compte pour cette rue.` : 'Trottoir : il compte pour la rue qu’il longe.';
-  }
-  const name = seg?.name;
-  return name ? `${name} : voie qui ne compte pas.` : 'Petit chemin sans nom (moins de 50 m) : il ne compte pas.';
+  if (!best) return null;
+  return ctx.index.streets[ctx.index.streetOf.get(best.id)!].park ? selectAllee(best.id, ctx) : selectStreet(best.id, ctx);
 }
 
 /**

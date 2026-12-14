@@ -10,9 +10,9 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 
 - ✅ **Carte de Toulouse**
   - Fond de carte OpenFreeMap affiché avec MapLibre, sans clé d'API
-  - 🧪 **Menu des modes** (03/12/2026) : un seul bouton rond en haut à droite (icône carte pliée) au lieu de cinq. Un tap déplie vers la gauche une rangée **🗺 Quartiers · 🌳 Parcs · 🔍 Rues · 💎 Trésors · Fond**
+  - 🧪 **Menu des modes** (03/12/2026) : un seul bouton rond en haut à droite (icône carte pliée) au lieu de cinq. Un tap déplie vers la gauche une rangée **🗺 Quartiers · 🌳 Parcs · 💎 Trésors · Fond**
     - un choix active ou désactive le mode (Trésors ouvre l'album, Fond le choix du fond de carte), puis la rangée se replie ; un tap ailleurs ou le bouton retour la replient aussi
-    - le mode allumé est coloré dans la rangée, et le bouton replié prend son icône et sa couleur (Quartiers brique, Parcs vert sapin, Rues bleu)
+    - le mode allumé est coloré dans la rangée, et le bouton replié prend son icône et sa couleur (Quartiers brique, Parcs vert sapin)
   - **Fonds de carte** : « Fond » dans le menu des modes, puis un panneau avec **Clair** (par défaut), **Plan**, **Sombre** (OpenFreeMap), **Plan IGN** et **Photo aérienne** (IGN Géoplateforme). Tous sont gratuits et sans clé, et le choix est retenu
   - **Me localiser** : la carte se centre sur ta position à l'ouverture. Le bouton rond 📍 affiche ta position et la précision du GPS pendant 4 s
   - **Légende** : couleurs des rues, km validés et parcourus, version installée
@@ -21,7 +21,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Suivi en direct** : chrono, distance, pas, trace en cours en **bleu**
   - 🧪 **Comète de position** (06/12/2026) : ta position est une **comète violette** (tête blanche, halo, queue sur les 45 derniers mètres), toujours sur le dernier point GPS, avec la trace bleue derrière. Elle remplace le point rouge, aussi hors marche (position du bouton 📍, sans queue)
   - 🧪 **Mode Focus** (11/12/2026) : bouton rond à droite (icône cadrage), seulement pendant une marche, au-dessus du 💎 quand il est là
-    - la **rue où tu marches** (une rue qui compte) a le halo bleu, et la carte la **cadre en entier**, sans jamais dézoomer au-delà du zoom 15
+    - la **rue où tu marches** (une rue qui compte) a un **halo vert léger** (#A6E3B5, 14/12/2026), le bleu restant pour la rue sélectionnée au doigt ; le bouton devient **vert** quand le Focus est allumé ; et la carte la **cadre en entier**, sans jamais dézoomer au-delà du zoom 15
     - **rue trop longue** pour l'écran : la carte reste centrée sur toi au zoom 15 jusqu'à voir l'autre bout de la rue, puis ne bouge plus
     - **changement de rue après 20 m** dessus : au carrefour, on garde la rue précédente et son cadrage
     - **dans un parc**, c'est le parc entier qui est cadré
@@ -61,12 +61,11 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - un nom qu'aucune vraie rue ne porte : c'est une **rue à part entière** (colorée, comptée) ;
     - le nom d'une rue existante : si elle la longe, c'est sa **contre-allée**, comptée comme un trottoir (la marcher compte pour la rue, jamais exigée) ; loin d'elle, elle ne compte pas ;
     - restent exclus : allées de parking, accès privés à une maison, drives, accès d'urgence, la voie « Contour » du Mirail et les voies de la gare routière ;
-    - dans le mode Rues, un tap sur une contre-allée ou un bout de voie de service dit à quelle rue il se rattache
   - 🧪 **Retirer des tronçons à la main** (14/12/2026) : pour une fausse rue (barrière de résidence, parking privé)
-    - en mode Rues, bouton **🚧 barrière** sur la fiche de la rue : la carte zoome sur la rue, découpée en **tronçons de carrefour à carrefour** (un bout de moins de 25 m est fondu dans son voisin : pas de mini-tronçon), avec leur longueur
+    - bouton **🚧 barrière** sur la fiche de n'importe quelle rue (pas sur une allée de parc) : la carte zoome sur la rue, découpée en **tronçons de carrefour à carrefour** (un bout de moins de 25 m est fondu dans son voisin : pas de mini-tronçon), avec leur longueur
     - un tap choisit un tronçon (rouge pointillé), un second tap l'enlève du choix ; l'interrupteur **Toute la rue** choisit tout, et coupé, revient à rien de choisi
     - en bas, **Annuler** ou **Retirer N tronçons**
-    - un tronçon retiré disparaît partout : ni doré, ni rose, ni gris dans « À faire », plus touchable en mode Rues, et ses mètres déjà marchés ne comptent plus. Si toute la rue est retirée, elle disparaît complètement
+    - un tronçon retiré disparaît partout : ni doré, ni rose, ni gris dans « À faire », plus touchable sur la carte, et ses mètres déjà marchés ne comptent plus. Si toute la rue est retirée, elle disparaît complètement
     - les bouts de chemin rattachés à une rue se retirent avec elle, par le même écran
     - **« … » › Tronçons retirés** : la liste par rue (quartier, tronçons, mètres, date), **Remettre** toute la rue ou tronçon par tronçon, et **Voir sur la carte**
     - ils sont dans l'**export des données** (zip), et reviennent à l'import
@@ -80,11 +79,11 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - les noms des rues colorées s'affichent aussi sur les fonds **IGN** et **Photo** (dès le zoom 14)
   - Bords de Garonne et canal du Midi compris. Parkings, allées privées, voies de service sans nom, voies rapides et trottoirs exclus
   - **Détail d'une rue** : un tap sur une rue rose ou dorée sélectionne **toute la rue**, avec un **halo bleu** continu. La couleur ne reste que sur les **mètres réellement parcourus**. Une frontière de quartier qui suit la rue s'efface presque sous la sélection. Une carte en bas affiche le % parcouru lors de la meilleure marche, les passages, le dernier passage et les tronçons parcourus. La carte se recadre pour montrer toute la rue entre la légende et la carte de stats. Un tap ailleurs ferme tout
-  - 🧪 **Mode « 🔍 Rues »** (03/12/2026), dans le menu des modes : pour voir où une rue commence et finit, en marche ou non
-    - **activé**, un tap sur **n'importe quelle voie**, même jamais parcourue, la montre **en entier** avec le halo bleu et sa fiche (badge gris « À découvrir », 0 m sur la longueur totale). La carte se recadre sur la rue, comme pour une rue colorée ;
-    - dans un parc, un tap montre **l'allée** elle-même (ses tronçons de même nom qui se touchent, ou le chemin sans nom d'un seul tenant), avec un badge « Allée de parc » et ce qui en a été fait toutes marches confondues ;
-    - une voie qui **ne compte pas** affiche un court message en bas, qui dit pourquoi : terrain fermé au public (et sa catégorie), chemin intérieur d'un hôpital, d'un stade…, trottoir d'une rue (« il compte pour cette rue »), petit chemin sans nom de moins de 50 m. Sous le doigt, une voie qui compte passe avant un trottoir. Un tap dans le vide ne dit rien, et quand une fiche de rue est ouverte, un tap à côté la ferme simplement, sans message ;
-    - exclusif avec Quartiers et Parcs ; il reste allumé jusqu'à un nouveau tap sur le bouton, et s'éteint quand on relance l'appli. Un tap sur un trésor ouvre toujours sa fiche
+  - 🧪 **Tap sur n'importe quelle voie** (14/12/2026), sans mode à allumer : remplace l'ancien mode « 🔍 Rues »
+    - un tap sur **une voie qui compte**, même jamais parcourue, la montre **en entier** avec le halo bleu et sa fiche (badge gris « À découvrir », 0 m sur la longueur totale). La carte se recadre sur la rue
+    - dans un parc, un tap montre **l'allée** elle-même (ses tronçons de même nom qui se touchent, ou le chemin sans nom d'un seul tenant), avec un badge « Allée de parc »
+    - une voie qui ne compte pas (trottoir, terrain fermé, petit chemin) ou un tap dans le vide ne fait rien, sans message ; une fiche ouverte se ferme d'un tap à côté
+    - en mode Parcs, le tap garde sa règle : il ouvre la fiche du parc
 - ✅ **Quartiers**
   - **104 petits quartiers** (Guilheméry, Bonhoure, Côte Pavée…), avec leur nom au centre de la zone à partir du zoom 13,5.
   - **Frontières** en pointillés **bordeaux foncé** (rose clair sur les fonds sombres) : elles restent visibles même posées sur une rue rose ou dorée

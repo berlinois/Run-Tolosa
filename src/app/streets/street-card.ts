@@ -68,7 +68,7 @@ import type { StreetSelection } from './street-selection';
 export class StreetCard {
   readonly selection = input.required<StreetSelection>();
   readonly closed = output<void>();
-  /** Bouton « retirer des tronçons » (mode Rues, pas pour une allée de parc). */
+  /** Bouton « retirer des tronçons » (pas pour une allée de parc). */
   readonly removable = input(false);
   /** Tronçons de cette rue déjà retirés à la main. */
   readonly removedCount = input(0);
