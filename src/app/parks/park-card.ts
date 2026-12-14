@@ -22,10 +22,11 @@ import type { ParkProgress } from './park-progress';
       <!-- 15/12/2026 : tuiles et barre à paliers, comme la fiche d'une rue. -->
       <div class="tiles" [class]="p.status ?? 'none'">
         <div class="tile main"><b>{{ pct() }} %</b><span>toutes marches</span></div>
-        <div class="tile"><b>{{ m(p.doneM) }}</b><span>📏 faits</span></div>
-        <div class="tile"><b>{{ m(p.pathM) }}</b><span>🌳 d'allées</span></div>
+        <div class="tile"><b>{{ p.passages }}</b><span>👣 passage{{ p.passages > 1 ? 's' : '' }}</span></div>
+        <div class="tile"><b>{{ p.lastAt ? date(p.lastAt) : '–' }}</b><span>🕒 dernière fois</span></div>
       </div>
       <app-palier-bar [doneM]="p.doneM" [lengthM]="p.pathM" [status]="p.status" [paliers]="paliers(p)" [feminine]="false" />
+      <p class="line">🌳 {{ m(p.doneM) }} <small>faits sur {{ m(p.pathM) }} d'allées</small></p>
     </div>
   `,
   styles: `
@@ -46,6 +47,8 @@ import type { ParkProgress } from './park-progress';
     .tile span { font-size: 11px; }
     .gold .main { background: #FFF4CC; color: #6b4e00; }
     .pink .main { background: #FDE3EE; color: #8e2f55; }
+    .line { margin: 6px 0 0; font-size: 14px; font-weight: 600; }
+    .line small { font-weight: 400; color: #78909c; }
   `,
 })
 export class ParkCard {
@@ -57,6 +60,12 @@ export class ParkCard {
   }
   protected paliers(p: ParkProgress): Paliers {
     return parkPaliers(p.pathM);
+  }
+  /** Comme la fiche d'une rue : l'année seulement si ce n'est pas l'année en cours. */
+  protected date(t: number): string {
+    const d = new Date(t);
+    const year = d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {};
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...year });
   }
   protected m(v: number): string {
     return v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(v)} m`;

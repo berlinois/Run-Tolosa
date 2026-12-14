@@ -408,7 +408,7 @@ Menu « ⋯ » › Mesures de vitesse : les mesures en texte (version, appareil,
 
 ### Quartier filtré (Faites / À faire)
 
-La fiche d'une rue (`street-card.ts`) a la même présentation depuis le 15/12/2026 : trois tuiles (%, passages, dernière fois), la première à la couleur de la rue (`tone`), puis la barre à paliers. La fiche d'un parc (`park-card.ts`) suit le même modèle (%, km faits, km d'allées).
+La fiche d'une rue (`street-card.ts`) a la même présentation depuis le 15/12/2026 : trois tuiles (%, passages, dernière fois), la première à la couleur de la rue (`tone`), puis la barre à paliers. La fiche d'un parc (`park-card.ts`) suit le même modèle (%, passages, dernière fois, lus dans `parksProgress`), plus une ligne 🌳 mètres faits / longueur des allées sous la barre.
 
 **Barre à paliers** (`streets/palier-bar.ts`), commune aux deux fiches : la part faite, une pastille rose et une dorée aux paliers, le % au-dessus (gardé dans la fiche aux deux bouts, la flèche pointe la vraie position), puis « 🎯 encore X m » vers le prochain palier, ou « ✓ Validée ». Les paliers viennent de `streetPaliers(lengthM)` (`matcher.ts` : rose à 30 % ou 300 m, doré quand il manque au plus 10 m + 3 % et au moins la moitié) et de `parkPaliers(pathM)` (`street-coverage.ts` : 30 % et 80 %), tirés des mêmes constantes que `statusFor` et `parkStatus` ; `nextPalier` donne le reste. `street-counts.spec` vérifie que chaque palier tombe exactement là où la couleur change.
 
