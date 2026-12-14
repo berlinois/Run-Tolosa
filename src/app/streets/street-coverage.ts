@@ -1,5 +1,5 @@
 import { countsOnMap } from './street-counts';
-import { PINK_MIN_METERS, PINK_MIN_RATIO, sampleCounts, statusFor, type StreetStatus } from './matcher';
+import { PINK_MIN_METERS, PINK_MIN_RATIO, sampleCounts, statusFor, type Paliers, type StreetStatus } from './matcher';
 import type { StreetIndex } from './street-index';
 import type { Streets } from './streets';
 
@@ -145,6 +145,11 @@ export function fillGaps(raw: RawCoverage, index: StreetIndex, streets: Streets,
  */
 export const PARK_PINK_RATIO = 0.3;
 export const PARK_GOLD_RATIO = 0.8;
+
+/** Paliers d'un parc (mêmes seuils que `parkStatus`), en mètres d'allées. */
+export function parkPaliers(pathM: number): Paliers {
+  return { pinkM: PARK_PINK_RATIO * pathM, goldM: PARK_GOLD_RATIO * pathM, pinkByMeters: false };
+}
 
 export function parkStatus(ratio: number): StreetStatus | null {
   return ratio >= PARK_GOLD_RATIO - 1e-9 ? 'gold' : ratio >= PARK_PINK_RATIO - 1e-9 ? 'pink' : null;

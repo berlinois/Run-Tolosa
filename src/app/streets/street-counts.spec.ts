@@ -1,3 +1,5 @@
+import { nextPalier, statusFor, streetPaliers } from './matcher';
+import { parkPaliers, parkStatus } from './street-coverage';
 import { computeStreetCoverage, type RawCoverage } from './street-coverage';
 import { buildStreetIndex } from './street-index';
 import type { StreetSegment, Streets } from './streets';
@@ -44,3 +46,33 @@ describe('street-counts : les fonctions racines des compteurs', () => {
     expect(Object.keys(r.segments)).toEqual(['a1']);
   });
 });
+
+describe('paliers (barre des fiches rue et parc)', () => {
+  it('rue : les paliers tombent exactement là où statusFor change de couleur', () => {
+    for (const L of [8, 15, 40, 120, 310, 999, 2000, 4500]) {
+      const p = streetPaliers(L);
+      expect(statusFor(p.goldM, L), `doré ${L} m`).toBe('gold');
+      expect(statusFor(p.goldM - 0.5, L), `pas doré ${L} m`).not.toBe('gold');
+      expect(statusFor(p.pinkM, L), `rose ${L} m`).not.toBeNull();
+      expect(statusFor(p.pinkM - 0.5, L), `pas rose ${L} m`).toBeNull();
+    }
+  });
+  it('rue longue : le rose vient du plancher de 300 m', () => {
+    expect(streetPaliers(2000)).toMatchObject({ pinkM: 300, pinkByMeters: true });
+    expect(streetPaliers(310).pinkByMeters).toBe(false);
+  });
+  it('parc : mêmes seuils que parkStatus', () => {
+    const p = parkPaliers(2900);
+    expect(parkStatus(p.goldM / 2900)).toBe('gold');
+    expect(parkStatus((p.goldM - 1) / 2900)).toBe('pink');
+    expect(parkStatus((p.pinkM - 1) / 2900)).toBeNull();
+  });
+  it('prochain palier', () => {
+    const p = streetPaliers(310);
+    expect(nextPalier(240, 'pink', p)!.to).toBe('gold');
+    expect(Math.round(nextPalier(240, 'pink', p)!.leftM)).toBe(51);
+    expect(nextPalier(50, null, p)).toEqual({ to: 'pink', leftM: p.pinkM - 50 });
+    expect(nextPalier(310, 'gold', p)).toBeNull();
+  });
+});
+

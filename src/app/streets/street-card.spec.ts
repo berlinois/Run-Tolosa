@@ -21,8 +21,9 @@ describe('StreetCard', () => {
     const el = fixture.nativeElement as HTMLElement;
     const tiles = [...el.querySelectorAll('.tile')].map((t) => t.textContent!.replace(/\s+/g, ' ').trim());
     expect(tiles).toEqual(['55 %meilleure marche', '3👣 passages', '26 nov.🕒 dernière fois']); // 240 / 440 m
-    expect(el.querySelectorAll('.pieces i').length).toBe(3);
-    expect(el.querySelectorAll('.pieces i.on').length).toBe(2);
-    expect(text).toContain('2 / 3 tronçons');
+    expect(text).not.toContain('tronçon'); // retirés le 15/12/2026 : de la technique
+    // 440 m : doré quand il manque au plus 10 m + 3 % (≈ 416,8 m) → encore 177 m depuis 240 m.
+    expect(text).toContain('🎯 encore 177 m');
+    expect(text).toContain("l'or");
   });
 });

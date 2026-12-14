@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { StreetSelection } from './street-selection';
+import { streetPaliers, type Paliers } from './matcher';
+import { PalierBar } from './palier-bar';
 
 /** Carte compacte en bas de l'écran : stats de la rue sélectionnée. */
 @Component({
   selector: 'app-street-card',
+  imports: [PalierBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let s = selection();
@@ -36,12 +39,9 @@ import type { StreetSelection } from './street-selection';
         <div class="tile"><b>{{ s.passages }}</b><span>👣 passage{{ s.passages > 1 ? 's' : '' }}</span></div>
         <div class="tile"><b>{{ s.lastAt ? date(s.lastAt) : '–' }}</b><span>🕒 dernière fois</span></div>
       </div>
-      <div class="pieces" [class]="tone(s)" [attr.aria-label]="s.segmentsDone + ' tronçons parcourus sur ' + s.segmentIds.length">
-        @for (on of pieces(s); track $index) {
-          <i [class.on]="on"></i>
-        }
-        <small>{{ s.segmentsDone }} / {{ s.segmentIds.length }} tronçon{{ s.segmentIds.length > 1 ? 's' : '' }}</small>
-      </div>
+      <!-- Paliers rose / doré de la rue (pas pour une allée : elle compte avec tout son parc). -->
+      <app-palier-bar [doneM]="s.bestM" [lengthM]="s.lengthM" [status]="s.status"
+        [paliers]="s.allee ? null : paliers(s)" [tone]="s.allee ? 'park' : null" note="🌳 Compte pour tout le parc" />
       @if (removedCount(); as n) {
         <div class="removed">🚧 {{ n }} tronçon{{ n > 1 ? 's' : '' }} retiré{{ n > 1 ? 's' : '' }} de cette rue</div>
       }
@@ -71,12 +71,6 @@ import type { StreetSelection } from './street-selection';
     .gold .main { background: #FFF4CC; color: #6b4e00; }
     .pink .main { background: #FDE3EE; color: #8e2f55; }
     .park .main { background: #E3F1E4; color: #1b5e20; }
-    .pieces { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
-    .pieces i { flex: 1 1 0; max-width: 22px; min-width: 2px; height: 8px; border-radius: 4px; background: #eceff1; }
-    .pieces.gold i.on { background: #F2B705; }
-    .pieces.pink i.on { background: #EC6A9C; }
-    .pieces.park i.on { background: #2E7D32; }
-    .pieces small { margin-left: 4px; font-size: 13px; white-space: nowrap; }
     small { font-weight: 400; color: #78909c; }
   `,
 })
@@ -96,9 +90,8 @@ export class StreetCard {
   protected tone(s: StreetSelection): string {
     return s.allee ? 'park' : (s.status ?? 'none');
   }
-  /** Un tronçon par petite barre : les parcourus d'abord, colorés. */
-  protected pieces(s: StreetSelection): boolean[] {
-    return s.segmentIds.map((_, i) => i < s.segmentsDone);
+  protected paliers(s: StreetSelection): Paliers {
+    return streetPaliers(s.lengthM);
   }
   protected date(t: number): string {
     const d = new Date(t);

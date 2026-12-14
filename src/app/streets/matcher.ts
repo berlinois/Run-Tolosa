@@ -23,6 +23,32 @@ export const GOLD_MIN_RATIO = 0.5;
 
 export type StreetStatus = 'gold' | 'pink';
 
+/**
+ * Paliers d'une voie : mètres à atteindre pour le rose et pour le doré. Une seule source pour la
+ * barre à paliers des fiches rue et parc (15/12/2026) ; tirés des mêmes constantes que
+ * `statusFor` / `parkStatus` (cohérence vérifiée par street-counts.spec).
+ */
+export interface Paliers {
+  pinkM: number;
+  goldM: number;
+  /** Le rose vient du plancher de 300 m (longue rue), pas des 30 %. */
+  pinkByMeters: boolean;
+}
+
+/** Paliers d'une rue : rose à 30 % ou 300 m (le premier atteint), doré quand il manque au plus 10 m + 3 %, et au moins la moitié. */
+export function streetPaliers(lengthM: number): Paliers {
+  const byRatio = PINK_MIN_RATIO * lengthM;
+  const goldM = Math.max(GOLD_MIN_RATIO * lengthM, lengthM - GOLD_BASE_TOLERANCE_M - GOLD_TOLERANCE_RATIO * lengthM);
+  return { pinkM: Math.min(byRatio, PINK_MIN_METERS), goldM, pinkByMeters: PINK_MIN_METERS < byRatio };
+}
+
+/** Prochain palier à atteindre et mètres qui manquent ; null quand c'est doré. */
+export function nextPalier(doneM: number, status: StreetStatus | null, p: Paliers): { to: StreetStatus; leftM: number } | null {
+  if (status === 'gold') return null;
+  const to: StreetStatus = status === 'pink' ? 'gold' : 'pink';
+  return { to, leftM: Math.max(0, (to === 'gold' ? p.goldM : p.pinkM) - doneM) };
+}
+
 /** Statut d'une rue de `lengthM` mètres dont on a parcouru `coveredM` mètres en une marche. */
 export function statusFor(coveredM: number, lengthM: number): StreetStatus | null {
   if (lengthM <= 0 || coveredM <= 0) return null;
