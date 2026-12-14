@@ -14,11 +14,7 @@ import { PalierBar } from './palier-bar';
       <div class="head">
         <div class="title">
           <strong>{{ s.name }}</strong>
-          @if (s.allee) {
-            <span class="badge park">Allée de parc</span>
-          } @else {
-            <span class="badge" [class.gold]="s.status === 'gold'" [class.todo]="!s.status">{{ s.status === 'gold' ? 'Validée' : s.status ? 'En cours' : 'À découvrir' }}</span>
-          }
+          <span class="badge" [class.gold]="s.status === 'gold'" [class.todo]="!s.status">{{ s.status === 'gold' ? 'Validée' : s.status ? 'En cours' : 'À découvrir' }}</span>
         </div>
         @if (removable()) {
           <!-- Retirer des tronçons (voie fermée par une barrière, parking privé…). -->
@@ -35,13 +31,12 @@ import { PalierBar } from './palier-bar';
       }
       <!-- 15/12/2026 : version « tuiles », comme la fiche quartier. -->
       <div class="tiles" [class]="tone(s)">
-        <div class="tile main"><b>{{ pct(s.bestM / s.lengthM) }}</b><span>{{ s.allee ? 'toutes marches' : 'meilleure marche' }}</span></div>
+        <div class="tile main"><b>{{ pct(s.bestM / s.lengthM) }}</b><span>meilleure marche</span></div>
         <div class="tile"><b>{{ s.passages }}</b><span>👣 passage{{ s.passages > 1 ? 's' : '' }}</span></div>
         <div class="tile"><b>{{ s.lastAt ? date(s.lastAt) : '–' }}</b><span>🕒 dernière fois</span></div>
       </div>
-      <!-- Paliers rose / doré de la rue (pas pour une allée : elle compte avec tout son parc). -->
-      <app-palier-bar [doneM]="s.bestM" [lengthM]="s.lengthM" [status]="s.status"
-        [paliers]="s.allee ? null : paliers(s)" [tone]="s.allee ? 'park' : null" note="🌳 Compte pour tout le parc" />
+      <!-- Paliers rose / doré de la rue. -->
+      <app-palier-bar [doneM]="s.bestM" [lengthM]="s.lengthM" [status]="s.status" [paliers]="paliers(s)" />
       @if (removedCount(); as n) {
         <div class="removed">🚧 {{ n }} tronçon{{ n > 1 ? 's' : '' }} retiré{{ n > 1 ? 's' : '' }} de cette rue</div>
       }
@@ -59,7 +54,6 @@ import { PalierBar } from './palier-bar';
     .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #EC6A9C; color: #fff; }
     .badge.gold { background: #F2B705; color: #3e2c00; }
     .badge.todo { background: #B0BEC5; color: #263238; }
-    .badge.park { background: #2E7D32; color: #fff; }
     .trim { width: 34px; height: 34px; margin-top: -4px; border: 0; border-radius: 50%; background: #ECEFF1; color: #C62828; display: grid; place-items: center; flex: none; }
     .removed { margin-top: 8px; font-size: 12px; color: #78909c; }
     .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
@@ -70,7 +64,6 @@ import { PalierBar } from './palier-bar';
     .tile span { font-size: 11px; }
     .gold .main { background: #FFF4CC; color: #6b4e00; }
     .pink .main { background: #FDE3EE; color: #8e2f55; }
-    .park .main { background: #E3F1E4; color: #1b5e20; }
     small { font-weight: 400; color: #78909c; }
   `,
 })
@@ -86,9 +79,9 @@ export class StreetCard {
   protected pct(r: number): string {
     return `${Math.round(Math.min(1, r) * 100)} %`;
   }
-  /** Couleur des tuiles et des tronçons : celle de la rue (vert pour une allée de parc). */
+  /** Couleur de la première tuile : celle de la rue. */
   protected tone(s: StreetSelection): string {
-    return s.allee ? 'park' : (s.status ?? 'none');
+    return s.status ?? 'none';
   }
   protected paliers(s: StreetSelection): Paliers {
     return streetPaliers(s.lengthM);

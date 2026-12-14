@@ -16,10 +16,8 @@ import { nextPalier, type Paliers, type StreetStatus } from './matcher';
       <!-- Le % reste dans la fiche aux deux bouts ; la flèche, elle, pointe la vraie position. -->
       <span class="now" [style.left.%]="v.labelAt">{{ v.pctLabel }}</span>
       <i class="caret" [style.left.%]="v.pct"></i>
-      @if (paliers(); as p) {
-        <i class="mk pink" [style.left.%]="v.pinkAt"></i><span class="ml" [style.left.%]="v.pinkAt">{{ v.pinkLabel }}</span>
-        <i class="mk gold" [style.left.%]="v.goldAt"></i><span class="ml" [style.left.%]="v.goldAt">{{ v.goldLabel }}</span>
-      }
+      <i class="mk pink" [style.left.%]="v.pinkAt"></i><span class="ml" [style.left.%]="v.pinkAt">{{ v.pinkLabel }}</span>
+      <i class="mk gold" [style.left.%]="v.goldAt"></i><span class="ml" [style.left.%]="v.goldAt">{{ v.goldLabel }}</span>
     </div>
     <p class="goal">
       @if (v.next; as n) {
@@ -27,8 +25,6 @@ import { nextPalier, type Paliers, type StreetStatus } from './matcher';
         <i class="dot" [class]="n.to"></i> <small>{{ n.to === 'gold' ? "l'or" : 'rose' }}</small>
       } @else if (status() === 'gold') {
         ✓ <small>Validé{{ feminine() ? 'e' : '' }}</small>
-      } @else if (note(); as t) {
-        <small>{{ t }}</small>
       }
     </p>
   `,
@@ -36,11 +32,11 @@ import { nextPalier, type Paliers, type StreetStatus } from './matcher';
     :host { display: block; }
     .pal { position: relative; margin-top: 26px; height: 10px; border-radius: 5px; background: #eceff1; }
     .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: #B0BEC5; }
-    .pink .fill { background: #EC6A9C; } .gold .fill { background: #F2B705; } .park .fill { background: #43A047; }
+    .pink .fill { background: #EC6A9C; } .gold .fill { background: #F2B705; }
     .now { position: absolute; top: -21px; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; color: #455a64; }
     .caret { position: absolute; top: -6px; margin-left: -4px; border: 4px solid transparent; border-top-color: #455a64; }
-    .pink .now { color: #8e2f55; } .gold .now { color: #6b4e00; } .park .now { color: #1b5e20; }
-    .pink .caret { border-top-color: #8e2f55; } .gold .caret { border-top-color: #6b4e00; } .park .caret { border-top-color: #1b5e20; }
+    .pink .now { color: #8e2f55; } .gold .now { color: #6b4e00; }
+    .pink .caret { border-top-color: #8e2f55; } .gold .caret { border-top-color: #6b4e00; }
     .mk { position: absolute; top: -3px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%);
       box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 1px #0003; }
     .mk.pink { background: #EC6A9C; } .mk.gold { background: #F2B705; }
@@ -55,29 +51,24 @@ export class PalierBar {
   readonly doneM = input.required<number>();
   readonly lengthM = input.required<number>();
   readonly status = input<StreetStatus | null>(null);
-  /** Paliers de la voie ; null : pas de paliers (allée de parc, jugée avec tout le parc). */
-  readonly paliers = input<Paliers | null>(null);
-  /** Couleur de la barre forcée (« park » pour une allée). */
-  readonly tone = input<string | null>(null);
+  readonly paliers = input.required<Paliers>();
   /** « Validée » (rue) ou « Validé » (parc). */
   readonly feminine = input(true);
-  /** Phrase quand il n'y a pas de paliers. */
-  readonly note = input<string | null>(null);
 
   protected readonly view = computed(() => {
     const L = this.lengthM(), done = Math.min(this.doneM(), L), p = this.paliers();
     const at = (v: number) => (L > 0 ? Math.min(100, (v / L) * 100) : 0);
     const pct = at(done);
     return {
-      tone: this.tone() ?? this.status() ?? 'none',
+      tone: this.status() ?? 'none',
       pct,
       pctLabel: `${Math.round(pct)} %`,
       labelAt: Math.min(92, Math.max(8, pct)),
-      pinkAt: p ? at(p.pinkM) : 0,
-      goldAt: p ? at(p.goldM) : 0,
-      pinkLabel: p ? (p.pinkByMeters ? this.m(p.pinkM) : `${Math.round(at(p.pinkM))} %`) : '',
-      goldLabel: p ? `${Math.round(at(p.goldM))} %` : '',
-      next: p ? nextPalier(done, this.status(), p) : null,
+      pinkAt: at(p.pinkM),
+      goldAt: at(p.goldM),
+      pinkLabel: p.pinkByMeters ? this.m(p.pinkM) : `${Math.round(at(p.pinkM))} %`,
+      goldLabel: `${Math.round(at(p.goldM))} %`,
+      next: nextPalier(done, this.status(), p),
     };
   });
 

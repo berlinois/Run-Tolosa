@@ -1,17 +1,13 @@
 import { countsOnMap } from './street-counts';
-import type { Feature, LineString, MultiLineString } from 'geojson';
-import { shortBigDistrict } from './big-district-names';
 import type { CoverageContext } from './coverage.store';
-import { coveredParts } from './matcher';
-import { maskShare, unionMask } from './street-coverage';
-import { mergeLines, selectStreet, type StreetSelection } from './street-selection';
+import { selectStreet, type StreetSelection } from './street-selection';
 
 /**
  * Tap sur la carte (validé le 03/12/2026, sans mode depuis le 14/12/2026) : un tap montre
  * N'IMPORTE QUELLE voie qui compte du référentiel, même jamais parcourue, pour voir où elle
  * commence et où elle finit :
  *  - une rue : sa fiche et son halo, qu'elle soit rose, dorée ou pas encore faite ;
- *  - une allée de parc : l'allée elle-même (pas tout le parc), avec ce qui en a été fait.
+ *  - une allée de parc : son parc (15/12/2026), puisqu'une allée prend la couleur de tout le parc.
  * Une voie qui ne compte pas (trottoir, terrain fermé, petit chemin, tronçon retiré) est ignorée.
  */
 
@@ -38,11 +34,14 @@ function distToLine(p: [number, number], line: readonly [number, number][]): num
  * chemin qui ne compte pas ne masque jamais la rue voisine. Les tronçons retirés à la main sont
  * des voies qui ne comptent pas dans l'index (CoverageStore) : ignorés eux aussi.
  */
-export function pickStreet(
+/** Ce que le tap a trouvé : une rue (sa fiche), ou le parc d'une allée (son id). */
+export type PickedWay = { street: StreetSelection } | { park: string };
+
+export function pickWay(
   ctx: CoverageContext,
   at: [number, number],
   radiusM: number,
-): StreetSelection | null {
+): PickedWay | null {
   const dLon = radiusM / M_PER_DEG_LON, dLat = radiusM / M_PER_DEG_LAT;
   let best: { id: string; d: number } | null = null;
   for (const s of ctx.streets.segments) {
@@ -55,77 +54,10 @@ export function pickStreet(
     if (d <= radiusM && (!best || d < best.d)) best = { id: s.id, d };
   }
   if (!best) return null;
-  return ctx.index.streets[ctx.index.streetOf.get(best.id)!].park ? selectAllee(best.id, ctx) : selectStreet(best.id, ctx);
+  // Une allée est jugée avec tout son parc (15/12/2026) : le tap ouvre le parc, pas l'allée seule.
+  const park = ctx.index.streets[ctx.index.streetOf.get(best.id)!].park;
+  if (park) return { park };
+  const street = selectStreet(best.id, ctx);
+  return street ? { street } : null;
 }
 
-/**
- * Une allée de parc : ses tronçons de même nom qui se touchent ; sans nom, ceux qui se suivent
- * (extrémité partagée par eux deux seulement), comme pour un chemin hors parc. Ce qui en a été
- * fait = le cumul de toutes les marches (règle des parcs).
- */
-export function selectAllee(segmentId: string, ctx: CoverageContext): StreetSelection | null {
-  const streetIdx = ctx.index.streetOf.get(segmentId);
-  const first = ctx.streets.byId.get(segmentId);
-  if (streetIdx === undefined || !first) return null;
-  const park = ctx.index.streets[streetIdx];
-  const segs = park.segmentIds.map((id) => ctx.streets.byId.get(id)!).filter(Boolean);
-  const key = (p: [number, number]) => `${p[0]},${p[1]}`;
-  // Nombre de tronçons (du référentiel entier) à chaque extrémité.
-  const ends = new Set(segs.flatMap((s) => [key(s.coords[0]), key(s.coords[s.coords.length - 1])]));
-  const degree = new Map<string, number>();
-  for (const s of ctx.streets.segments) {
-    for (const k of [key(s.coords[0]), key(s.coords[s.coords.length - 1])]) if (ends.has(k)) degree.set(k, (degree.get(k) ?? 0) + 1);
-  }
-  const byEnd = new Map<string, typeof segs>();
-  for (const s of segs) {
-    if (s.name !== first.name) continue;
-    for (const k of [key(s.coords[0]), key(s.coords[s.coords.length - 1])]) (byEnd.get(k) ?? byEnd.set(k, []).get(k)!).push(s);
-  }
-  const picked = new Set([first]);
-  const todo = [first];
-  while (todo.length) {
-    const s = todo.pop()!;
-    for (const k of [key(s.coords[0]), key(s.coords[s.coords.length - 1])]) {
-      if (!first.name && degree.get(k) !== 2) continue;
-      for (const o of byEnd.get(k) ?? []) if (!picked.has(o)) { picked.add(o); todo.push(o); }
-    }
-  }
-  const list = [...picked];
-  // Couleur des parties faites : celle du parc (rien tant que le parc n'est pas rose).
-  const parkStatus = ctx.byStreet.get(streetIdx)?.status ?? null;
-  const parts: Feature<LineString>[] = [];
-  let doneM = 0, segmentsDone = 0, passages = 0, lastAt: number | null = null;
-  const walkIds = new Set<string>();
-  for (const s of list) {
-    const walks = ctx.raw.segments[s.id];
-    if (!walks || !Object.keys(walks).length) continue;
-    segmentsDone++;
-    for (const w of Object.keys(walks)) walkIds.add(w);
-    const mask = unionMask(walks);
-    doneM += maskShare(mask) * s.lengthM;
-    for (const line of coveredParts(s.coords, mask)) {
-      if (parkStatus && line.length > 1) parts.push({ type: 'Feature', properties: { status: parkStatus }, geometry: { type: 'LineString', coordinates: line } });
-    }
-  }
-  for (const w of walkIds) {
-    const t = ctx.raw.walkDates[w];
-    if (t && (lastAt === null || t > lastAt)) lastAt = t;
-  }
-  passages = walkIds.size;
-  const lengthM = list.reduce((a, s) => a + s.lengthM, 0);
-  const halo: Feature<MultiLineString> = { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: mergeLines(list.map((s) => s.coords)) } };
-  return {
-    name: first.name || 'Allée sans nom',
-    district: [park.name, shortBigDistrict(first.district)].filter(Boolean).join(' · '),
-    status: null,
-    segmentIds: list.map((s) => s.id),
-    lengthM,
-    bestM: doneM,
-    segmentsDone,
-    passages,
-    lastAt,
-    halo,
-    parts: { type: 'FeatureCollection', features: parts },
-    allee: true,
-  };
-}

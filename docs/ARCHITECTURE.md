@@ -219,7 +219,7 @@ src/app/
     street-coverage.ts     statut et stats par rue               ✅
     street-selection.ts    rue entière, stats, parties faites    ✅
     street-card.ts         carte « détail d'une rue »            ✅
-    street-pick.ts         tap : voie qui compte sous le doigt, ou allée de parc 🧪
+    street-pick.ts         tap : rue qui compte sous le doigt, ou le parc d'une allée 🧪
     street-counts.ts       fonctions racines des compteurs (voie, rue, statut, totaux) 🧪
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
@@ -296,7 +296,7 @@ scripts/
 
 Ces « rues » de parc sont exclues de tout ce qui compte des rues : compteurs du récap (comptés à part dans `WalkRecap.parks`), % des quartiers (`district-stats.ts`), part de Toulouse, records et stats rigolotes, noms écrits sur la carte. Dans « Revivre la marche », elles ont leurs propres compteurs (`ReplayPlan.parkCounts`, montrés seulement s'ils valent au moins 1) et s'allument au dernier passage de la trace dans le parc.
 
-`parks/park-progress.ts` calcule la même chose pour la fiche du parc et le mode Parcs (masque cumulé, somme des mètres faits / longueur des allées, `parkStatus`). Le parc est teinté en vert dès qu'il est rose ou doré.
+Les mètres faits d'un parc ont **une seule source** depuis le 15/12/2026 : `cumulativeDoneM` (`street-coverage.ts`), appelée par `computeStreetCoverage` pour l'entrée « parc » de l'index. `parksProgress` (`parks/park-progress.ts`) **lit** cette entrée (longueur, mètres faits, statut, passages, dernière date, tronçons) pour la fiche du parc, ses étiquettes et le mode Parcs ; avant, il refaisait le calcul à part, sur les allées de `parcs.geojson`, sans retirer les tronçons retirés à la main. `parkPaths` dessine les allées de cette même entrée. Le parc est teinté en vert dès qu'il est rose ou doré.
 
 Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées aux Argoulets) se fait en plusieurs sorties.
 
@@ -359,7 +359,7 @@ La légende a disparu le 14/12/2026. À sa place, `CornerStats` (`stats/corner-s
 
 `streets/street-counts.ts` est la seule source des règles de comptage (14/12/2026). Personne d'autre ne teste `minor`, `park` ou `name` pour compter, ni ne compare deux statuts à la main.
 
-- `countsOnMap` : la voie compte sur la carte (colorée, touchable, Focus) : rue, chemin d'au moins 50 m ou allée de parc. Utilisée par `computeStreetCoverage`, `fillGaps`, `pickStreet`, `focusTargetAt`, `streetPieces`.
+- `countsOnMap` : la voie compte sur la carte (colorée, touchable, Focus) : rue, chemin d'au moins 50 m ou allée de parc. Utilisée par `computeStreetCoverage`, `fillGaps`, `pickWay`, `focusTargetAt`, `streetPieces`.
 - `isRoadWay` : voie de la ville hors parc, nommée ou non ; ses mètres comptent dans les km (`districtStats`, « À faire »).
 - `isStreet` : une **rue** des compteurs, soit une voie de la ville avec un nom. Utilisée par tous les compteurs de rues, les noms écrits sur les rues, le quartier principal et les rues citées du récap.
 - `statusChange` (rien → rose `np`, rien → doré `ng`, rose → doré `pg`) et `changesBetween` (rues et parcs qui changent entre deux couvertures) : récap, animation « Revivre », 7 jours.
@@ -373,7 +373,7 @@ Les compteurs d'un récap viennent tous de `recapCounts` (`recap-builder.ts`), a
 
 Il n'y a plus de mode Rues (retiré le 14/12/2026) : hors mode Parcs et hors trésor, tout tap passe par `pickStreet` (`streets/street-pick.ts`), qui cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant (4 m au moins). Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
 
-- Seule une voie **qui compte** est prise : une rue non `minor`, ou une allée de parc. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo bleu, fiche et `status` null (« À découvrir »). Une allée donne `selectAllee` : les tronçons du parc de même nom qui se touchent, ou, sans nom, ceux qui se suivent (extrémité partagée par eux deux seulement). Ses mètres faits sont le cumul des marches (`unionMask`), et ses parties faites prennent la couleur du parc.
+- Seule une voie **qui compte** est prise : une rue non `minor`, ou une allée de parc. `pickWay` renvoie `{ street }` ou `{ park }`. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo bleu, fiche et `status` null (« À découvrir »). Une allée donne **son parc** (15/12/2026) : `map.ts` appelle `selectPark`, comme un tap en mode Parcs (fiche du parc, allées vert / gris, cadrage sur tout le parc ; pas de recadrage si ce parc est déjà ouvert). La sélection « allée seule » (`selectAllee`) a disparu : une allée prend la couleur de tout le parc, son % seul n'avait pas de sens.
 - Sinon `null` : la fiche ouverte se ferme, sans aucun message.
 - En mode Parcs, le tap ouvre la fiche du parc touché.
 
@@ -383,7 +383,7 @@ Depuis la fiche d'une rue (bouton barrière, pas sur une allée, `StreetCard.rem
 
 Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `trim-ends` et `trim-labels` (longueur). Pendant ce mode, un tap ne fait que choisir ou enlever un tronçon (`trimSel`), le coin des stats et les boutons ronds sont masqués (`:host(.trimming)`), et le retour Android annule.
 
-`RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickStreet` ne prend jamais une voie `minor`, donc ne les voit plus. Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
+`RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickWay` ne prend jamais une voie `minor`, donc ne les voit plus. Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
 
 **Export / import** : `ExportPlugin` met `removed-segments.json` dans le zip. À l'import, `WalkZipImporter` le dépose en `removed-segments.import.json`, et `RemovedStore.mergeImport` (à l'import et au démarrage) ajoute les tronçons dont aucun tronçon OSM n'est déjà retiré sur le téléphone : rien n'est remis ni écrasé.
 
@@ -410,7 +410,7 @@ Menu « ⋯ » › Mesures de vitesse : les mesures en texte (version, appareil,
 
 La fiche d'une rue (`street-card.ts`) a la même présentation depuis le 15/12/2026 : trois tuiles (%, passages, dernière fois), la première à la couleur de la rue (`tone`), puis la barre à paliers. La fiche d'un parc (`park-card.ts`) suit le même modèle (%, km faits, km d'allées).
 
-**Barre à paliers** (`streets/palier-bar.ts`), commune aux deux fiches : la part faite, une pastille rose et une dorée aux paliers, le % au-dessus (gardé dans la fiche aux deux bouts, la flèche pointe la vraie position), puis « 🎯 encore X m » vers le prochain palier, ou « ✓ Validée ». Les paliers viennent de `streetPaliers(lengthM)` (`matcher.ts` : rose à 30 % ou 300 m, doré quand il manque au plus 10 m + 3 % et au moins la moitié) et de `parkPaliers(pathM)` (`street-coverage.ts` : 30 % et 80 %), tirés des mêmes constantes que `statusFor` et `parkStatus` ; `nextPalier` donne le reste. `street-counts.spec` vérifie que chaque palier tombe exactement là où la couleur change. Une allée de parc n'a pas de paliers : elle compte avec tout son parc.
+**Barre à paliers** (`streets/palier-bar.ts`), commune aux deux fiches : la part faite, une pastille rose et une dorée aux paliers, le % au-dessus (gardé dans la fiche aux deux bouts, la flèche pointe la vraie position), puis « 🎯 encore X m » vers le prochain palier, ou « ✓ Validée ». Les paliers viennent de `streetPaliers(lengthM)` (`matcher.ts` : rose à 30 % ou 300 m, doré quand il manque au plus 10 m + 3 % et au moins la moitié) et de `parkPaliers(pathM)` (`street-coverage.ts` : 30 % et 80 %), tirés des mêmes constantes que `statusFor` et `parkStatus` ; `nextPalier` donne le reste. `street-counts.spec` vérifie que chaque palier tombe exactement là où la couleur change.
 
 La carte de stats d'un quartier (`district-card.ts`, version « tuiles » du 14/12/2026 : trois tuiles dorées / roses / à faire, puis une ligne d'icônes et les trésors en pastilles) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
 

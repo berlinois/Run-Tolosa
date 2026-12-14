@@ -2,7 +2,9 @@ import type { CoverageContext } from './coverage.store';
 import { removedKey, streetPieces } from './removed';
 import { buildStreetIndex, STREET_INDEX_DEFAULTS } from './street-index';
 import { computeStreetCoverage, type RawCoverage } from './street-coverage';
-import { pickStreet } from './street-pick';
+import { pickWay } from './street-pick';
+
+const pickStreet = (...a: Parameters<typeof pickWay>) => { const h = pickWay(...a); return h && 'street' in h ? h.street : null; };
 import type { StreetSegment, Streets } from './streets';
 
 const M_LON = 1 / 80_500; // 1 m en longitude (Toulouse)

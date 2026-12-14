@@ -33,7 +33,7 @@ import { CornerStats } from '../stats/corner-stats';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
-import { pickStreet } from '../streets/street-pick';
+import { pickWay } from '../streets/street-pick';
 import { streetPieces, type StreetPiece } from '../streets/removed';
 import { RemovedStore } from '../streets/removed.store';
 import { PerfStore } from '../core/perf.store';
@@ -41,7 +41,7 @@ import { FOCUS_MIN_ZOOM, FOCUS_START, farEnd, focusTargetAt, stepFocus, type Foc
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
 import { ParkCard } from '../parks/park-card';
-import { parkPaths, parkProgress, type ParkFeature, type ParkProgress } from '../parks/park-progress';
+import { parkPaths, parksProgress, type ParkFeature, type ParkProgress } from '../parks/park-progress';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TreasureUiService } from '../treasures/treasure-ui.service';
 import { TreasureCard } from '../treasures/treasure-card';
@@ -164,7 +164,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
     </button>
 
     @if (selection(); as sel) {
-      <app-street-card [selection]="sel" [removable]="!sel.allee" [removedCount]="selectionRemoved()" (remove)="startTrim()" (closed)="selection.set(null)" />
+      <app-street-card [selection]="sel" [removable]="true" [removedCount]="selectionRemoved()" (remove)="startTrim()" (closed)="selection.set(null)" />
     }
     @if (trim(); as t) {
       <!-- Retirer des tronçons : un tap choisit un tronçon, un autre l'enlève du choix. -->
@@ -361,13 +361,10 @@ export class MapView implements OnDestroy {
   /** Parcs (parcs.geojson) et parc sélectionné (id). */
   private readonly parks = signal<ParkFeature[]>([]);
   protected readonly parkSelection = signal<string | null>(null);
-  /** Avancement de chaque parc, toutes marches cumulées. */
+  /** Avancement de chaque parc, toutes marches cumulées : lu dans la couverture (une seule source). */
   private readonly parkProgress = computed(() => {
     const ctx = this.coverage.context();
-    const out = new Map<string, ParkProgress>();
-    if (!ctx) return out;
-    for (const f of this.parks()) out.set(f.properties.id, parkProgress(f.properties, ctx.raw, ctx.streets));
-    return out;
+    return ctx ? parksProgress(ctx.index, ctx.byStreet) : new Map<string, ParkProgress>();
   });
   protected readonly selectedPark = computed(() => {
     const id = this.parkSelection();
@@ -705,8 +702,8 @@ export class MapView implements OnDestroy {
       if (!this.styleReady()) return;
       const id = this.parkSelection();
       const ctx = this.coverage.context();
-      const park = id ? this.parks().find((f) => f.properties.id === id) : undefined;
-      this.source('park-paths')?.setData(park && ctx ? parkPaths(park.properties, ctx.raw, ctx.streets) : { type: 'FeatureCollection', features: [] });
+      const park = id ? this.parkProgress().get(id) : undefined;
+      this.source('park-paths')?.setData(park && ctx ? parkPaths(park.segmentIds, ctx.raw, ctx.streets) : { type: 'FeatureCollection', features: [] });
     });
     // Quartier sélectionné : contour en halo bleu.
     effect(() => {
@@ -1693,6 +1690,7 @@ export class MapView implements OnDestroy {
         return;
       }
     }
+    const openPark = this.parkSelection();
     this.parkSelection.set(null);
     const r = 14; // zone de tap élargie autour du trait
     const box: [[number, number], [number, number]] = [[x - r, y - r], [x + r, y + r]];
@@ -1702,7 +1700,14 @@ export class MapView implements OnDestroy {
     // toute voie, le tap ferme la fiche ouverte, sans message.
     const at = map.unproject([x, y]);
     const mPerPx = (40_075_016.686 * Math.cos((at.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
-    const sel = pickStreet(ctx, [at.lng, at.lat], Math.max(4, r * mPerPx));
+    const hit = pickWay(ctx, [at.lng, at.lat], Math.max(4, r * mPerPx));
+    // Une allée : son parc (sans recadrer si c'est déjà le parc ouvert, pour pouvoir zoomer dedans).
+    if (hit && 'park' in hit) {
+      if (hit.park !== openPark) this.selectPark(hit.park);
+      else this.parkSelection.set(openPark);
+      return;
+    }
+    const sel = hit?.street ?? null;
     this.selection.set(sel);
     if (sel) this.fitToSelection(sel.halo.geometry.coordinates, 'app-street-card', 17.5);
   }

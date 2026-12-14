@@ -172,6 +172,16 @@ export function maskShare(mask: string): number {
   return mask.length ? [...mask].filter((c) => c === '1').length / mask.length : 0;
 }
 
+/**
+ * Mètres faits sur des tronçons, TOUTES MARCHES CUMULÉES (règle des parcs). Seule source du
+ * « fait » d'un parc : sa couleur, sa fiche, ses étiquettes en découlent (via computeStreetCoverage).
+ */
+export function cumulativeDoneM(segmentIds: readonly string[], raw: RawCoverage, streets: Streets): number {
+  let doneM = 0;
+  for (const id of segmentIds) doneM += maskShare(unionMask(raw.segments[id])) * (streets.byId.get(id)?.lengthM ?? 0);
+  return doneM;
+}
+
 /** Calcule la couverture de toutes les rues touchées par au moins une marche (petits trous bouchés). */
 export function computeStreetCoverage(rawIn: RawCoverage, index: StreetIndex, streets: Streets): Map<number, StreetCoverage> {
   const raw = fillGaps(rawIn, index, streets);
@@ -189,8 +199,8 @@ export function computeStreetCoverage(rawIn: RawCoverage, index: StreetIndex, st
     const lengthM = info.lengthM;
     if (info.park) {
       // Allées d'un parc : le cumul de toutes les marches.
-      let doneM = 0, lastAt: number | null = null, bestWalkId = '', best = -1;
-      for (const id of info.segmentIds) doneM += maskShare(unionMask(raw.segments[id])) * (streets.byId.get(id)?.lengthM ?? 0);
+      let lastAt: number | null = null, bestWalkId = '', best = -1;
+      const doneM = cumulativeDoneM(info.segmentIds, raw, streets);
       for (const [walkId, m] of perWalkM) {
         if (m > best) { best = m; bestWalkId = walkId; }
         lastAt = Math.max(lastAt ?? 0, raw.walkDates[walkId] ?? 0);

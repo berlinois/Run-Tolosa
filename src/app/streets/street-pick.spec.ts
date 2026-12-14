@@ -1,7 +1,10 @@
 import type { CoverageContext } from './coverage.store';
 import { buildStreetIndex, STREET_INDEX_DEFAULTS } from './street-index';
 import { computeStreetCoverage, type RawCoverage } from './street-coverage';
-import { pickStreet } from './street-pick';
+import { pickWay } from './street-pick';
+
+/** La rue trouvée par le tap (null : rien, ou une allée de parc). */
+const pickStreet = (...a: Parameters<typeof pickWay>) => { const h = pickWay(...a); return h && 'street' in h ? h.street : null; };
 import type { StreetSegment, Streets } from './streets';
 
 /** Tronçon est-ouest de `len` mètres partant de (x, y). */
@@ -50,17 +53,8 @@ describe('tap sur la carte : voie sous le doigt', () => {
     expect(pickStreet(ctx, [1.4105, 43.6], 10)).toBeNull(); // terrain fermé
   });
 
-  it("une allée de parc : l'allée seule, pas tout le parc, avec ce qui en a été fait", () => {
-    const pick = pickStreet(ctx, [1.4205, 43.6], 10);
-    expect(pick).not.toBeNull();
-    const s = pick!;
-    expect(s.allee).toBe(true);
-    expect(s.segmentIds.sort()).toEqual(['a1', 'a2']);
-    expect(s.name).toBe('Allée Jules Guesde');
-    expect(s.district).toContain('Grand Rond');
-    expect(s.bestM).toBeCloseTo(60);
-    expect(s.passages).toBe(1);
-    expect(s.lastAt).toBe(5);
+  it("une allée de parc : tout son parc (sa couleur est celle du parc), pas l'allée seule", () => {
+    expect(pickWay(ctx, [1.4205, 43.6], 10)).toEqual({ park: 'p1' });
   });
 
   it('rien sous le doigt : rien', () => {
