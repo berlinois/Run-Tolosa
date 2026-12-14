@@ -17,3 +17,6 @@
   sans l'accord explicite de l'utilisateur : lui demander avant, il peut préférer grouper
   plusieurs changements dans une même livraison. Pour livrer : lancer le workflow
   « Android APK » sur `main` (workflow_dispatch) une fois l'accord donné.
+- **Maquettes** : générer l'image, l'ouvrir pour la vérifier (cette ouverture est visible par
+  l'utilisateur et lui sert de maquette), et **ne pas** la renvoyer en plus en fichier :
+  sinon il la voit deux fois.
