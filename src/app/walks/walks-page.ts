@@ -4,6 +4,7 @@ import type { WalkRecap } from '../recap/recap.model';
 import { RecapStore } from '../recap/recap.store';
 import { CoverageStore } from '../streets/coverage.store';
 import { totalsOf } from '../streets/street-counts';
+import { RemovedStore } from '../streets/removed.store';
 import type { Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import { TrackingStore } from '../tracking/tracking.store';
@@ -230,7 +231,9 @@ export class WalksPage {
   protected readonly toDelete = signal<Row | null>(null);
   protected readonly backfilling = signal(false);
   private readonly detailTrace = signal<[number, number][]>([]);
-  private backfilled = false;
+  /** Empreinte des tronçons retirés au dernier rattrapage (null : pas encore fait). */
+  private backfilled: string | null = null;
+  private readonly removed = inject(RemovedStore);
 
   protected readonly rows = computed<Row[]>(() => {
     const recapOf = new Map(this.recaps.all().map((r) => [r.walkId, r]));
@@ -280,10 +283,12 @@ export class WalksPage {
   });
 
   constructor() {
-    // À la première ouverture : récaps des anciennes marches, calculés une seule fois.
+    // À l'ouverture : récaps des anciennes marches, calculés une seule fois, et compteurs recalculés
+    // si des tronçons ont été retirés ou remis depuis le dernier calcul (empreinte removed.key).
     effect(() => {
-      if (!this.ui.pageOpen() || this.backfilled) return;
-      this.backfilled = true;
+      const key = this.removed.key();
+      if (!this.ui.pageOpen() || this.backfilled === key) return;
+      this.backfilled = key;
       void this.recaps.load();
       this.backfilling.set(true);
       void this.coverage.backfillRecaps(this.tracking.walks()).finally(() => this.backfilling.set(false));

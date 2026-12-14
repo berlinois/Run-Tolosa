@@ -366,7 +366,7 @@ La légende a disparu le 14/12/2026. À sa place, `CornerStats` (`stats/corner-s
 - `totalsOf` (rues, dorées, roses, parcs, parcs faits) et `streetShare` (part de 0 à 1) : bloc Toulouse, total de Mes marches, part de Toulouse du récap.
 - `rawUntil` : couverture réduite aux marches finies avant une date.
 
-Les compteurs d'un récap viennent tous de `recapCounts` (`recap-builder.ts`), avec `countV = COUNT_VERSION` (2). `CoverageStore.backfillRecaps` rejoue les marches dans l'ordre, et recalcule les compteurs des récaps d'une ancienne règle (`countV` absent : toutes les voies comptées, part de Toulouse en mètres), sans toucher à leur stat rigolote ni à leur record.
+Les compteurs d'un récap viennent tous de `recapCounts` (`recap-builder.ts`), avec `countV = COUNT_VERSION` (2). `CoverageStore.backfillRecaps` rejoue les marches dans l'ordre, et recalcule les compteurs des récaps d'une ancienne règle (`countV` absent : toutes les voies comptées, part de Toulouse en mètres), sans toucher à leur stat rigolote ni à leur record. Même chose quand la liste des tronçons retirés change : chaque récap garde l'empreinte de cette liste au moment du calcul (`removedKey`, dans `removed.ts` ; `RemovedStore.key`), et Mes marches relance le rattrapage à son ouverture si l'empreinte a changé. Le rejeu s'arrête à la dernière marche à traiter et réutilise l'état d'après une marche comme état d'avant la suivante : une couverture par marche, environ 16 ms chacune sur PC.
 
 ### Tap sur une voie
 

@@ -1,5 +1,5 @@
 import type { CoverageContext } from './coverage.store';
-import { streetPieces } from './removed';
+import { removedKey, streetPieces } from './removed';
 import { buildStreetIndex, STREET_INDEX_DEFAULTS } from './street-index';
 import { computeStreetCoverage, type RawCoverage } from './street-coverage';
 import { pickStreet } from './street-pick';
@@ -46,5 +46,14 @@ describe('tronçons retirés : découpage', () => {
     expect(pickStreet(build(), p(20, 2), 10)?.name).toBe('Rue M');
     expect(pickStreet(build(['m1']), p(20, 2), 10)).toBeNull();
     expect(pickStreet(build(['m1']), p(60, 2), 10)?.segmentIds).not.toContain('m1');
+  });
+});
+
+describe('tronçons retirés : empreinte', () => {
+  it("ne dépend pas de l'ordre, change avec la liste, vide = ''", () => {
+    expect(removedKey(new Set())).toBe('');
+    expect(removedKey(new Set(['w1:0', 'w2:0']))).toBe(removedKey(new Set(['w2:0', 'w1:0'])));
+    expect(removedKey(new Set(['w1:0', 'w2:0']))).not.toBe(removedKey(new Set(['w1:0'])));
+    expect(removedKey(new Set(['w1:0', 'w2:0']))).not.toBe(removedKey(new Set(['w1:0w2:0'])));
   });
 });

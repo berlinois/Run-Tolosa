@@ -72,6 +72,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - en bas, **Annuler** ou **Retirer N tronçons**
     - un tronçon retiré disparaît partout : ni doré, ni rose, ni gris dans « À faire », plus touchable sur la carte, et ses mètres déjà marchés ne comptent plus. Si toute la rue est retirée, elle disparaît complètement
     - les bouts de chemin rattachés à une rue se retirent avec elle, par le même écran
+    - 🧪 après un retrait ou un « Remettre », les **rues gagnées de chaque marche** (Mes marches) sont recalculées une fois, à la prochaine ouverture de Mes marches : leur somme reste égale aux rues dorées du bloc Toulouse (14/12/2026)
     - **« … » › Tronçons retirés** : la liste par rue (quartier, tronçons, mètres, date), **Remettre** toute la rue ou tronçon par tronçon, et **Voir sur la carte**
     - ils sont dans l'**export des données** (zip), et reviennent à l'import
   - **Petits chemins sans nom** : un chemin sans nom compte à partir de 50 m. Plus court, il est rattaché à la rue qu'il prolonge (dans son axe, à moins de 12 m de son bout), sinon il est retiré : plus d'amas jaunes autour des bouches de métro et des ponts

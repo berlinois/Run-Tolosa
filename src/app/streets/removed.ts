@@ -105,3 +105,17 @@ export function streetPieces(segmentIds: readonly string[], ctx: CoverageContext
     };
   });
 }
+
+/**
+ * Empreinte de la liste des tronçons retirés (vide = ''). Un récap garde celle du moment de
+ * son calcul : si elle a changé, ses compteurs sont recalculés (CoverageStore.backfillRecaps).
+ */
+export function removedKey(ids: ReadonlySet<string>): string {
+  if (!ids.size) return '';
+  let h = 0x811c9dc5;
+  for (const id of [...ids].sort()) {
+    for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193);
+    h = Math.imul(h ^ 44, 0x01000193); // séparateur
+  }
+  return `${ids.size}-${(h >>> 0).toString(16)}`;
+}

@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import type { RemovedPiece } from './removed';
+import { removedKey, type RemovedPiece } from './removed';
 
 const PATH = 'removed-segments.json';
 /** Déposé par l'import d'un zip (WalkZipImporter.java), fusionné puis effacé. */
@@ -12,6 +12,8 @@ export class RemovedStore {
   readonly pieces = signal<RemovedPiece[]>([]);
   /** Tous les tronçons OSM retirés. */
   readonly ids = computed<ReadonlySet<string>>(() => new Set(this.pieces().flatMap((p) => p.segmentIds)));
+  /** Empreinte de la liste (removedKey) : change à chaque retrait ou « Remettre ». */
+  readonly key = computed(() => removedKey(this.ids()));
   /** Page « Tronçons retirés » ouverte (menu « … »). */
   readonly pageOpen = signal(false);
   /** Tronçons à montrer sur la carte depuis la page de gestion. */

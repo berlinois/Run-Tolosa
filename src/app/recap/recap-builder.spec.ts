@@ -25,7 +25,7 @@ describe('buildRecap', () => {
     const r = buildRecap({
       walk: w1, points: [{ t: 0, lat: 0, lon: 0, acc: 5 }, { t: 1, lat: 1, lon: 1, acc: 5 }], before, after, streets, index,
       quartierOf: new Map([['a1', 'Guilheméry'], ['b1', 'Bonhoure'], ['c1', 'Bonhoure']]),
-      walks: [w0, w1], history: [],
+      walks: [w0, w1], history: [], removedKey: '',
     });
     expect([r.noneToPink, r.noneToGold, r.pinkToGold]).toEqual([1, 1, 1]);
     expect(r.quartiers).toEqual(['Bonhoure', 'Guilheméry']);

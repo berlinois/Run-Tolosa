@@ -31,6 +31,8 @@ export interface WalkRecap {
    * voies, Toulouse en mètres) : ces compteurs sont recalculés à l'ouverture de Mes marches.
    */
   countV?: number;
+  /** Empreinte des tronçons retirés au moment du calcul des compteurs (removedKey) ; si elle change, ils sont recalculés. */
+  removedKey?: string;
   /** Trace simplifiée [lon, lat][] pour le dessin du bandeau et le recadrage. */
   trace: [number, number][];
   record: FunFact | null;

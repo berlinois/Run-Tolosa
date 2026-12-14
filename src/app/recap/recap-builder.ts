@@ -20,24 +20,27 @@ export interface RecapInputs {
   walks: readonly Walk[];
   /** Récaps déjà calculés, du plus ancien au plus récent. */
   history: readonly WalkRecap[];
+  /** Empreinte des tronçons retirés pris en compte par `index` (removedKey). */
+  removedKey: string;
 }
 
 /** Version de la règle des compteurs : 2 = en rues (street-counts.ts), 14/12/2026. */
 export const COUNT_VERSION = 2;
 
-export type RecapCounts = Pick<WalkRecap, 'noneToPink' | 'noneToGold' | 'pinkToGold' | 'parks' | 'toulouseBefore' | 'toulouseAfter' | 'countV'>;
+export type RecapCounts = Pick<WalkRecap, 'noneToPink' | 'noneToGold' | 'pinkToGold' | 'parks' | 'toulouseBefore' | 'toulouseAfter' | 'countV' | 'removedKey'>;
 
 /**
  * Compteurs d'un récap : rues et parcs qui changent de statut, part de Toulouse avant / après
  * (en rues). Seule source de ces chiffres, pour un nouveau récap comme pour recalculer un ancien.
  */
-export function recapCounts(before: Map<number, StreetCoverage>, after: Map<number, StreetCoverage>, index: StreetIndex): RecapCounts {
+export function recapCounts(before: Map<number, StreetCoverage>, after: Map<number, StreetCoverage>, index: StreetIndex, removedKey: string): RecapCounts {
   const { streets: ch, parks } = changesBetween(before, after, index);
   return {
     noneToPink: ch.np, noneToGold: ch.ng, pinkToGold: ch.pg, parks,
     toulouseBefore: streetShare(totalsOf(before, index)),
     toulouseAfter: streetShare(totalsOf(after, index)),
     countV: COUNT_VERSION,
+    removedKey,
   };
 }
 
@@ -62,7 +65,7 @@ export function buildRecap(i: RecapInputs): WalkRecap {
   const before = computeStreetCoverage(i.before, index, streets);
   const after = computeStreetCoverage(i.after, index, streets);
 
-  const counts = recapCounts(before, after, index);
+  const counts = recapCounts(before, after, index, i.removedKey);
   const { noneToPink, noneToGold, pinkToGold } = counts;
   const goldTotal = totalsOf(after, index).gold;
   const newGoldLengths: { name: string; lengthM: number }[] = [];

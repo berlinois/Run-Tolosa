@@ -165,7 +165,7 @@ export class CoverageStore {
             await this.recaps.add(buildRecap({
               walk, points, before, after: cov, streets, index,
               quartierOf: await this.loadQuartiers(),
-              walks, history: await this.recaps.history(),
+              walks, history: await this.recaps.history(), removedKey: this.removed.key(),
             }));
           } catch (e) {
             console.warn('Récap impossible', e);
@@ -210,17 +210,23 @@ export class CoverageStore {
     const cov = this.file();
     const streets = this.streets();
     const index = this.index();
+    const key = this.removed.key();
     if (!cov || !streets || !index) return 0;
     const finished = walks.filter((w) => w.status !== 'recording' && cov.walkIds.includes(w.id)).sort((a, b) => a.startedAt - b.startedAt);
     const missing = new Set<string>();
     for (const w of finished) if (!(await this.recaps.has(w.id))) missing.add(w.id);
-    // Récaps comptés avec une ancienne règle : seuls leurs compteurs sont recalculés (stat rigolote et record gardés).
-    const stale = new Map((await this.recaps.history()).filter((r) => r.countV !== COUNT_VERSION).map((r) => [r.walkId, r]));
+    // Récaps comptés avec une ancienne règle, ou avant un retrait / « Remettre » de tronçons :
+    // seuls leurs compteurs sont recalculés (stat rigolote et record gardés).
+    const stale = new Map((await this.recaps.history()).filter((r) => r.countV !== COUNT_VERSION || (r.removedKey ?? '') !== key).map((r) => [r.walkId, r]));
     if (missing.size === 0 && stale.size === 0) return 0;
     const quartierOf = await this.loadQuartiers();
+    // On rejoue jusqu'à la dernière marche à traiter ; l'état d'avant une marche est celui d'après la précédente.
+    let last = finished.length - 1;
+    while (last >= 0 && !missing.has(finished[last].id) && !stale.has(finished[last].id)) last--;
     let before: RawCoverage = { walkDates: {}, segments: {} };
+    let beforeCov = new Map<number, StreetCoverage>();
     let created = 0;
-    for (const walk of finished) {
+    for (const walk of finished.slice(0, last + 1)) {
       const segments = { ...before.segments };
       for (const [segId, entries] of Object.entries(cov.segments)) {
         const e = entries[walk.id];
@@ -231,17 +237,19 @@ export class CoverageStore {
         try {
           const { points } = await Tracking.getTrack({ walkId: walk.id });
           const history = (await this.recaps.history()).filter((r) => r.startedAt < walk.startedAt);
-          const recap = buildRecap({ walk, points, before, after, streets, index, quartierOf, walks: finished, history });
+          const recap = buildRecap({ walk, points, before, after, streets, index, quartierOf, walks: finished, history, removedKey: key });
           await this.recaps.add({ ...recap, shown: true });
           created++;
         } catch (e) {
           console.warn('Récap rétroactif impossible', walk.id, e);
         }
-      } else if (stale.has(walk.id)) {
-        const counts = recapCounts(computeStreetCoverage(before, index, streets), computeStreetCoverage(after, index, streets), index);
-        await this.recaps.add({ ...stale.get(walk.id)!, ...counts });
+      }
+      const afterCov = computeStreetCoverage(after, index, streets);
+      if (!missing.has(walk.id) && stale.has(walk.id)) {
+        await this.recaps.add({ ...stale.get(walk.id)!, ...recapCounts(beforeCov, afterCov, index, key) });
       }
       before = after;
+      beforeCov = afterCov;
     }
     return created;
   }
