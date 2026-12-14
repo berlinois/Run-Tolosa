@@ -51,6 +51,9 @@ Des lieux à **débloquer** en passant à moins de ~30 m pendant une marche.
 
 - **Carte de chaleur**, ou « brouillard » sur les zones jamais vues. À activer depuis le menu « ⋯ » : pas besoin de l'avoir sous la main.
 - Bilan « Ton année à Toulouse » : gardé, pas prioritaire.
+- **Gestion des notifications** (14/12/2026, à voir plus tard) :
+  - les **vibrations des trésors frôlés** deviennent pénibles dans un coin très dense comme le centre-ville. Il faudra les gérer : regrouper, limiter la fréquence ou permettre de les couper. Rien n'est décidé ;
+  - une **notification au retour près du point de départ**, qui propose d'arrêter la marche.
 
 ## Non retenu
 

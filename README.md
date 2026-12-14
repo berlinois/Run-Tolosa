@@ -159,6 +159,9 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position (en option par un parc, un spot ou un trésor), selon 2 modes :
     - un **maximum de rues jamais faites** ;
     - **avancer ou finir un quartier** choisi
+  - 💡 **Gestion des notifications** (noté le 14/12/2026, à voir plus tard) :
+    - **vibrations des trésors frôlés** : les régler, car dans un coin très dense (centre-ville) ça vibre sans arrêt. Pistes à étudier : regrouper, limiter la fréquence, réglage on/off ;
+    - **retour près du point de départ** : une notification qui propose d'arrêter la marche
   - 💡 **Petites idées** :
     - **carte de chaleur**, ou « brouillard » sur les zones jamais vues, à activer depuis le menu « ⋯ » (pas besoin de l'avoir sous la main) ;
     - bilan « Ton année à Toulouse » (gardé, pas prioritaire)
