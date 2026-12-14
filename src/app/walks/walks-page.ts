@@ -9,6 +9,7 @@ import { TrackingStore } from '../tracking/tracking.store';
 import { WalksUiService } from './walks-ui.service';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TreasureUiService } from '../treasures/treasure-ui.service';
+import { CityCard } from '../stats/city-card';
 
 interface Row {
   walk: Walk;
@@ -28,6 +29,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
 
 @Component({
   selector: 'app-walks-page',
+  imports: [CityCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (ui.pageOpen()) {
@@ -39,6 +41,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
         </header>
 
         <div class="scroll">
+          <app-city-card (quartier)="showQuartier($event)" />
           <div class="sum">
             <div><b>{{ km(totals().distanceM) }}</b><span>au total</span></div>
             <div><b>{{ hm(totals().durationMs) }}</b><span>de marche</span></div>
@@ -297,6 +300,12 @@ export class WalksPage {
         this.detailTrace.set([]);
       }
     }
+  }
+
+  /** « Quartier le plus avancé » du bloc Toulouse : la carte l'ouvre avec sa fiche. */
+  protected showQuartier(name: string): void {
+    this.ui.quartier.set(name);
+    this.ui.pageOpen.set(false);
   }
 
   protected replay(row: Row): void {

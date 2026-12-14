@@ -6,6 +6,8 @@ export class WalksUiService {
   readonly pageOpen = signal(false);
   /** Trace d'une marche à montrer seule sur la carte (« Voir sur la carte »). */
   readonly focus = signal<{ walkId: string; trace: [number, number][] } | null>(null);
+  /** Petit quartier à ouvrir sur la carte (bloc Toulouse), consommé par la carte. */
+  readonly quartier = signal<string | null>(null);
   /** Marche à revivre sur la carte (« ✨ Revivre la marche »), consommée par la carte. */
   readonly replay = signal<{ walkId: string; trace: [number, number][] } | null>(null);
   /** Animation « Revivre la marche » en cours (les boutons du bas s'effacent). */

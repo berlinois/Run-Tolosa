@@ -12,7 +12,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { App } from '@capacitor/app';
 import { onBack } from '../core/back.service';
 import { Capacitor } from '@capacitor/core';
 import { LngLatBounds, Map as MlMap, Marker, type GeoJSONSource } from 'maplibre-gl';
@@ -30,6 +29,7 @@ import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
 import { districtMask, orientedRings } from '../streets/district-mask';
 import { TODO_WITH_PINK_SHARE, districtGoldIds, districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
+import { CornerStats } from '../stats/corner-stats';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
@@ -83,30 +83,12 @@ const PARK_LABEL_MIN_PATH_M = 2000;
 @Component({
   selector: 'app-map',
   host: { '[class.trimming]': '!!trim()' },
-  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay, ParkCard, TreasureCard, TreasureAsk],
+  imports: [StreetCard, DistrictCard, RecapCard, ReplayOverlay, ParkCard, TreasureCard, TreasureAsk, CornerStats],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div #mapEl class="map"></div>
 
-    <aside class="legend">
-      <div><span class="swatch street"></span>Rue validée</div>
-      <div><span class="swatch pink"></span>Rue parcourue</div>
-      <div><span class="swatch live"></span>Marche en cours</div>
-      @if (coverage.stats(); as st) {
-        @if (st.gold + st.pink > 0) {
-          <div class="stats">{{ km(st.goldKm) }} validés · {{ km(st.pinkKm) }} parcourus</div>
-        }
-      }
-      @if (treasures.foundCount() || treasures.all().length) {
-        <div class="tstats">💎 {{ treasures.foundCount() }} trésor{{ treasures.foundCount() > 1 ? 's' : '' }} trouvé{{ treasures.foundCount() > 1 ? 's' : '' }} sur {{ treasureTotal() }}</div>
-      }
-      @if (coverage.error(); as err) {
-        <div class="err">{{ err }}</div>
-      }
-      @if (version(); as v) {
-        <div class="version">v{{ v }}</div>
-      }
-    </aside>
+    <app-corner-stats />
 
     <!-- Menu des modes (maquette validée le 03/12/2026) : un bouton qui déplie une rangée vers la gauche. -->
     @if (menuOpen()) {
@@ -243,19 +225,6 @@ const PARK_LABEL_MIN_PATH_M = 2000;
   styles: `
     :host { position: relative; display: block; height: 100%; }
     .map { position: absolute; inset: 0; }
-    .legend {
-      position: absolute; top: calc(env(safe-area-inset-top) + 8px); left: 8px;
-      background: #fffe; border-radius: 8px; padding: 6px 10px; font-size: 12px;
-      box-shadow: 0 1px 4px #0003;
-    }
-    .version { margin-top: 4px; color: #757575; font-size: 11px; }
-    .swatch { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-radius: 3px; }
-    .swatch.street { height: 6px; background: #F2B705; box-shadow: 0 0 0 1px #9A6B00; }
-    .swatch.pink { height: 6px; background: #EC6A9C; box-shadow: 0 0 0 1px #8E2450; }
-    .swatch.live { height: 3px; background: #1E88E5; }
-    .stats { margin-top: 4px; font-weight: 600; color: #6d4c00; }
-    .tstats { margin-top: 2px; font-weight: 600; color: #7a5600; }
-    .err { margin-top: 4px; color: #c62828; max-width: 220px; }
     .fab {
       position: absolute; z-index: 5; right: 12px;
       width: 56px; height: 56px; border: 0; border-radius: 50%; font-size: 22px;
@@ -263,7 +232,7 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       background: #fff; color: #37474f; box-shadow: 0 2px 6px #0004;
     }
     .locate { bottom: calc(env(safe-area-inset-bottom) + 20px); }
-    :host(.trimming) .legend, :host(.trimming) .modes, :host(.trimming) .fab { display: none; }
+    :host(.trimming) app-corner-stats, :host(.trimming) .modes, :host(.trimming) .fab { display: none; }
     .trim-top {
       position: fixed; z-index: 45; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 12px);
       padding: 10px 14px; border-radius: 14px; background: #263238; color: #fff; box-shadow: 0 3px 10px #0004;
@@ -482,7 +451,6 @@ export class MapView implements OnDestroy {
   protected readonly coverage = inject(CoverageStore);
   protected readonly treasures = inject(TreasureStore);
   protected readonly treasureUi = inject(TreasureUiService);
-  protected readonly treasureTotal = computed(() => this.treasures.all().filter((t) => !t.erased).length);
   /** Marches dont on a déjà passé la question « vu / pas vu » de fin de marche. */
   protected readonly askedWalks = signal<string[]>([]);
   protected readonly selectedTreasure = computed(() => {
@@ -515,7 +483,6 @@ export class MapView implements OnDestroy {
   protected readonly layersOpen = signal(false);
   protected readonly locating = signal(false);
   protected readonly status = signal<string | null>(null);
-  protected readonly version = signal<string | null>(null);
   /** « Revivre la marche » en cours : cadrage (playing = false), puis animation. */
   protected readonly replay = signal<{ plan: ReplayPlan; playing: boolean } | null>(null);
   /** Rues gagnées par la dernière marche revécue, gardées plus épaisses jusqu'au prochain tap. */
@@ -537,9 +504,6 @@ export class MapView implements OnDestroy {
         void this.recaps.load(); // un récap pas encore vu (marche arrêtée depuis la notification) s'affichera
       });
     });
-    if (Capacitor.isNativePlatform()) {
-      void App.getInfo().then((info) => this.version.set(info.version));
-    }
 
     // Rues validées (doré épais), marche en cours (bleu fin), position.
     effect(() => {
@@ -603,12 +567,23 @@ export class MapView implements OnDestroy {
       for (const l of this.labelBars) {
         const ids = l.kind === 'small' ? this.smallSegments?.[l.name] ?? [] : bigIds.get(l.name) ?? [];
         const st = districtStats(l.name, l.kind, ids, ctx);
-        const pct = (m: number) => (st.totalM > 0 ? Math.max(0, (m / st.totalM) * 100) : 0);
+        // En rues (14/12/2026), comme la fiche du quartier et le coin des stats.
+        const pct = (n: number) => (st.streets > 0 ? (n / st.streets) * 100 : 0);
         // Un minimum visible dès qu'on a commencé, sinon 0,5 % ne se verrait pas.
         const shown = (v: number) => (v > 0 ? Math.max(v, 4) : 0);
-        l.gold.style.width = `${shown(pct(st.goldM))}%`;
-        l.pink.style.width = `${shown(pct(st.doneM - st.goldM))}%`;
+        l.gold.style.width = `${shown(pct(st.goldStreets))}%`;
+        l.pink.style.width = `${shown(pct(st.pinkStreets))}%`;
       }
+    });
+    // « Quartier le plus avancé » (bloc Toulouse de Mes marches) : sa fiche, comme un tap sur son nom.
+    effect(() => {
+      const name = this.walksUi.quartier();
+      if (!name || !this.labelsReady() || !this.coverage.context()) return;
+      untracked(() => {
+        this.walksUi.quartier.set(null);
+        const l = this.labelBars.find((x) => x.kind === 'small' && x.name === name);
+        if (l) this.selectDistrict(name, 'small', l.feature);
+      });
     });
     // « Voir sur la carte » depuis Mes marches : la trace de cette marche seule, cadrée.
     effect(() => {
@@ -920,11 +895,11 @@ export class MapView implements OnDestroy {
     saveFocusWalk(next);
   }
 
-  /** Zone visible pour le cadrage : sous la légende, au-dessus de la barre de marche, à gauche des boutons. */
+  /** Zone visible pour le cadrage : sous le coin des stats, au-dessus de la barre de marche, à gauche des boutons. */
   private focusPadding(): { top: number; bottom: number; left: number; right: number } {
     const container = this.map!.getContainer().getBoundingClientRect();
-    const legend = document.querySelector('app-map .legend')?.getBoundingClientRect();
-    const top = Math.max(24, (legend?.bottom ?? 0) - container.top) + 16;
+    const corner = document.querySelector('app-map app-corner-stats')?.getBoundingClientRect();
+    const top = Math.max(24, (corner?.bottom ?? 0) - container.top) + 16;
     const p = { top, bottom: 170, left: 24, right: 84 };
     return top + p.bottom > container.height - 80 ? { top: 24, bottom: 24, left: 16, right: 16 } : p;
   }
@@ -1640,8 +1615,8 @@ export class MapView implements OnDestroy {
     afterNextRender(() => {
       const container = map.getContainer().getBoundingClientRect();
       const card = document.querySelector(`${cardSelector} .card`)?.getBoundingClientRect();
-      const legend = document.querySelector('app-map .legend')?.getBoundingClientRect();
-      const top = Math.max(24, (legend?.bottom ?? 0) - container.top) + 16;
+      const corner = document.querySelector('app-map app-corner-stats')?.getBoundingClientRect();
+      const top = Math.max(24, (corner?.bottom ?? 0) - container.top) + 16;
       const bottom = Math.max(110, card ? container.bottom - card.top : 0) + 16;
       // Si l'écran est trop petit pour ces marges, on se contente de marges minimales.
       const tooTall = top + bottom > container.height - 80;
@@ -1869,9 +1844,7 @@ export class MapView implements OnDestroy {
     this.replay.set(null);
   }
 
-  protected km(value: number): string {
-    return `${value.toFixed(1).replace('.', ',')} km`;
-  }
+
 
   /** Message temporaire en bas de l'écran. */
   private flash(message: string, ms = 4000): void {

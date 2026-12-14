@@ -225,6 +225,11 @@ src/app/
     district-mask.ts       voile autour du quartier filtré       ✅
     side-paths.ts          trottoirs et pistes le long d'une rue ✅
     big-district-names.ts  nom court des 20 grands quartiers     ✅
+  stats/
+    stats.ts               compteurs en rues : 7 jours, Toulouse, quartier sous un point 🧪
+    corner-stats.ts        coin en haut à gauche : 7 jours / quartier en marche 🧪
+    city-card.ts           bloc Toulouse en tête de Mes marches  🧪
+    quartiers.store.ts     contours et tronçons des petits quartiers 🧪
   parks/
     park-progress.ts       avancement d'un parc (cumul), allées  ✅ (exception des parcs 🧪)
     park-card.ts           carte « avancement d'un parc »        ✅
@@ -318,7 +323,7 @@ La logique pure est dans `streets/focus.ts` :
 - `stepFocus` : la première cible est adoptée tout de suite ; une autre ne l'est qu'après `FOCUS_SWITCH_M` (20 m) dessus ; `null` ne change rien (carrefour, place) ;
 - `farEnd` : le bout de la rue le plus loin de ma position au moment du changement.
 
-À chaque point GPS, `map.ts` avance l'état et dessine la cible dans la source `focus-halo` (vert léger `FOCUS_COLOR` #A6E3B5, opacité 0,85, pour la distinguer du halo bleu de la sélection ; le bouton allumé est vert #2E9E57). Nouvelle cible : `cameraForBounds` ; si le zoom obtenu est au moins `FOCUS_MIN_ZOOM` (15), `fitBounds`, sinon `easeTo` sur ma position au zoom 15 et suivi (`focusFollowTo`) jusqu'à ce que `farEnd` soit dans la zone dégagée (`focusPadding` : sous la légende, au-dessus de la barre de marche, à gauche des boutons). Ensuite, la caméra ne bouge que si ma position sort de cette zone (`keepInView`). Un glisser ou un zoom au doigt (`dragstart`, `zoomstart` avec `originalEvent`) met `focusPaused` jusqu'au prochain changement de cible.
+À chaque point GPS, `map.ts` avance l'état et dessine la cible dans la source `focus-halo` (vert léger `FOCUS_COLOR` #A6E3B5, opacité 0,85, pour la distinguer du halo bleu de la sélection ; le bouton allumé est vert #2E9E57). Nouvelle cible : `cameraForBounds` ; si le zoom obtenu est au moins `FOCUS_MIN_ZOOM` (15), `fitBounds`, sinon `easeTo` sur ma position au zoom 15 et suivi (`focusFollowTo`) jusqu'à ce que `farEnd` soit dans la zone dégagée (`focusPadding` : sous le coin des stats, au-dessus de la barre de marche, à gauche des boutons). Ensuite, la caméra ne bouge que si ma position sort de cette zone (`keepInView`). Un glisser ou un zoom au doigt (`dragstart`, `zoomstart` avec `originalEvent`) met `focusPaused` jusqu'au prochain changement de cible.
 
 Les points sont tous passés à `stepFocus`, depuis le dernier traité (`focusDone`, au plus `FOCUS_CATCH_UP` = 500 d'un coup) : au retour dans l'appli, la marche relue d'un coup compte bien les mètres faits sur la nouvelle rue. Le retour (`tracking.resumed`) recadre alors la cible du mode Focus au lieu de recentrer au zoom 16.
 
@@ -338,6 +343,17 @@ Les modes de la carte (`districtMode`, `parkMode`, exclusifs) et les écrans Tr�
 
 Retour dans l'appli : `TrackingStore` écoute `App` « resume », relit la marche (`refresh`, protégé contre les relectures qui se croisent par `refreshSeq`), puis incrémente `resumed`. Pendant une marche, la carte se recentre alors sur le dernier point de `liveTrack` (zoom 16), seulement si rien n'est ouvert (`nothingOpen`).
 
+### Coin des stats et bloc Toulouse
+
+La légende a disparu le 14/12/2026. À sa place, `CornerStats` (`stats/corner-stats.ts`) : une pilule qui se déplie au tap (`run-tolosa.coin-ouvert` dans `localStorage`).
+
+- **Compter en rues** (`stats/stats.ts`) : une rue est une voie qui compte, avec un nom, hors allées de parc (`isStreet`, la règle de `districtStats`). La fiche d'un quartier et les mini-barres des étiquettes comptent aussi en rues.
+- **Hors marche, 7 jours glissants** (`weekSummary`) : aujourd'hui et les 6 jours d'avant, de minuit à minuit. Les km par jour viennent des marches (`startedAt`, sans faux départs). Les rues gagnées comparent la couverture réduite aux marches finies avant la période (`rawUntil`, sur `walkDates`) à la couverture actuelle (`streetGains` : devenue dorée, ou de rien à rose). Même calcul pour les 7 jours d'avant. Recalculé quand la couverture change ou au changement de jour (`dayKey`).
+- **En marche, le quartier sous mes pieds** (`quartierAt` : contours fermés de `petits-quartiers.geojson`, règle pair/impair). « Avant » = `districtStats` sur la couverture des marches finies. « Avec la marche » = `CoverageStore.withLive` : les points de la marche en cours sont associés aux rues (`matchWalk`, environ 10 ms pour 2 h de marche sur PC), puis `fillGaps` et `computeStreetCoverage`. Ce calcul n'a lieu qu'appli visible : au retour (`resumed`), quand la rue sous le dernier point change (`focusTargetAt`), quand le quartier change, et au moins tous les `LIVE_REFRESH_M` (150 m).
+- **Bloc Toulouse** (`stats/city-card.ts`, en tête de Mes marches) : `citySummary` compte les rues, les parcs (une entrée `park` par parc dans l'index), et passe `quartierProgress` sur les 104 petits quartiers. Le plus avancé : plus grande part de rues parcourues, puis le plus de rues. Un tap passe son nom à `WalksUiService.quartier`, que `map.ts` consomme pour ouvrir sa fiche (`selectDistrict`).
+- `QuartiersStore` (`stats/quartiers.store.ts`) lit une fois les contours et les tronçons des petits quartiers.
+- La version installée est en bas du menu « ⋯ » (`ExportButton`, `App.getInfo`).
+
 ### Tap sur une voie
 
 Il n'y a plus de mode Rues (retiré le 14/12/2026) : hors mode Parcs et hors trésor, tout tap passe par `pickStreet` (`streets/street-pick.ts`), qui cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant (4 m au moins). Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
@@ -350,7 +366,7 @@ Il n'y a plus de mode Rues (retiré le 14/12/2026) : hors mode Parcs et hors tr�
 
 Depuis la fiche d'une rue (bouton barrière, pas sur une allée, `StreetCard.removable`), `map.ts` passe en mode `trim` : `streetPieces` (`streets/removed.ts`) découpe la rue en tronçons de carrefour à carrefour. Deux tronçons OSM sont recollés si leur extrémité commune n'est touchée par aucune autre voie qui compte (degré calculé une fois par index, `countedDegree`). Ensuite, un tronçon de moins de `PIECE_MIN_M` (25 m) est fondu dans le voisin le plus court qui partage un carrefour. La clé d'un tronçon est le plus petit id de ses tronçons OSM.
 
-Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `trim-ends` et `trim-labels` (longueur). Pendant ce mode, un tap ne fait que choisir ou enlever un tronçon (`trimSel`), la légende et les boutons ronds sont masqués (`:host(.trimming)`), et le retour Android annule.
+Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `trim-ends` et `trim-labels` (longueur). Pendant ce mode, un tap ne fait que choisir ou enlever un tronçon (`trimSel`), le coin des stats et les boutons ronds sont masqués (`:host(.trimming)`), et le retour Android annule.
 
 `RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickStreet` ne prend jamais une voie `minor`, donc ne les voit plus. Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
 

@@ -17,13 +17,13 @@ import type { DistrictFilter, DistrictStats } from './district-stats';
       </div>
 
       <div class="bar" aria-hidden="true">
-        <span class="gold" [style.width.%]="pct(s.goldM)"></span>
-        <span class="pink" [style.width.%]="pct(s.doneM - s.goldM)"></span>
+        <span class="gold" [style.width.%]="pct(s.goldStreets)"></span>
+        <span class="pink" [style.width.%]="pct(s.pinkStreets)"></span>
       </div>
       <div class="bar-legend">
-        <span><i class="dot gold"></i>{{ pct(s.goldM) }} % validé</span>
-        <span><i class="dot pink"></i>{{ pct(s.doneM) }} % parcouru</span>
-        <span class="muted">{{ km(s.totalM) }} de voies</span>
+        <span><i class="dot gold"></i>{{ pct(s.goldStreets) }} % validé</span>
+        <span><i class="dot pink"></i>{{ pct(s.goldStreets + s.pinkStreets) }} % parcouru</span>
+        <span class="muted">{{ s.streets }} rues · {{ km(s.totalM) }}</span>
       </div>
 
       <div class="seg" role="group" aria-label="Rues mises en valeur">
@@ -95,10 +95,11 @@ export class DistrictCard {
     { id: 'todo', label: '○ À faire' },
   ];
 
-  protected pct(m: number): string {
-    const total = this.stats().totalM;
+  /** Part des rues du quartier, en % (14/12/2026 : on compte en rues, plus en mètres). */
+  protected pct(n: number): string {
+    const total = this.stats().streets;
     if (total <= 0) return '0';
-    const v = (Math.max(0, m) / total) * 100;
+    const v = (Math.max(0, n) / total) * 100;
     return v > 0 && v < 1 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
   }
   protected km(m: number): string {

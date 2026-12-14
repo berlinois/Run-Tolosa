@@ -15,9 +15,9 @@ describe('DistrictCard', () => {
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Guilheméry');
-    expect(text).toContain('13 % validé'); // 1,5 / 12 km
-    expect(text).toContain('17 % parcouru'); // 2 / 12 km
-    expect(text).toContain('12,0 km de voies');
+    expect(text).toContain('15 % validé'); // 6 / 40 rues
+    expect(text).toContain('23 % parcouru'); // 9 / 40 rues
+    expect(text).toContain('40 rues · 12,0 km');
     expect(text).toContain('6 / 40'); // rues dorées
     expect(text).toContain('9 / 40'); // rues parcourues
     expect(text).toContain('20 dorés · 5 roses · 94 non faits');

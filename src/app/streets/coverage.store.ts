@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import type { FeatureCollection, LineString } from 'geojson';
-import type { Walk } from '../tracking/model';
+import type { TrackPoint, Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import { buildRecap } from '../recap/recap-builder';
 import { RecapStore } from '../recap/recap.store';
@@ -80,6 +80,22 @@ export class CoverageStore {
     const filled = fillGaps(raw, index, streets);
     return { streets, index, raw: filled, byStreet: computeStreetCoverage(filled, index, streets) };
   });
+
+  /**
+   * Couverture comme si la marche en cours était finie (récap du quartier en marche) : ses
+   * points sont associés aux rues, puis tout est recalculé. Quelques dizaines de ms ; appelé
+   * seulement à l'écran, à chaque changement de rue (corner-stats.ts).
+   */
+  withLive(walkId: string, points: readonly TrackPoint[]): CoverageContext | null {
+    const streets = this.streets(), index = this.index(), raw = this.file();
+    if (!streets || !index || !raw) return null;
+    const segments: RawCoverage['segments'] = { ...raw.segments };
+    for (const { id, ratio, mask } of matchWalk(points, streets.segments)) {
+      segments[id] = { ...(segments[id] ?? {}), [walkId]: [ratio, mask] };
+    }
+    const filled = fillGaps({ walkDates: { ...raw.walkDates, [walkId]: Date.now() }, segments }, index, streets);
+    return { streets, index, raw: filled, byStreet: computeStreetCoverage(filled, index, streets) };
+  }
 
   /** Tronçons des rues roses ou dorées, colorés selon le statut de LEUR RUE. */
   readonly coveredLines = computed<FeatureCollection<LineString>>(() => {

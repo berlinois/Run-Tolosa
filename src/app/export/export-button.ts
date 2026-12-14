@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { App } from '@capacitor/app';
 import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
 import { TrackingStore } from '../tracking/tracking.store';
@@ -33,6 +34,9 @@ type Destination = 'downloads' | 'picker';
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); removed.pageOpen.set(true)">
             <span class="emo">🚧</span><span>Tronçons retirés<small>les voir, les remettre sur la carte</small></span>
           </button>
+          @if (version(); as v) {
+            <p class="version">Run Tolosa v{{ v }}</p>
+          }
         </div>
       }
     }
@@ -104,6 +108,7 @@ type Destination = 'downloads' | 'picker';
       position: absolute; z-index: 7; right: 76px; bottom: calc(env(safe-area-inset-bottom) + 88px);
       width: 220px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #0005;
     }
+    .version { margin: 4px 12px 2px; font-size: 11px; color: #90a4ae; text-align: right; }
     .item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px;
       background: none; text-align: left; font-size: 15px; font-weight: 600; color: #263238; }
     .item.main { background: #fbeaec; color: #8e2f40; }
@@ -152,6 +157,12 @@ export class ExportButton {
   protected readonly menuOpen = signal(false);
   private readonly walksUi = inject(WalksUiService);
   protected readonly removed = inject(RemovedStore);
+  /** Version installée, en petit en bas du menu (elle était dans la légende jusqu'au 14/12/2026). */
+  protected readonly version = signal<string | null>(null);
+
+  constructor() {
+    if (this.tracking.available) void App.getInfo().then((info) => this.version.set(info.version)).catch(() => undefined);
+  }
 
   protected openWalks(): void {
     this.menuOpen.set(false);
