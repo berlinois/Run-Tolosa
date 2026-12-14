@@ -371,7 +371,7 @@ Les compteurs d'un récap viennent tous de `recapCounts` (`recap-builder.ts`), a
 
 ### Tap sur une voie
 
-Il n'y a plus de mode Rues (retiré le 14/12/2026) : hors mode Parcs et hors trésor, tout tap passe par `pickStreet` (`streets/street-pick.ts`), qui cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant (4 m au moins). Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
+Il n'y a plus de mode Rues (retiré le 14/12/2026) : hors mode Parcs et hors trésor, tout tap passe par `pickWay` (`streets/street-pick.ts`), qui cherche la voie sous le doigt dans **tout le référentiel**. Le rayon vaut 14 px convertis en mètres au zoom courant (4 m au moins). Le calcul est un balayage des 38 760 tronçons, filtré par leur boîte englobante, et prend environ 1 ms.
 
 - Seule une voie **qui compte** est prise : une rue non `minor`, ou une allée de parc. `pickWay` renvoie `{ street }` ou `{ park }`. Une rue donne `selectStreet`, la même sélection que pour une rue colorée, avec halo bleu, fiche et `status` null (« À découvrir »). Une allée donne **son parc** (15/12/2026) : `map.ts` appelle `selectPark`, comme un tap en mode Parcs (fiche du parc, allées vert / gris, cadrage sur tout le parc ; pas de recadrage si ce parc est déjà ouvert). La sélection « allée seule » (`selectAllee`) a disparu : une allée prend la couleur de tout le parc, son % seul n'avait pas de sens.
 - Sinon `null` : la fiche ouverte se ferme, sans aucun message.
