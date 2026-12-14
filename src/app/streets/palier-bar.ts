@@ -30,7 +30,7 @@ import { nextPalier, type Paliers, type StreetStatus } from './matcher';
   `,
   styles: `
     :host { display: block; }
-    .pal { position: relative; margin-top: 26px; height: 10px; border-radius: 5px; background: #eceff1; }
+    .pal { position: relative; margin-top: 26px; height: 10px; border-radius: 5px; background: var(--palier-track, #eceff1); }
     .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: #B0BEC5; }
     .pink .fill { background: #EC6A9C; } .gold .fill { background: #F2B705; }
     .now { position: absolute; top: -21px; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; color: #455a64; }

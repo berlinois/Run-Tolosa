@@ -33,8 +33,10 @@ import type { ParkProgress } from './park-progress';
     .card {
       position: absolute; z-index: 8; left: 12px; right: 84px;
       bottom: calc(env(safe-area-inset-bottom) + 92px);
-      padding: 12px 14px; border-radius: 14px; background: #fff; color: #263238;
+      padding: 12px 14px; border-radius: 14px; color: #263238;
       box-shadow: 0 4px 14px #0003; border-left: 4px solid #095228;
+      /* 15/12/2026 : dégradé de verdure (maquette B), pour sentir qu'on regarde un parc et pas une rue. */
+      background: linear-gradient(160deg, #D3EBC6 0%, #EAF5E3 50%, #FBFDF9 100%);
     }
     .head { display: flex; align-items: flex-start; gap: 8px; }
     .title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
@@ -42,7 +44,8 @@ import type { ParkProgress } from './park-progress';
     .badge.pink { background: #EC6A9C; }
     .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
     .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
-    .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; background: #eef1f3; color: #455a64; }
+    .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; background: #ffffffcc; color: #455a64; }
+    app-palier-bar { --palier-track: #d8e6d2; }
     .tile b { display: block; font-size: 20px; line-height: 1.15; }
     .tile span { font-size: 11px; }
     .gold .main { background: #FFF4CC; color: #6b4e00; }
