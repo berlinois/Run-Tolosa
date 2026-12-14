@@ -3,6 +3,7 @@ import { onBack } from '../core/back.service';
 import { shortBigDistrict } from './big-district-names';
 import type { RemovedPiece } from './removed';
 import { RemovedStore } from './removed.store';
+import { PerfStore } from '../core/perf.store';
 
 interface Group {
   id: string;
@@ -81,6 +82,7 @@ interface Group {
 })
 export class RemovedPage {
   protected readonly store = inject(RemovedStore);
+  private readonly perf = inject(PerfStore);
   /** Rue dont le détail (tronçon par tronçon) est déplié. */
   protected readonly open = signal<string | null>(null);
   private readonly back = onBack(50, () => (this.store.pageOpen() ? (this.store.pageOpen.set(false), true) : false));
@@ -99,7 +101,9 @@ export class RemovedPage {
   });
 
   protected restore(pieces: readonly RemovedPiece[]): void {
+    const t0 = performance.now();
     void this.store.restore(pieces.map((p) => p.key));
+    this.perf.untilPainted('Remettre · total, tap → carte à jour', t0);
   }
 
   /** Ferme la page et montre les tronçons de la rue sur la carte (jusqu'au prochain tap). */

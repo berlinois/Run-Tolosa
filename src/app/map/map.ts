@@ -36,6 +36,7 @@ import { selectStreet, type StreetSelection } from '../streets/street-selection'
 import { pickStreet } from '../streets/street-pick';
 import { streetPieces, type StreetPiece } from '../streets/removed';
 import { RemovedStore } from '../streets/removed.store';
+import { PerfStore } from '../core/perf.store';
 import { FOCUS_MIN_ZOOM, FOCUS_START, farEnd, focusTargetAt, stepFocus, type FocusPark, type FocusState, type FocusTarget } from '../streets/focus';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
@@ -389,6 +390,7 @@ export class MapView implements OnDestroy {
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
   protected readonly selection = signal<StreetSelection | null>(null);
   protected readonly removedStore = inject(RemovedStore);
+  private readonly perf = inject(PerfStore);
   /** Retirer des tronçons (depuis la fiche d'une rue) : la rue découpée, et les tronçons choisis. */
   protected readonly trim = signal<{ name: string; district: string; pieces: StreetPiece[] } | null>(null);
   private readonly trimSel = signal<ReadonlySet<string>>(new Set());
@@ -877,11 +879,14 @@ export class MapView implements OnDestroy {
     const chosen = t.pieces.filter((p) => sel.has(p.key));
     const rest = t.pieces.filter((p) => !sel.has(p.key));
     const now = Date.now();
+    const t0 = performance.now();
     void this.removedStore.add(chosen.map((p) => ({ key: p.key, segmentIds: p.segmentIds, name: t.name, district: t.district, lengthM: p.lengthM, at: now })));
     this.cancelTrim();
     const m = Math.round(chosen.reduce((a, p) => a + p.lengthM, 0));
     this.showSnack(`${chosen.length} tronçon${chosen.length > 1 ? 's' : ''} retiré${chosen.length > 1 ? 's' : ''} (${m} m)`);
     const ctx = this.coverage.context(); // recalculé sans les tronçons retirés
+    this.perf.record(`Retrait · calcul (${chosen.length} tronçon${chosen.length > 1 ? 's' : ''})`, performance.now() - t0);
+    this.perf.untilPainted('Retrait · total, tap → carte à jour', t0);
     const left = rest[0]?.segmentIds[0];
     const next = left && ctx ? selectStreet(left, ctx) : null;
     this.selection.set(next);

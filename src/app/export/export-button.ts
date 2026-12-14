@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { PerfStore } from '../core/perf.store';
 import { App } from '@capacitor/app';
 import { onBack } from '../core/back.service';
 import { TreasureStore } from '../treasures/treasure.store';
@@ -33,6 +34,9 @@ type Destination = 'downloads' | 'picker';
           </button>
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); removed.pageOpen.set(true)">
             <span class="emo">🚧</span><span>Tronçons retirés<small>les voir, les remettre sur la carte</small></span>
+          </button>
+          <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); perfOpen.set(true)">
+            <span class="emo">⏱</span><span>Mesures de vitesse<small>temps de calcul, à copier</small></span>
           </button>
           @if (version(); as v) {
             <p class="version">Run Tolosa v{{ v }}</p>
@@ -75,6 +79,23 @@ type Destination = 'downloads' | 'picker';
           <button type="button" class="primary" (click)="confirm()" [disabled]="exporting()">
             {{ exporting() ? 'Export…' : 'Exporter' }}
           </button>
+        </div>
+      </div>
+    }
+
+    @if (perfOpen()) {
+      <div class="backdrop" (click)="perfOpen.set(false)"></div>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="perf-title">
+        <h2 id="perf-title">Mesures de vitesse</h2>
+        <p class="muted">{{ perf.entries().length }} mesure{{ perf.entries().length > 1 ? 's' : '' }} (les 40 dernières). « Copier », puis coller dans la conversation.</p>
+        <textarea class="perf" readonly [value]="perfText()"></textarea>
+        @if (copied()) {
+          <p class="ok">✓ Copié</p>
+        }
+        <div class="actions">
+          <button type="button" class="secondary" (click)="perf.clear()">Effacer</button>
+          <button type="button" class="secondary" (click)="perfOpen.set(false)">Fermer</button>
+          <button type="button" class="primary" (click)="copyPerf()">Copier</button>
         </div>
       </div>
     }
@@ -143,11 +164,14 @@ type Destination = 'downloads' | 'picker';
       background: #2e7d32; color: #fff; box-shadow: 0 2px 8px #0004; overflow-wrap: anywhere;
     }
     .toast.ko { background: #c62828; }
+    .perf { width: 100%; height: 45vh; box-sizing: border-box; font: 11px/1.4 monospace; white-space: pre; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px; }
+    .ok { margin: 6px 0 0; color: #2e7d32; font-size: 14px; }
   `,
 })
 export class ExportButton {
   /** Retour : la fenêtre d'export, puis le menu ⋯. */
   private readonly backDialog = onBack(46, () => (this.dialogOpen() ? (this.dialogOpen.set(false), true) : false));
+  private readonly backPerf = onBack(47, () => (this.perfOpen() ? (this.perfOpen.set(false), true) : false));
   private readonly backMenu = onBack(45, () => (this.menuOpen() ? (this.menuOpen.set(false), true) : false));
 
   protected readonly tracking = inject(TrackingStore);
@@ -157,6 +181,24 @@ export class ExportButton {
   protected readonly menuOpen = signal(false);
   private readonly walksUi = inject(WalksUiService);
   protected readonly removed = inject(RemovedStore);
+  protected readonly perf = inject(PerfStore);
+  protected readonly perfOpen = signal(false);
+  protected readonly copied = signal(false);
+  protected readonly perfText = computed(() => this.perf.asText(this.version()));
+
+  /** Copie les mesures (presse-papiers, sinon sélection + execCommand). */
+  protected async copyPerf(): Promise<void> {
+    const text = this.perfText();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.querySelector<HTMLTextAreaElement>('textarea.perf');
+      ta?.select();
+      document.execCommand('copy');
+    }
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 2500);
+  }
   /** Version installée, en petit en bas du menu (elle était dans la légende jusqu'au 14/12/2026). */
   protected readonly version = signal<string | null>(null);
 

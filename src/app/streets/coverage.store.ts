@@ -14,6 +14,7 @@ import { computeStreetCoverage, fillGaps, type RawCoverage, type StreetCoverage 
 import { STREET_INDEX_DEFAULTS, buildStreetIndex, type ParkAllees, type StreetIndex } from './street-index';
 import { parkAllees, type ParkFeature } from '../parks/park-progress';
 import { RemovedStore } from './removed.store';
+import { PerfStore } from '../core/perf.store';
 import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
 
@@ -56,6 +57,7 @@ export class CoverageStore {
   private running: Promise<void> = Promise.resolve();
   private readonly recaps = inject(RecapStore);
   private readonly removed = inject(RemovedStore);
+  private readonly perf = inject(PerfStore);
   private quartierOf?: Promise<Map<string, string>>;
 
   readonly error = signal<string | null>(null);
@@ -63,6 +65,11 @@ export class CoverageStore {
   private readonly index = computed(() => {
     const streets = this.streets();
     if (!streets) return null;
+    const removedCount = this.removed.ids().size;
+    return this.perf.time(`${this.phase()} · liste des rues (index, ${removedCount} tronçon${removedCount > 1 ? 's' : ''} retiré${removedCount > 1 ? 's' : ''})`, () => this.buildIndex(streets));
+  });
+
+  private buildIndex(streets: Streets): StreetIndex {
     let sides = this.sidePaths ? decodeSidePaths(this.sidePaths, streets, STREET_INDEX_DEFAULTS.side) : null;
     // Tronçons retirés à la main (removed.ts) : traités comme un terrain fermé, et jamais
     // trottoir ni allée (marcher dessus ne compte plus pour rien).
@@ -71,15 +78,30 @@ export class CoverageStore {
     if (sides) sides = new Map([...sides].filter(([id]) => !removed.has(id)));
     const allees = this.parkAllees.map((p) => ({ ...p, segmentIds: p.segmentIds.filter((id) => !removed.has(id)) }));
     return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, allees, new Set([...this.closed, ...removed]));
-  });
+  }
+
+  /** Mesures de vitesse : « Démarrage » jusqu'aux premières rues colorées, ensuite « Recalcul ». */
+  private colored = false;
+  private phase(): string {
+    return this.colored ? 'Recalcul' : 'Démarrage';
+  }
 
   /** Couverture complète, recalculée quand les marches ou les rues changent. */
   readonly context = computed<CoverageContext | null>(() => {
     const streets = this.streets(), index = this.index(), raw = this.file();
     if (!streets || !index || !raw) return null;
     // Petits trous bouchés (fillGaps) : les masques affichés (parties parcourues) suivent aussi.
+    const t = performance.now();
     const filled = fillGaps(raw, index, streets);
-    return { streets, index, raw: filled, byStreet: computeStreetCoverage(filled, index, streets) };
+    const ctx = { streets, index, raw: filled, byStreet: computeStreetCoverage(filled, index, streets) };
+    if (!this.colored) {
+      // Les recalculs suivants (quelques ms, à chaque marche relue) ne sont pas gardés : ils noieraient les autres mesures.
+      this.perf.record('Démarrage · couverture des rues', performance.now() - t);
+      this.colored = true;
+      // Depuis le lancement de l'appli (origine de performance.now()).
+      this.perf.record('Démarrage · total, ouverture → rues colorées', performance.now());
+    }
+    return ctx;
   });
 
   /**
@@ -275,6 +297,7 @@ export class CoverageStore {
   }
 
   private loadStreets(): Promise<Streets> {
+    const t0 = performance.now();
     this.streetsPromise ??= fetch('streets/toulouse.json')
       .then((r) => {
         if (!r.ok) throw new Error(`rues introuvables (HTTP ${r.status})`);
@@ -298,6 +321,7 @@ export class CoverageStore {
         this.closed = new Set(closedOk ? Object.keys(closedOk.segments) : []);
         this.parkAllees = (parks?.features ?? []).map((f) => ({ id: f.properties.id, name: f.properties.name, segmentIds: parkAllees(f.properties, streets) }));
         await this.removed.load();
+        this.perf.record('Démarrage · lecture des fichiers (rues, trottoirs, parcs, terrains)', performance.now() - t0);
         this.streets.set(streets);
         return streets;
       });

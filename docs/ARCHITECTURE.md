@@ -388,6 +388,19 @@ Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `t
 
 Page `RemovedPage` (« … » › Tronçons retirés) : une carte par rue (même nom, même quartier), « Remettre » pour toute la rue ou par tronçon, et « Voir sur la carte » (`RemovedStore.preview`, dessiné dans `trim-pieces` jusqu'au prochain tap).
 
+### Mesures de vitesse
+
+Ajoutées le 14/12/2026 pour savoir, sur le vrai téléphone, combien coûtent les calculs refaits à chaque démarrage et à chaque retrait de tronçon, avant de décider d'un cache de l'index des rues. `PerfStore` (`core/perf.store.ts`) garde les 40 dernières durées dans `localStorage` (`run-tolosa.mesures`). `record` est différé d'une microtâche, pour pouvoir être appelé depuis un `computed`.
+
+Points mesurés :
+- `CoverageStore.loadStreets` : lecture et décodage de `toulouse.json`, `trottoirs.json`, `parcs.geojson` et `terrains.json`.
+- `CoverageStore.index` : `buildStreetIndex`, étiqueté « Démarrage » jusqu'aux premières rues colorées, puis « Recalcul », avec le nombre de tronçons retirés.
+- `CoverageStore.context` : la première couverture (`fillGaps` + `computeStreetCoverage`) et le temps total depuis le lancement (`performance.now()`). Les recalculs suivants, de quelques ms, ne sont pas gardés.
+- `map.ts` `applyTrim` : le calcul synchrone du retrait, puis le total jusqu'à l'image suivante (`untilPainted`, qui inclut les effets : mini-barres des quartiers, coin des stats).
+- `RemovedPage.restore` : le total de « Remettre » jusqu'à l'image suivante.
+
+Menu « ⋯ » › Mesures de vitesse : les mesures en texte (version, appareil, date, étiquette, ms), avec « Copier » (presse-papiers, sinon `execCommand`) et « Effacer ».
+
 ### Quartier filtré (Faites / À faire)
 
 La carte de stats d'un quartier (`district-card.ts`) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
