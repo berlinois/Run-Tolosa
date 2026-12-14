@@ -25,10 +25,10 @@ type Destination = 'downloads' | 'picker';
             <span class="emo">📋</span><span>Mes marches<small>liste, détail, suppression</small></span>
           </button>
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); open()">
-            <span class="emo">⤓</span><span>Exporter<small>zip des traces brutes</small></span>
+            <span class="emo">⤓</span><span>Exporter les données<small>marches, trésors, tronçons retirés (zip)</small></span>
           </button>
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); importZip()">
-            <span class="emo">⤒</span><span>Importer<small>remettre les marches d'un zip</small></span>
+            <span class="emo">⤒</span><span>Importer les données<small>remettre les données d'un zip</small></span>
           </button>
           <button type="button" role="menuitem" class="item" (click)="menuOpen.set(false); removed.pageOpen.set(true)">
             <span class="emo">🚧</span><span>Tronçons retirés<small>les voir, les remettre sur la carte</small></span>
@@ -40,9 +40,9 @@ type Destination = 'downloads' | 'picker';
     @if (dialogOpen()) {
       <div class="backdrop" (click)="close()"></div>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
-        <h2 id="export-title">Voulez-vous extraire vos marches ?</h2>
+        <h2 id="export-title">Voulez-vous exporter vos données ?</h2>
         <p class="muted">
-          {{ walkCount() }} marche{{ walkCount() > 1 ? 's' : '' }} · traces GPS brutes, dans un fichier zip.
+          {{ walkCount() }} marche{{ walkCount() > 1 ? 's' : '' }} (traces GPS brutes), trésors trouvés et tronçons retirés, dans un fichier zip.
         </p>
 
         <fieldset [disabled]="exporting()">
@@ -69,14 +69,14 @@ type Destination = 'downloads' | 'picker';
         <div class="actions">
           <button type="button" class="secondary" (click)="close()" [disabled]="exporting()">Annuler</button>
           <button type="button" class="primary" (click)="confirm()" [disabled]="exporting()">
-            {{ exporting() ? 'Extraction…' : 'Extraire' }}
+            {{ exporting() ? 'Export…' : 'Exporter' }}
           </button>
         </div>
       </div>
     }
 
     @if (importing()) {
-      <div class="toast">Import des marches…</div>
+      <div class="toast">Import des données…</div>
     }
     @if (importMsg(); as m) {
       <div class="toast" [class.ko]="m.error" (click)="importMsg.set(null)">{{ m.text }}</div>
@@ -173,6 +173,7 @@ export class ExportButton {
     try {
       const r = await Export.importFromPicker();
       await this.treasures.mergeImport();
+      await this.removed.mergeImport();
       await this.tracking.refresh();
       this.importMsg.set({ text: importMessage(r), error: false });
       setTimeout(() => this.importMsg.set(null), 6000);
@@ -196,7 +197,7 @@ export class ExportButton {
     try {
       this.fileName.set((await Export.suggestedFileName()).fileName);
     } catch {
-      this.fileName.set('run-tolosa-marches.zip');
+      this.fileName.set('run-tolosa-donnees.zip');
     }
   }
 

@@ -353,6 +353,8 @@ Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `t
 
 `RemovedStore` (`streets/removed.store.ts`) garde les `RemovedPiece` (clé, ids OSM, nom et quartier de la rue, longueur, date) dans `removed-segments.json` (`Directory.Data`), lu avant le premier calcul de couverture. `CoverageStore.index` ajoute leurs ids aux terrains fermés (`closed`), les retire des trottoirs (`sides`) et des allées de parc : ils deviennent `minor`, donc ni colorés, ni comptés, ni dans « À faire », ni pris par le mode Focus. `pickStreet` les ignore complètement (pas de message). Les mètres déjà marchés dessus restent dans `coverage.json` mais ne comptent plus, et reviennent si on remet le tronçon.
 
+**Export / import** : `ExportPlugin` met `removed-segments.json` dans le zip. À l'import, `WalkZipImporter` le dépose en `removed-segments.import.json`, et `RemovedStore.mergeImport` (à l'import et au démarrage) ajoute les tronçons dont aucun tronçon OSM n'est déjà retiré sur le téléphone : rien n'est remis ni écrasé.
+
 Page `RemovedPage` (« … » › Tronçons retirés) : une carte par rue (même nom, même quartier), « Remettre » pour toute la rue ou par tronçon, et « Voir sur la carte » (`RemovedStore.preview`, dessiné dans `trim-pieces` jusqu'au prochain tap).
 
 ### Quartier filtré (Faites / À faire)

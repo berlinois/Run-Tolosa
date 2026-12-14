@@ -3,6 +3,8 @@ import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import type { RemovedPiece } from './removed';
 
 const PATH = 'removed-segments.json';
+/** Déposé par l'import d'un zip (WalkZipImporter.java), fusionné puis effacé. */
+const IMPORT_PATH = 'removed-segments.import.json';
 
 /** Tronçons retirés à la main (removed.ts), gardés sur le téléphone. */
 @Injectable({ providedIn: 'root' })
@@ -22,8 +24,31 @@ export class RemovedStore {
         const f = JSON.parse(data as string) as { pieces?: RemovedPiece[] };
         this.pieces.set(f.pieces ?? []);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .then(() => this.mergeImport());
     return this.loading;
+  }
+
+  /**
+   * Après l'import d'un zip : ajoute ses tronçons retirés. Rien n'est remis : un tronçon déjà
+   * retiré sur le téléphone (même en partie) garde son retrait d'ici.
+   */
+  async mergeImport(): Promise<void> {
+    let data: string;
+    try {
+      data = (await Filesystem.readFile({ path: IMPORT_PATH, directory: Directory.Data, encoding: Encoding.UTF8 })).data as string;
+    } catch {
+      return; // rien à importer
+    }
+    try {
+      const incoming = (JSON.parse(data) as { pieces?: RemovedPiece[] }).pieces ?? [];
+      const ids = this.ids();
+      const fresh = incoming.filter((p) => Array.isArray(p.segmentIds) && p.segmentIds.length && !p.segmentIds.some((id) => ids.has(id)));
+      if (fresh.length) await this.add(fresh);
+    } catch (e) {
+      console.warn('Tronçons retirés importés illisibles', e);
+    }
+    await Filesystem.deleteFile({ path: IMPORT_PATH, directory: Directory.Data }).catch(() => undefined);
   }
 
   add(list: RemovedPiece[]): Promise<void> {

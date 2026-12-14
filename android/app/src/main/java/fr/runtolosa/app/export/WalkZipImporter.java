@@ -24,15 +24,17 @@ import java.util.zip.ZipInputStream;
  *  - une marche déjà présente sur le téléphone n'est jamais écrasée ;
  *  - chaque fichier est d'abord écrit en .import.tmp puis renommé : une coupure ne laisse rien à moitié ;
  *  - une marche n'est gardée que si son .json (métadonnées) est dans le zip ;
- *  - treasures-state.json (trésors) est déposé à côté, en treasures-state.import.json :
- *    l'appli le fusionne avec l'état du téléphone (rien n'est écrasé).
+ *  - treasures-state.json (trésors) et removed-segments.json (tronçons retirés) sont déposés
+ *    à côté, en *.import.json : l'appli les fusionne avec l'état du téléphone (rien n'est écrasé).
  */
 public final class WalkZipImporter {
 
     private static final Pattern ENTRY = Pattern.compile("^walks/([A-Za-z0-9_-]{1,100})\\.(json|jsonl)$");
     private static final long MAX_ENTRY_BYTES = 200L * 1024 * 1024;
-    private static final String TREASURES = "treasures-state.json";
+    public static final String TREASURES = "treasures-state.json";
     public static final String TREASURES_IMPORT = "treasures-state.import.json";
+    public static final String REMOVED = "removed-segments.json";
+    public static final String REMOVED_IMPORT = "removed-segments.import.json";
 
     /** Résultat : marches ajoutées, et marches ignorées car déjà présentes. */
     public static final class Result {
@@ -62,11 +64,12 @@ public final class WalkZipImporter {
             ZipEntry e;
             while ((e = zip.getNextEntry()) != null) {
                 if (e.isDirectory()) continue;
-                if (e.getName().equals(TREASURES)) {
-                    File dest = new File(walksDir.getParentFile(), TREASURES_IMPORT);
-                    File tmp = new File(walksDir.getParentFile(), TREASURES_IMPORT + ".tmp");
+                String side = e.getName().equals(TREASURES) ? TREASURES_IMPORT : e.getName().equals(REMOVED) ? REMOVED_IMPORT : null;
+                if (side != null) {
+                    File dest = new File(walksDir.getParentFile(), side);
+                    File tmp = new File(walksDir.getParentFile(), side + ".tmp");
                     copy(zip, tmp, buf, e.getName());
-                    if (!tmp.renameTo(dest)) throw new IOException("Écriture impossible : " + TREASURES_IMPORT);
+                    if (!tmp.renameTo(dest)) throw new IOException("Écriture impossible : " + side);
                     continue;
                 }
                 Matcher m = ENTRY.matcher(e.getName());

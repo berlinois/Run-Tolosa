@@ -35,7 +35,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Export de toutes les marches (traces brutes + métadonnées) dans un zip :
+ * Export des données (marches : traces brutes + métadonnées ; trésors ; tronçons retirés) dans un zip :
  *  - par défaut dans Téléchargements (MediaStore, aucune permission nécessaire),
  *  - ou à l'emplacement choisi par l'utilisateur (sélecteur de fichiers Android).
  */
@@ -155,7 +155,7 @@ public class ExportPlugin extends Plugin {
         }, "Import").start();
     }
 
-    /** Zippe files/walks/, l'état des trésors et un export-info.json. Renvoie le nombre de marches. */
+    /** Zippe files/walks/, l'état des trésors, les tronçons retirés et un export-info.json. Renvoie le nombre de marches. */
     private int writeZip(OutputStream out) throws Exception {
         File walksDir = new File(getContext().getFilesDir(), "walks");
         File[] files = walksDir.listFiles((d, n) -> n.endsWith(".json") || n.endsWith(".jsonl"));
@@ -174,11 +174,13 @@ public class ExportPlugin extends Plugin {
                 }
                 zip.closeEntry();
             }
-            // Trésors : réponses « vu / pas vu » (impossibles à recalculer depuis les traces).
-            File treasures = new File(getContext().getFilesDir(), "treasures-state.json");
-            if (treasures.isFile()) {
-                zip.putNextEntry(new ZipEntry("treasures-state.json"));
-                try (InputStream in = new FileInputStream(treasures)) {
+            // Trésors : réponses « vu / pas vu » ; tronçons retirés à la main. Impossibles à
+            // recalculer depuis les traces.
+            for (String name : new String[]{WalkZipImporter.TREASURES, WalkZipImporter.REMOVED}) {
+                File extra = new File(getContext().getFilesDir(), name);
+                if (!extra.isFile()) continue;
+                zip.putNextEntry(new ZipEntry(name));
+                try (InputStream in = new FileInputStream(extra)) {
                     int n;
                     while ((n = in.read(buf)) != -1) zip.write(buf, 0, n);
                 }
@@ -188,7 +190,7 @@ public class ExportPlugin extends Plugin {
             info.put("exportedAt", System.currentTimeMillis());
             info.put("appVersion", appVersion());
             info.put("walkCount", walks);
-            info.put("format", "walks/<id>.json = Walk, walks/<id>.jsonl = TrackPoint par ligne, treasures-state.json = trésors (voir docs/ARCHITECTURE.md)");
+            info.put("format", "walks/<id>.json = Walk, walks/<id>.jsonl = TrackPoint par ligne, treasures-state.json = trésors, removed-segments.json = tronçons retirés (voir docs/ARCHITECTURE.md)");
             zip.putNextEntry(new ZipEntry("export-info.json"));
             zip.write(info.toString(2).getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
@@ -216,7 +218,7 @@ public class ExportPlugin extends Plugin {
     }
 
     private static String fileName() {
-        return "run-tolosa-marches-"
+        return "run-tolosa-donnees-"
                 + new SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.ROOT).format(new Date()) + ".zip";
     }
 
