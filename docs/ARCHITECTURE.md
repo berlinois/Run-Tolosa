@@ -404,6 +404,8 @@ Menu « ⋯ » › Mesures de vitesse : les mesures en texte (version, appareil,
 
 ### Quartier filtré (Faites / À faire)
 
+La fiche d'une rue (`street-card.ts`) a la même présentation depuis le 15/12/2026 : trois tuiles (%, passages, dernière fois), la première à la couleur de la rue (`tone`), puis une petite barre par tronçon.
+
 La carte de stats d'un quartier (`district-card.ts`, version « tuiles » du 14/12/2026 : trois tuiles dorées / roses / à faire, puis une ligne d'icônes et les trésors en pastilles) porte un filtre `DistrictFilter` (`all` · `done` · `todo`), lié au signal `districtFilter` de `map.ts` et remis à `all` à chaque sélection. La sélection garde la liste des tronçons du quartier (`ids`).
 
 - calques `district-mask` (le monde moins le quartier, gris `#37474F` à 45 %) et `district-mask-edge` (trait large et flou, décalé vers l'extérieur, pour adoucir le bord), sous le contour violet (le bleu est réservé à la marche en cours) : ils assombrissent tout autour du quartier en Faites / À faire. `district-mask.ts` recolle les morceaux de contour des petits quartiers en anneaux fermés et les oriente : le quartier en sens horaire (trou du voile), une enclave en sens anti-horaire (voilée) ;

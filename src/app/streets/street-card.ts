@@ -30,12 +30,18 @@ import type { StreetSelection } from './street-selection';
       @if (s.district) {
         <div class="district">{{ s.district }}</div>
       }
-      <dl>
-        <div class="wide"><dt>Parcourue ({{ s.allee ? 'toutes marches' : 'meilleure marche' }})</dt><dd>{{ pct(s.bestM / s.lengthM) }} <small>({{ m(s.bestM) }} / {{ m(s.lengthM) }})</small></dd></div>
-        <div><dt>Passages</dt><dd>{{ s.passages }}</dd></div>
-        <div><dt>Dernier passage</dt><dd>{{ s.lastAt ? date(s.lastAt) : '–' }}</dd></div>
-        <div class="wide"><dt>Tronçons parcourus</dt><dd>{{ s.segmentsDone }} <small>/ {{ s.segmentIds.length }}</small></dd></div>
-      </dl>
+      <!-- 15/12/2026 : version « tuiles », comme la fiche quartier. -->
+      <div class="tiles" [class]="tone(s)">
+        <div class="tile main"><b>{{ pct(s.bestM / s.lengthM) }}</b><span>{{ s.allee ? 'toutes marches' : 'meilleure marche' }}</span></div>
+        <div class="tile"><b>{{ s.passages }}</b><span>👣 passage{{ s.passages > 1 ? 's' : '' }}</span></div>
+        <div class="tile"><b>{{ s.lastAt ? date(s.lastAt) : '–' }}</b><span>🕒 dernière fois</span></div>
+      </div>
+      <div class="pieces" [class]="tone(s)" [attr.aria-label]="s.segmentsDone + ' tronçons parcourus sur ' + s.segmentIds.length">
+        @for (on of pieces(s); track $index) {
+          <i [class.on]="on"></i>
+        }
+        <small>{{ s.segmentsDone }} / {{ s.segmentIds.length }} tronçon{{ s.segmentIds.length > 1 ? 's' : '' }}</small>
+      </div>
       @if (removedCount(); as n) {
         <div class="removed">🚧 {{ n }} tronçon{{ n > 1 ? 's' : '' }} retiré{{ n > 1 ? 's' : '' }} de cette rue</div>
       }
@@ -58,10 +64,19 @@ import type { StreetSelection } from './street-selection';
     .removed { margin-top: 8px; font-size: 12px; color: #78909c; }
     .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
     .district { margin-top: 2px; font-size: 11px; color: #78909c; }
-    dl { margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
-    dl .wide { grid-column: 1 / -1; }
-    dt { font-size: 11px; color: #78909c; }
-    dd { margin: 1px 0 0; font-size: 14px; font-weight: 600; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; background: #eef1f3; color: #455a64; }
+    .tile b { display: block; font-size: 20px; line-height: 1.15; }
+    .tile span { font-size: 11px; }
+    .gold .main { background: #FFF4CC; color: #6b4e00; }
+    .pink .main { background: #FDE3EE; color: #8e2f55; }
+    .park .main { background: #E3F1E4; color: #1b5e20; }
+    .pieces { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+    .pieces i { flex: 1 1 0; max-width: 22px; min-width: 2px; height: 8px; border-radius: 4px; background: #eceff1; }
+    .pieces.gold i.on { background: #F2B705; }
+    .pieces.pink i.on { background: #EC6A9C; }
+    .pieces.park i.on { background: #2E7D32; }
+    .pieces small { margin-left: 4px; font-size: 13px; white-space: nowrap; }
     small { font-weight: 400; color: #78909c; }
   `,
 })
@@ -77,10 +92,17 @@ export class StreetCard {
   protected pct(r: number): string {
     return `${Math.round(Math.min(1, r) * 100)} %`;
   }
-  protected m(v: number): string {
-    return v >= 1000 ? `${(v / 1000).toFixed(2).replace('.', ',')} km` : `${Math.round(v)} m`;
+  /** Couleur des tuiles et des tronçons : celle de la rue (vert pour une allée de parc). */
+  protected tone(s: StreetSelection): string {
+    return s.allee ? 'park' : (s.status ?? 'none');
+  }
+  /** Un tronçon par petite barre : les parcourus d'abord, colorés. */
+  protected pieces(s: StreetSelection): boolean[] {
+    return s.segmentIds.map((_, i) => i < s.segmentsDone);
   }
   protected date(t: number): string {
-    return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    const d = new Date(t);
+    const year = d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {};
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...year });
   }
 }
