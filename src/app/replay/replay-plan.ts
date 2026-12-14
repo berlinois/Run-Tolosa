@@ -1,3 +1,4 @@
+import { isStreet, statusChange, type StatusChange } from '../streets/street-counts';
 import type { FeatureCollection, LineString } from 'geojson';
 import { coveredParts, type StreetStatus } from '../streets/matcher';
 import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from '../streets/street-coverage';
@@ -8,7 +9,7 @@ import type { Streets } from '../streets/streets';
 type LngLat = [number, number];
 
 /** Changement de couleur d'une rue : rien → rose, rose → doré, rien → doré. */
-export type PopKind = 'np' | 'pg' | 'ng';
+export type PopKind = StatusChange;
 
 export interface ReplayPop {
   name: string;
@@ -104,9 +105,10 @@ export function buildReplayPlan(walkId: string, trace: LngLat[], ctx: ReplayInpu
   const pops: ReplayPop[] = [];
   for (const [street, cov] of afterCov) {
     const was = beforeCov.get(street)?.status ?? null;
-    const kind: PopKind | null = !was && cov.status === 'pink' ? 'np' : !was && cov.status === 'gold' ? 'ng' : was === 'pink' && cov.status === 'gold' ? 'pg' : null;
-    if (!kind || !cov.status) continue;
+    const kind = statusChange(was, cov.status);
     const info = index.streets[street];
+    // Mêmes rues que les compteurs du récap (street-counts.ts) : un chemin sans nom ne s'allume pas.
+    if (!kind || !cov.status || !(info.park || isStreet(info))) continue;
     (info.park ? parkCounts : counts)[kind]++;
     const segs = info.segmentIds.map((id) => streets.byId.get(id)).filter((s) => !!s);
     // Moment : quand on a parcouru l'essentiel des morceaux de la rue faits pendant cette marche.

@@ -19,7 +19,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - **hors marche, les 7 derniers jours** (glissants) : « 7 jours ●+22 ●+11 », soit les rues devenues dorées et les nouvelles roses. Dépliée : une barre de km par jour, les marches et les km, les rues gagnées, les 7 jours d'avant pour comparer, et **Tout voir ›** (Mes marches)
     - **en marche, le petit quartier où tu marches**, en rues : « Dupuy 44 % +22 ». Déplié : une barre (la part gagnée par la marche est hachurée) et **●9 +5 · ●3 +1 · ○15 −6** (dorées, roses, restantes), qui bougent pendant la marche
     - ce récap n'est calculé que **l'appli à l'écran** : au retour dans l'appli, à chaque changement de rue ou de quartier, et au moins tous les 150 m. Écran éteint, rien n'est calculé
-    - tout se compte **en rues** : une voie qui compte, avec un nom, hors allées de parc
+    - tout se compte **en rues** : une voie qui compte, avec un nom, hors allées de parc. 🧪 **Une seule règle et un seul calcul pour toute l'appli** (14/12/2026) : coin, fiche du quartier, bloc Toulouse, Mes marches, bilan de fin de marche, records et stats rigolotes, animation « Revivre ». Les chemins sans nom restent colorés et comptent dans les km, pas dans les rues
     - la **version installée** est passée en bas du menu « ⋯ »
 - ✅ **Enregistrer une marche**
   - Bouton « Démarrer / Arrêter ». 🧪 Style **brique** (03/12/2026) : barre de 56 px alignée sur le bouton 📍, avec le nombre de marches enregistrées dedans ; en marche, une **barre sombre** réunit le chrono, la distance, les pas et le bouton ■ d'arrêt. Le GPS est lu toutes les 2 s, **même écran éteint**, avec une notification qui affiche la distance, 🧪 le **temps de marche** (chronomètre qui avance à la seconde, 07/12/2026) et un bouton Arrêter
@@ -39,7 +39,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - **Récap de fin de marche** (style « trophée ») :
     - le bandeau montre ta trace dorée, la durée, la distance et les quartiers traversés ;
     - 3 tuiles : rues passées **de rien à rose**, **de rien à doré**, **de rose à doré** ;
-    - la part de Toulouse gagnée, l'allure, les pas, le dénivelé et les nouveaux quartiers ;
+    - la part de Toulouse gagnée (🧪 en rues depuis le 14/12/2026), l'allure, les pas, le dénivelé et les nouveaux quartiers ;
     - un **record** quand il y en a un (première marche, plus longue marche, record de rues dorées ou ajoutées, sortie la plus matinale) ;
     - **une stat rigolote**, toujours différente : environ 25 stats en 5 familles (équivalences toulousaines, défis, cumuls, clins d'œil aux rues du jour, records). Aucune ne se répète avant que toutes les autres soient passées (historique dans `recaps.json`). Pas de stat qui répète une info déjà affichée (les pas comptés par le podomètre) ;
     - si la marche a été arrêtée depuis la notification, le récap s'affiche à la prochaine ouverture
@@ -120,10 +120,11 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 - ✅ **Mes marches**
   - **Menu « ⋯ »** (bouton rond de la colonne de droite) : **Mes marches** et **Exporter**
   - 🧪 **Bloc Toulouse** (14/12/2026) en tête de la page : le % de Toulouse **en rues** (4 153 rues), une barre et ●dorées · ●roses · ○restantes, puis les **quartiers commencés**, les **parcs parcourus**, les **trésors**, et le **quartier le plus avancé** (plus grande part de rues parcourues ; à égalité, celui qui a le plus de rues). Un tap dessus ouvre sa fiche sur la carte
-  - **Liste des marches** : totaux (km, temps, rues gagnées), puis un tableau par mois avec la **date**, la **durée**, la **distance** et les **rues gagnées** (rose / doré). Les **faux départs** sont signalés
+  - **Liste des marches** : totaux (km, temps, 🧪 **rues parcourues** = rues dorées et roses aujourd'hui, comme le bloc Toulouse), puis un tableau par mois avec la **date**, la **durée**, la **distance** et les **rues gagnées** (rose / doré). Les **faux départs** sont signalés
   - **Détail d'une marche** (tap sur la ligne) : trace, pas, dénivelé, allure, rues gagnées, quartiers, record (encadré doré) et stat rigolote (encadré violet), comme sur la carte de récap. Le bouton **✨ Revivre la marche** rejoue l'animation de la marche sur la carte
   - **Suppression** (🗑 en fin de ligne ou dans le détail), toujours confirmée. Elle est définitive et la couverture est recalculée
   - Les rues gagnées des **anciennes marches** sont recalculées une fois, à la première ouverture de la liste
+  - 🧪 Les **anciens bilans** comptés avec l'ancienne règle (toutes les voies, part de Toulouse en mètres) voient leurs compteurs recalculés une fois en rues, à l'ouverture de Mes marches ; leur stat rigolote et leur record ne changent pas
 - ✅ **Revivre la marche** (animation sur la carte)
   - Se lance avec le gros bouton doré **✨ Revivre ma marche** du récap de fin de marche (« Plus tard » reste possible), avec **✨ Revoir** en fin de marche, et avec **✨ Revivre la marche** dans le détail d'une marche (y compris une ancienne)
   - 🧪 **Tout le reste s'estompe**, pendant l'animation et après : voile clair sur le fond, autres rues roses et dorées très pâles, noms des rues masqués. Seules la comète, la trace et les rues gagnées ressortent

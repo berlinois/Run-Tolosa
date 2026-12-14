@@ -1,5 +1,6 @@
 import type { FeatureCollection, LineString } from 'geojson';
 import type { CoverageContext } from './coverage.store';
+import { isRoadWay, isStreet } from './street-counts';
 
 export type DistrictKind = 'small' | 'big';
 /** Rues mises en valeur dans un quartier sélectionné. */
@@ -35,7 +36,7 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
     const s = ctx.streets.byId.get(id);
     const street = ctx.index.streetOf.get(id);
     // Petit chemin retiré, allée de parc (pas dans le % des quartiers) : pas compté.
-    if (!s || street === undefined || ctx.index.streets[street].minor || ctx.index.streets[street].park) continue;
+    if (!s || street === undefined || !isRoadWay(ctx.index.streets[street])) continue;
     const cov = ctx.byStreet.get(street);
     const status = cov?.status ?? null;
     stats.totalM += s.lengthM;
@@ -47,7 +48,7 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
     } else {
       stats.segments.none++;
     }
-    if (s.name && !streetsSeen.has(street)) {
+    if (isStreet(ctx.index.streets[street]) && !streetsSeen.has(street)) {
       streetsSeen.add(street);
       if (status === 'gold') stats.goldStreets++;
       else if (status === 'pink') stats.pinkStreets++;
@@ -76,7 +77,7 @@ export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageCo
     const st = ctx.byStreet.get(street)?.status ?? null;
     if (st === 'gold' || (st === 'pink' && !withPink)) continue;
     // Allées de parc : seulement celles d'un parc rose (à finir), avec `withPink`.
-    if (info.park ? st !== 'pink' : info.minor) continue;
+    if (info.park ? st !== 'pink' : !isRoadWay(info)) continue;
     features.push({ type: 'Feature', properties: { id, status: st ?? 'none' }, geometry: { type: 'LineString', coordinates: s.coords } });
   }
   return { type: 'FeatureCollection', features };

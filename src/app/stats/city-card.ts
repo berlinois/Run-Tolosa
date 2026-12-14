@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, output } from '@a
 import { CoverageStore } from '../streets/coverage.store';
 import { TreasureStore } from '../treasures/treasure.store';
 import { QuartiersStore } from './quartiers.store';
-import { citySummary, streetShare } from './stats';
+import { streetShare } from '../streets/street-counts';
+import { citySummary } from './stats';
 
 /**
  * Bloc « Toulouse » en tête de Mes marches (14/12/2026, maquette A) : l'avancement de la ville
@@ -77,12 +78,15 @@ export class CityCard {
     void this.quartiers.load();
   }
 
-  protected share = streetShare;
   protected round(v: number): number {
     return Math.round(v);
   }
+  /** Part des rues parcourues, en %. */
+  protected share(c: { streets: number; gold: number; pink: number }): number {
+    return streetShare(c) * 100;
+  }
   protected pct(c: { streets: number; gold: number; pink: number }): string {
-    const v = streetShare(c);
+    const v = this.share(c);
     return v > 0 && v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
   }
   /** Part de la barre, avec un minimum visible dès la première rue. */

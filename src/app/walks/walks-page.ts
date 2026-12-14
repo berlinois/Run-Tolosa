@@ -3,6 +3,7 @@ import { onBack } from '../core/back.service';
 import type { WalkRecap } from '../recap/recap.model';
 import { RecapStore } from '../recap/recap.store';
 import { CoverageStore } from '../streets/coverage.store';
+import { totalsOf } from '../streets/street-counts';
 import type { Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import { TrackingStore } from '../tracking/tracking.store';
@@ -45,7 +46,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
           <div class="sum">
             <div><b>{{ km(totals().distanceM) }}</b><span>au total</span></div>
             <div><b>{{ hm(totals().durationMs) }}</b><span>de marche</span></div>
-            <div><b>{{ totals().streets }}</b><span>rues gagnées</span></div>
+            <div><b>{{ totals().streets }}</b><span>rues parcourues</span></div>
           </div>
           @if (backfilling()) {
             <p class="info">⏳ Calcul des rues gagnées des anciennes marches…</p>
@@ -256,13 +257,15 @@ export class WalksPage {
   });
 
   protected readonly totals = computed(() => {
-    let distanceM = 0, durationMs = 0, streets = 0;
+    let distanceM = 0, durationMs = 0;
     for (const r of this.rows()) {
       distanceM += r.walk.distanceM;
       durationMs += r.durationMs;
-      if (r.recap) streets += r.recap.noneToPink + r.recap.noneToGold + r.recap.pinkToGold;
     }
-    return { distanceM, durationMs, streets };
+    // Rues colorées aujourd'hui (même racine que le bloc Toulouse), pas la somme des récaps.
+    const ctx = this.coverage.context();
+    const t = ctx ? totalsOf(ctx.byStreet, ctx.index) : null;
+    return { distanceM, durationMs, streets: t ? t.gold + t.pink : 0 };
   });
 
   protected readonly tracePath = computed(() => {

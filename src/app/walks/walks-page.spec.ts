@@ -36,7 +36,7 @@ describe('WalksPage', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
     expect(text).toContain('Mes marches');
     expect(text).toContain('5,9 km'); // total
-    expect(text).toContain('15'); // rues gagnées : 9 + 4 + 2
+    expect(text).toContain('rues parcourues'); // rues colorées aujourd'hui (totalsOf, testé dans street-counts.spec)
     expect(text).toContain('NOVEMBRE 2026');
     expect(text).toContain('OCTOBRE 2026');
     expect(text).toContain('Sam. 28');

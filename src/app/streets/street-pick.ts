@@ -1,3 +1,4 @@
+import { countsOnMap } from './street-counts';
 import type { Feature, LineString, MultiLineString } from 'geojson';
 import { shortBigDistrict } from './big-district-names';
 import type { CoverageContext } from './coverage.store';
@@ -49,7 +50,7 @@ export function pickStreet(
     if (at[0] < x0 - dLon || at[0] > x1 + dLon || at[1] < y0 - dLat || at[1] > y1 + dLat) continue;
     const street = ctx.index.streetOf.get(s.id);
     const info = street !== undefined ? ctx.index.streets[street] : undefined;
-    if (!info || (info.minor && !info.park)) continue;
+    if (!info || !countsOnMap(info)) continue;
     const d = distToLine(at, s.coords);
     if (d <= radiusM && (!best || d < best.d)) best = { id: s.id, d };
   }

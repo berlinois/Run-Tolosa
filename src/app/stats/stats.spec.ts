@@ -3,7 +3,8 @@ import { computeStreetCoverage, type RawCoverage } from '../streets/street-cover
 import { buildStreetIndex } from '../streets/street-index';
 import type { StreetSegment, Streets } from '../streets/streets';
 import type { Walk } from '../tracking/model';
-import { citySummary, quartierAt, rawUntil, streetGains, streetShare, weekSummary } from './stats';
+import { streetShare } from '../streets/street-counts';
+import { citySummary, quartierAt, weekSummary } from './stats';
 
 const seg = (id: string, name: string, a: [number, number], b: [number, number], lengthM: number): StreetSegment => ({
   id, name, highway: 'residential', district: 'Q', lengthM, coords: [a, b], bbox: [0, 0, 1, 1],
@@ -32,18 +33,7 @@ const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCover
 const walk = (id: string, startedAt: number, distanceM: number): Walk =>
   ({ id, startedAt, endedAt: startedAt + 3_600_000, status: 'processed', distanceM, pointCount: 100, processedWith: null });
 
-describe('stats en rues (coin et bloc Toulouse)', () => {
-  it('rawUntil garde les marches finies avant la date', () => {
-    const r = rawUntil(raw, ago(5));
-    expect(Object.keys(r.walkDates)).toEqual(['w1']);
-    expect(Object.keys(r.segments)).toEqual(['a1', 'a2']);
-  });
-
-  it('rues gagnées : devenues dorées, ou passées de rien à rose ; pas le chemin sans nom', () => {
-    const before = computeStreetCoverage(rawUntil(raw, ago(5)), index, streets);
-    expect(streetGains(before, ctx.byStreet, index)).toEqual({ gold: 1, pink: 1 });
-  });
-
+describe('stats du coin et du bloc Toulouse', () => {
   it('7 jours glissants : km par jour, gains, et les 7 jours d\'avant', () => {
     const w = weekSummary(ctx, [walk('w1', ago(10), 3000), walk('w2', ago(2), 4200), walk('w3', ago(0), 800)], now);
     expect(w.days.map((d) => d.letter).join('')).toBe('MMJVSDL'); // mardi 8 → lundi 14
@@ -59,7 +49,7 @@ describe('stats en rues (coin et bloc Toulouse)', () => {
     expect([c.streets, c.gold, c.pink]).toEqual([3, 2, 1]);
     expect([c.quartiers, c.quartiersStarted]).toEqual([3, 2]);
     expect(c.best?.name).toBe('Nord'); // 100 % des deux côtés : 2 rues contre 1
-    expect(streetShare(c)).toBe(100);
+    expect(streetShare(c)).toBe(1);
   });
 
   it('quartier sous un point (contours fermés, trou compris)', () => {

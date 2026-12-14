@@ -1,17 +1,14 @@
 import type { CoverageContext } from '../streets/coverage.store';
 import { districtStats } from '../streets/district-stats';
-import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from '../streets/street-coverage';
+import { changesBetween, rawUntil, streetShare, totalsOf, type Totals } from '../streets/street-counts';
+import { computeStreetCoverage, type StreetCoverage } from '../streets/street-coverage';
 import type { StreetIndex } from '../streets/street-index';
 import type { Walk } from '../tracking/model';
 
 /**
- * Compteurs « en rues » du coin en haut à gauche et du bloc Toulouse (14/12/2026).
- * Une rue = une voie qui compte, avec un nom, hors allées de parc : la même règle que
- * districtStats, pour que le quartier, la semaine et Toulouse parlent des mêmes rues.
+ * Stats du coin en haut à gauche et du bloc Toulouse (14/12/2026). Tout compte passe par
+ * les fonctions racines de streets/street-counts.ts.
  */
-export function isStreet(info: StreetIndex['streets'][number]): boolean {
-  return !info.minor && !info.park && !!info.name;
-}
 
 export interface StreetGains {
   /** Rues devenues dorées (de rien ou de rose). */
@@ -20,29 +17,10 @@ export interface StreetGains {
   pink: number;
 }
 
-/** Rues gagnées entre deux états de la couverture. */
-export function streetGains(before: Map<number, StreetCoverage>, after: Map<number, StreetCoverage>, index: StreetIndex): StreetGains {
-  const out = { gold: 0, pink: 0 };
-  for (const [street, cov] of after) {
-    if (!isStreet(index.streets[street])) continue;
-    const was = before.get(street)?.status ?? null;
-    if (cov.status === 'gold' && was !== 'gold') out.gold++;
-    else if (cov.status === 'pink' && !was) out.pink++;
-  }
-  return out;
-}
-
-/** Couverture brute réduite aux marches finies avant `until` (exclu). */
-export function rawUntil(raw: RawCoverage, until: number): RawCoverage {
-  const keep = new Set(Object.keys(raw.walkDates).filter((id) => raw.walkDates[id] < until));
-  const walkDates: RawCoverage['walkDates'] = {};
-  for (const id of keep) walkDates[id] = raw.walkDates[id];
-  const segments: RawCoverage['segments'] = {};
-  for (const [seg, walks] of Object.entries(raw.segments)) {
-    const kept = Object.entries(walks).filter(([id]) => keep.has(id));
-    if (kept.length) segments[seg] = Object.fromEntries(kept);
-  }
-  return { walkDates, segments };
+/** Rues gagnées entre deux états de la couverture (changesBetween, la racine commune). */
+function gainsBetween(before: Map<number, StreetCoverage>, after: Map<number, StreetCoverage>, index: StreetIndex): StreetGains {
+  const { streets } = changesBetween(before, after, index);
+  return { gold: streets.ng + streets.pg, pink: streets.np };
 }
 
 export const DAY_MS = 86_400_000;
@@ -109,8 +87,8 @@ export function weekSummary(ctx: CoverageContext, walks: readonly Walk[], now: n
   const atPrev = computeStreetCoverage(rawUntil(ctx.raw, prevFrom), ctx.index, ctx.streets);
   return {
     days, walks: n, km,
-    gains: streetGains(atFrom, ctx.byStreet, ctx.index),
-    prev: { walks: prevN, km: prevKm, gains: streetGains(atPrev, atFrom, ctx.index) },
+    gains: gainsBetween(atFrom, ctx.byStreet, ctx.index),
+    prev: { walks: prevN, km: prevKm, gains: gainsBetween(atPrev, atFrom, ctx.index) },
   };
 }
 
@@ -121,23 +99,13 @@ export interface QuartierProgress {
   pink: number;
 }
 
-/** Part de rues parcourues (dorées + roses), en %. */
-export function streetShare(p: { streets: number; gold: number; pink: number }): number {
-  return p.streets > 0 ? ((p.gold + p.pink) / p.streets) * 100 : 0;
-}
-
 /** Avancement d'un petit quartier, en rues. */
 export function quartierProgress(name: string, segmentIds: readonly string[], ctx: CoverageContext): QuartierProgress {
   const s = districtStats(name, 'small', segmentIds, ctx);
   return { name, streets: s.streets, gold: s.goldStreets, pink: s.pinkStreets };
 }
 
-export interface CitySummary {
-  streets: number;
-  gold: number;
-  pink: number;
-  parks: number;
-  parksDone: number;
+export interface CitySummary extends Totals {
   quartiers: number;
   quartiersStarted: number;
   /** Le quartier commencé le plus avancé (part de rues parcourues, puis nombre de rues), null si aucun. */
@@ -146,18 +114,7 @@ export interface CitySummary {
 
 /** Bilan de Toulouse, en rues, pour le bloc en tête de « Mes marches ». */
 export function citySummary(ctx: CoverageContext, quartiers: Record<string, readonly string[]>): CitySummary {
-  const out: CitySummary = { streets: 0, gold: 0, pink: 0, parks: 0, parksDone: 0, quartiers: 0, quartiersStarted: 0, best: null };
-  ctx.index.streets.forEach((info, i) => {
-    const status = ctx.byStreet.get(i)?.status ?? null;
-    if (info.park) {
-      out.parks++;
-      if (status) out.parksDone++;
-    } else if (isStreet(info)) {
-      out.streets++;
-      if (status === 'gold') out.gold++;
-      else if (status === 'pink') out.pink++;
-    }
-  });
+  const out: CitySummary = { ...totalsOf(ctx.byStreet, ctx.index), quartiers: 0, quartiersStarted: 0, best: null };
   for (const [name, ids] of Object.entries(quartiers)) {
     out.quartiers++;
     const p = quartierProgress(name, ids, ctx);

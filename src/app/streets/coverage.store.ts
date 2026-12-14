@@ -1,9 +1,10 @@
+import { isStreet } from './street-counts';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import type { FeatureCollection, LineString } from 'geojson';
 import type { TrackPoint, Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
-import { buildRecap } from '../recap/recap-builder';
+import { COUNT_VERSION, buildRecap, recapCounts } from '../recap/recap-builder';
 import { RecapStore } from '../recap/recap.store';
 import { ELEVATION_VERSION, elevationFromPressure } from '../tracking/elevation';
 import { coveredLinesOf } from '../replay/replay-plan';
@@ -113,7 +114,7 @@ export class CoverageStore {
     const names = new Set<string>();
     for (const cov of ctx?.byStreet.values() ?? []) {
       const info = ctx!.index.streets[cov.street];
-      if (!cov.status || !info.name || info.park) continue;
+      if (!cov.status || !isStreet(info)) continue;
       names.add(info.name);
       const coords = info.segmentIds.map((id) => ctx!.streets.byId.get(id)?.coords).filter((c) => !!c);
       for (const line of mergeLines(coords)) {
@@ -123,14 +124,6 @@ export class CoverageStore {
     return { lines: { type: 'FeatureCollection', features } as FeatureCollection<LineString>, names: [...names] };
   });
 
-  readonly stats = computed(() => {
-    const out = { gold: 0, pink: 0, goldKm: 0, pinkKm: 0 };
-    for (const cov of this.context()?.byStreet.values() ?? []) {
-      if (cov.status === 'gold') { out.gold++; out.goldKm += cov.lengthM / 1000; }
-      else if (cov.status === 'pink') { out.pink++; out.pinkKm += cov.lengthM / 1000; }
-    }
-    return out;
-  });
 
   /** Prend en compte les marches terminées pas encore comptées (sérialisé). */
   sync(walks: Walk[]): Promise<void> {
@@ -189,6 +182,7 @@ export class CoverageStore {
    * Récaps des marches qui n'en ont pas (marches antérieures à la feature) : on rejoue
    * les marches dans l'ordre chronologique à partir de la couverture brute, sans refaire
    * l'association GPS / rues. Ces récaps sont marqués « déjà vus » (pas de popup).
+   * Au passage, les compteurs des récaps d'une ancienne règle (countV) sont recalculés.
    * Renvoie le nombre de récaps créés.
    */
   async backfillRecaps(walks: Walk[]): Promise<number> {
@@ -220,7 +214,9 @@ export class CoverageStore {
     const finished = walks.filter((w) => w.status !== 'recording' && cov.walkIds.includes(w.id)).sort((a, b) => a.startedAt - b.startedAt);
     const missing = new Set<string>();
     for (const w of finished) if (!(await this.recaps.has(w.id))) missing.add(w.id);
-    if (missing.size === 0) return 0;
+    // Récaps comptés avec une ancienne règle : seuls leurs compteurs sont recalculés (stat rigolote et record gardés).
+    const stale = new Map((await this.recaps.history()).filter((r) => r.countV !== COUNT_VERSION).map((r) => [r.walkId, r]));
+    if (missing.size === 0 && stale.size === 0) return 0;
     const quartierOf = await this.loadQuartiers();
     let before: RawCoverage = { walkDates: {}, segments: {} };
     let created = 0;
@@ -241,6 +237,9 @@ export class CoverageStore {
         } catch (e) {
           console.warn('Récap rétroactif impossible', walk.id, e);
         }
+      } else if (stale.has(walk.id)) {
+        const counts = recapCounts(computeStreetCoverage(before, index, streets), computeStreetCoverage(after, index, streets), index);
+        await this.recaps.add({ ...stale.get(walk.id)!, ...counts });
       }
       before = after;
     }

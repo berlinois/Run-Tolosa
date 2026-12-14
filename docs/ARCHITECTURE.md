@@ -220,6 +220,7 @@ src/app/
     street-selection.ts    rue entière, stats, parties faites    ✅
     street-card.ts         carte « détail d'une rue »            ✅
     street-pick.ts         tap : voie qui compte sous le doigt, ou allée de parc 🧪
+    street-counts.ts       fonctions racines des compteurs (voie, rue, statut, totaux) 🧪
     district-stats.ts      stats d'un quartier                   ✅
     district-card.ts       carte « stats d'un quartier »         ✅
     district-mask.ts       voile autour du quartier filtré       ✅
@@ -347,12 +348,25 @@ Retour dans l'appli : `TrackingStore` écoute `App` « resume », relit la march
 
 La légende a disparu le 14/12/2026. À sa place, `CornerStats` (`stats/corner-stats.ts`) : une pilule qui se déplie au tap (`run-tolosa.coin-ouvert` dans `localStorage`).
 
-- **Compter en rues** (`stats/stats.ts`) : une rue est une voie qui compte, avec un nom, hors allées de parc (`isStreet`, la règle de `districtStats`). La fiche d'un quartier et les mini-barres des étiquettes comptent aussi en rues.
-- **Hors marche, 7 jours glissants** (`weekSummary`) : aujourd'hui et les 6 jours d'avant, de minuit à minuit. Les km par jour viennent des marches (`startedAt`, sans faux départs). Les rues gagnées comparent la couverture réduite aux marches finies avant la période (`rawUntil`, sur `walkDates`) à la couverture actuelle (`streetGains` : devenue dorée, ou de rien à rose). Même calcul pour les 7 jours d'avant. Recalculé quand la couverture change ou au changement de jour (`dayKey`).
+- **Compter en rues** : toutes les règles viennent de `streets/street-counts.ts` (voir « Compteurs : les fonctions racines »). La fiche d'un quartier et les mini-barres des étiquettes comptent aussi en rues.
+- **Hors marche, 7 jours glissants** (`weekSummary`) : aujourd'hui et les 6 jours d'avant, de minuit à minuit. Les km par jour viennent des marches (`startedAt`, sans faux départs). Les rues gagnées comparent la couverture réduite aux marches finies avant la période (`rawUntil`, sur `walkDates`) à la couverture actuelle (`changesBetween` : dorées = rien → doré + rose → doré, roses = rien → rose). Même calcul pour les 7 jours d'avant. Recalculé quand la couverture change ou au changement de jour (`dayKey`).
 - **En marche, le quartier sous mes pieds** (`quartierAt` : contours fermés de `petits-quartiers.geojson`, règle pair/impair). « Avant » = `districtStats` sur la couverture des marches finies. « Avec la marche » = `CoverageStore.withLive` : les points de la marche en cours sont associés aux rues (`matchWalk`, environ 10 ms pour 2 h de marche sur PC), puis `fillGaps` et `computeStreetCoverage`. Ce calcul n'a lieu qu'appli visible : au retour (`resumed`), quand la rue sous le dernier point change (`focusTargetAt`), quand le quartier change, et au moins tous les `LIVE_REFRESH_M` (150 m).
-- **Bloc Toulouse** (`stats/city-card.ts`, en tête de Mes marches) : `citySummary` compte les rues, les parcs (une entrée `park` par parc dans l'index), et passe `quartierProgress` sur les 104 petits quartiers. Le plus avancé : plus grande part de rues parcourues, puis le plus de rues. Un tap passe son nom à `WalksUiService.quartier`, que `map.ts` consomme pour ouvrir sa fiche (`selectDistrict`).
+- **Bloc Toulouse** (`stats/city-card.ts`, en tête de Mes marches) : `citySummary` part de `totalsOf` (rues et parcs), et passe `quartierProgress` sur les 104 petits quartiers. Le plus avancé : plus grande part de rues parcourues, puis le plus de rues. Un tap passe son nom à `WalksUiService.quartier`, que `map.ts` consomme pour ouvrir sa fiche (`selectDistrict`).
 - `QuartiersStore` (`stats/quartiers.store.ts`) lit une fois les contours et les tronçons des petits quartiers.
 - La version installée est en bas du menu « ⋯ » (`ExportButton`, `App.getInfo`).
+
+### Compteurs : les fonctions racines
+
+`streets/street-counts.ts` est la seule source des règles de comptage (14/12/2026). Personne d'autre ne teste `minor`, `park` ou `name` pour compter, ni ne compare deux statuts à la main.
+
+- `countsOnMap` : la voie compte sur la carte (colorée, touchable, Focus) : rue, chemin d'au moins 50 m ou allée de parc. Utilisée par `computeStreetCoverage`, `fillGaps`, `pickStreet`, `focusTargetAt`, `streetPieces`.
+- `isRoadWay` : voie de la ville hors parc, nommée ou non ; ses mètres comptent dans les km (`districtStats`, « À faire »).
+- `isStreet` : une **rue** des compteurs, soit une voie de la ville avec un nom. Utilisée par tous les compteurs de rues, les noms écrits sur les rues, le quartier principal et les rues citées du récap.
+- `statusChange` (rien → rose `np`, rien → doré `ng`, rose → doré `pg`) et `changesBetween` (rues et parcs qui changent entre deux couvertures) : récap, animation « Revivre », 7 jours.
+- `totalsOf` (rues, dorées, roses, parcs, parcs faits) et `streetShare` (part de 0 à 1) : bloc Toulouse, total de Mes marches, part de Toulouse du récap.
+- `rawUntil` : couverture réduite aux marches finies avant une date.
+
+Les compteurs d'un récap viennent tous de `recapCounts` (`recap-builder.ts`), avec `countV = COUNT_VERSION` (2). `CoverageStore.backfillRecaps` rejoue les marches dans l'ordre, et recalcule les compteurs des récaps d'une ancienne règle (`countV` absent : toutes les voies comptées, part de Toulouse en mètres), sans toucher à leur stat rigolote ni à leur record.
 
 ### Tap sur une voie
 

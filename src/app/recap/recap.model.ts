@@ -23,9 +23,14 @@ export interface WalkRecap {
   /** Petits quartiers traversés, et ceux où tu n'étais jamais passé. */
   quartiers: string[];
   newQuartiers: string[];
-  /** Part de Toulouse parcourue avant / après la marche (0 à 1). */
+  /** Part des rues de Toulouse parcourues avant / après la marche (0 à 1). */
   toulouseBefore: number;
   toulouseAfter: number;
+  /**
+   * Règle des compteurs (recap-builder.ts, COUNT_VERSION) ; absent = ancienne règle (toutes les
+   * voies, Toulouse en mètres) : ces compteurs sont recalculés à l'ouverture de Mes marches.
+   */
+  countV?: number;
   /** Trace simplifiée [lon, lat][] pour le dessin du bandeau et le recadrage. */
   trace: [number, number][];
   record: FunFact | null;

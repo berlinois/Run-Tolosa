@@ -1,3 +1,4 @@
+import { countsOnMap } from './street-counts';
 import { PINK_MIN_METERS, PINK_MIN_RATIO, sampleCounts, statusFor, type StreetStatus } from './matcher';
 import type { StreetIndex } from './street-index';
 import type { Streets } from './streets';
@@ -84,7 +85,7 @@ export function fillGaps(raw: RawCoverage, index: StreetIndex, streets: Streets,
   const touched = new Set<number>();
   for (const id of Object.keys(segments)) {
     const st = index.streetOf.get(id);
-    if (st !== undefined && !index.streets[st].minor && index.streets[st].segmentIds.length > 1) touched.add(st);
+    if (st !== undefined && countsOnMap(index.streets[st]) && index.streets[st].segmentIds.length > 1) touched.add(st);
   }
   const walksOf = (ids: string[]) => new Set(ids.flatMap((id) => Object.keys(segments[id] ?? {})));
   for (const st of touched) {
@@ -173,7 +174,7 @@ export function computeStreetCoverage(rawIn: RawCoverage, index: StreetIndex, st
   for (const [segId, walks] of Object.entries(raw.segments)) {
     const street = index.streetOf.get(segId);
     const seg = streets.byId.get(segId);
-    if (street === undefined || !seg || index.streets[street].minor) continue; // petit chemin sans nom : pas une rue
+    if (street === undefined || !seg || !countsOnMap(index.streets[street])) continue; // voie qui ne compte pas
     const m = perStreet.get(street) ?? perStreet.set(street, new Map()).get(street)!;
     for (const [walkId, [ratio]] of Object.entries(walks)) m.set(walkId, (m.get(walkId) ?? 0) + ratio * seg.lengthM);
   }

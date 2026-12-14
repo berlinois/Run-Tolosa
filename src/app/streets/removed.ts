@@ -1,3 +1,4 @@
+import { countsOnMap } from './street-counts';
 import type { CoverageContext } from './coverage.store';
 import type { StreetIndex } from './street-index';
 import { mergeLines } from './street-selection';
@@ -45,7 +46,7 @@ function countedDegree(ctx: CoverageContext): Map<string, number> {
   for (const s of ctx.streets.segments) {
     const street = ctx.index.streetOf.get(s.id);
     const info = street !== undefined ? ctx.index.streets[street] : undefined;
-    if (!info || (info.minor && !info.park)) continue;
+    if (!info || !countsOnMap(info)) continue;
     for (const p of [s.coords[0], s.coords[s.coords.length - 1]]) deg.set(nodeKey(p), (deg.get(nodeKey(p)) ?? 0) + 1);
   }
   degreeCache.set(ctx.index, deg);

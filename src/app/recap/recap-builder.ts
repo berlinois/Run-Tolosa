@@ -1,10 +1,11 @@
 import type { TrackPoint, Walk } from '../tracking/model';
 import { ELEVATION_VERSION, elevationFromPressure } from '../tracking/elevation';
-import { computeStreetCoverage, type RawCoverage } from '../streets/street-coverage';
+import { changesBetween, isStreet, statusChange, streetShare, totalsOf } from '../streets/street-counts';
+import { computeStreetCoverage, type RawCoverage, type StreetCoverage } from '../streets/street-coverage';
 import type { StreetIndex } from '../streets/street-index';
 import type { Streets } from '../streets/streets';
 import { pickFunFact, pickRecord, type FunContext } from './fun-facts';
-import type { ParkChanges, WalkRecap } from './recap.model';
+import type { WalkRecap } from './recap.model';
 
 export interface RecapInputs {
   walk: Walk;
@@ -21,11 +22,23 @@ export interface RecapInputs {
   history: readonly WalkRecap[];
 }
 
-/** Part de Toulouse parcourue : mètres faits (meilleure marche) des rues colorées / longueur totale du réseau. */
-function toulouseShare(raw: RawCoverage, streets: Streets, index: StreetIndex, totalM: number): number {
-  let done = 0;
-  for (const cov of computeStreetCoverage(raw, index, streets).values()) if (cov.status && !index.streets[cov.street].park) done += cov.bestM;
-  return totalM > 0 ? done / totalM : 0;
+/** Version de la règle des compteurs : 2 = en rues (street-counts.ts), 14/12/2026. */
+export const COUNT_VERSION = 2;
+
+export type RecapCounts = Pick<WalkRecap, 'noneToPink' | 'noneToGold' | 'pinkToGold' | 'parks' | 'toulouseBefore' | 'toulouseAfter' | 'countV'>;
+
+/**
+ * Compteurs d'un récap : rues et parcs qui changent de statut, part de Toulouse avant / après
+ * (en rues). Seule source de ces chiffres, pour un nouveau récap comme pour recalculer un ancien.
+ */
+export function recapCounts(before: Map<number, StreetCoverage>, after: Map<number, StreetCoverage>, index: StreetIndex): RecapCounts {
+  const { streets: ch, parks } = changesBetween(before, after, index);
+  return {
+    noneToPink: ch.np, noneToGold: ch.ng, pinkToGold: ch.pg, parks,
+    toulouseBefore: streetShare(totalsOf(before, index)),
+    toulouseAfter: streetShare(totalsOf(after, index)),
+    countV: COUNT_VERSION,
+  };
 }
 
 /** Trace allégée (≤ 160 points précis) pour le dessin du récap. */
@@ -49,24 +62,14 @@ export function buildRecap(i: RecapInputs): WalkRecap {
   const before = computeStreetCoverage(i.before, index, streets);
   const after = computeStreetCoverage(i.after, index, streets);
 
-  let noneToPink = 0, noneToGold = 0, pinkToGold = 0, goldTotal = 0;
-  const parks: ParkChanges = { np: 0, pg: 0, ng: 0 };
+  const counts = recapCounts(before, after, index);
+  const { noneToPink, noneToGold, pinkToGold } = counts;
+  const goldTotal = totalsOf(after, index).gold;
   const newGoldLengths: { name: string; lengthM: number }[] = [];
   for (const [street, cov] of after) {
-    const was = before.get(street)?.status ?? null;
-    // Allées d'un parc : compteur des parcs, jamais celui des rues.
-    if (index.streets[street].park) {
-      if (!was && cov.status === 'pink') parks.np++;
-      if (!was && cov.status === 'gold') parks.ng++;
-      if (was === 'pink' && cov.status === 'gold') parks.pg++;
-      continue;
-    }
-    if (cov.status === 'gold') goldTotal++;
-    const name = index.streets[street].name;
-    if (!was && cov.status === 'pink') noneToPink++;
-    if (!was && cov.status === 'gold') noneToGold++;
-    if (was === 'pink' && cov.status === 'gold') pinkToGold++;
-    if (cov.status === 'gold' && was !== 'gold' && name) newGoldLengths.push({ name, lengthM: index.streets[street].lengthM });
+    const info = index.streets[street];
+    const kind = statusChange(before.get(street)?.status ?? null, cov.status);
+    if ((kind === 'ng' || kind === 'pg') && isStreet(info)) newGoldLengths.push({ name: info.name, lengthM: info.lengthM });
   }
 
   // Rues et quartiers touchés par cette marche (au moins 30 % d'un tronçon : on ignore les rues seulement croisées).
@@ -75,9 +78,8 @@ export function buildRecap(i: RecapInputs): WalkRecap {
   for (const [segId, walks] of Object.entries(i.after.segments)) {
     const r = walks[walk.id]?.[0];
     if (r === undefined || r < 0.3) continue;
-    const name = streets.byId.get(segId)?.name;
     const st = index.streetOf.get(segId);
-    if (name && (st === undefined || !index.streets[st].park)) streetNames.add(name);
+    if (st !== undefined && isStreet(index.streets[st])) streetNames.add(index.streets[st].name);
     const q = i.quartierOf.get(segId);
     if (q) quartierHits.set(q, (quartierHits.get(q) ?? 0) + 1);
   }
@@ -94,20 +96,16 @@ export function buildRecap(i: RecapInputs): WalkRecap {
   if (quartiers[0]) {
     const inQuartier = new Set<number>();
     for (const s of streets.segments) {
-      if (i.quartierOf.get(s.id) !== quartiers[0] || !s.name) continue;
+      if (i.quartierOf.get(s.id) !== quartiers[0]) continue;
       const st = index.streetOf.get(s.id);
-      if (st !== undefined && !index.streets[st].park) inQuartier.add(st);
+      if (st !== undefined && isStreet(index.streets[st])) inQuartier.add(st);
     }
     let remaining = 0;
     for (const st of inQuartier) if (after.get(st)?.status !== 'gold') remaining++;
     mainQuartier = { name: quartiers[0], remaining };
   }
 
-  // Réseau compté : sans les petits chemins sans nom retirés (minor).
-  // Sans les allées des parcs non plus (elles ont leur propre suivi).
-  const totalM = index.streets.reduce((s, x) => s + (x.minor || x.park ? 0 : x.lengthM), 0);
-  const toulouseBefore = toulouseShare(i.before, streets, index, totalM);
-  const toulouseAfter = toulouseShare(i.after, streets, index, totalM);
+  const { toulouseAfter } = counts;
 
   const endedAt = walk.endedAt ?? walk.startedAt;
   const durationMs = endedAt - walk.startedAt;
@@ -152,14 +150,9 @@ export function buildRecap(i: RecapInputs): WalkRecap {
     distanceM: walk.distanceM,
     ...(walk.steps !== undefined ? { steps: walk.steps } : {}),
     ...elevation(i.points),
-    noneToPink,
-    noneToGold,
-    pinkToGold,
-    parks,
+    ...counts,
     quartiers,
     newQuartiers,
-    toulouseBefore,
-    toulouseAfter,
     trace: simplify(i.points),
     record: pickRecord(fc),
     fun: pickFunFact(fc, i.history),
