@@ -587,6 +587,18 @@ export class MapView implements OnDestroy {
         if (l) this.selectDistrict(name, 'small', l.feature);
       });
     });
+    // Menu « ⋯ » ouvert : comme un tap en dehors, sans rien sélectionner (pas pendant le retrait de tronçons).
+    effect(() => {
+      if (!this.walksUi.closeMapCards()) return;
+      untracked(() => {
+        this.walksUi.closeMapCards.set(false);
+        if (this.trim()) return;
+        this.closeTapCards();
+        this.treasureUi.mapSelection.set(null);
+        this.parkSelection.set(null);
+        this.selection.set(null);
+      });
+    });
     // « Voir sur la carte » depuis Mes marches : la trace de cette marche seule, cadrée.
     effect(() => {
       if (!this.styleReady()) return;
@@ -1633,6 +1645,14 @@ export class MapView implements OnDestroy {
     }, { injector: this.injector });
   }
 
+  /** Ce que ferme tout tap sur la carte (et l'ouverture du menu « ⋯ », qui vaut un tap en dehors). */
+  private closeTapCards(): void {
+    this.removedStore.preview.set(null); // les tronçons montrés depuis « Tronçons retirés » s'effacent
+    this.districtSelection.set(null); // les stats du quartier
+    this.walksUi.focus.set(null); // la marche affichée seule
+    if (!this.highlightPinned()) this.walkHighlight.set(null); // les rues mises en valeur par « Revivre la marche »
+  }
+
   /** Tap : un trésor, un parc (mode Parcs), sinon la voie qui compte sous le doigt ; ailleurs → on désélectionne. */
   private onMapClick(x: number, y: number): void {
     const map = this.map;
@@ -1648,10 +1668,7 @@ export class MapView implements OnDestroy {
       }
       return;
     }
-    this.removedStore.preview.set(null); // les tronçons montrés depuis « Tronçons retirés » s'effacent
-    this.districtSelection.set(null); // tout tap sur la carte ferme les stats du quartier
-    this.walksUi.focus.set(null); // et retire la marche affichée seule
-    if (!this.highlightPinned()) this.walkHighlight.set(null); // et les rues mises en valeur par « Revivre la marche »
+    this.closeTapCards();
     // Tap sur un trésor (icône) : sa fiche, ou « Trésor mystère ».
     if (map?.getLayer('treasure-icons')) {
       const tr = 18;

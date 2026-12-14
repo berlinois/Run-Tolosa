@@ -15,7 +15,7 @@ type Destination = 'downloads' | 'picker';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (tracking.available) {
-      <button type="button" class="fab" [class.on]="menuOpen()" (click)="menuOpen.set(!menuOpen())" aria-label="Plus d'options" [attr.aria-expanded]="menuOpen()">
+      <button type="button" class="fab" [class.on]="menuOpen()" (click)="toggleMenu()" aria-label="Plus d'options" [attr.aria-expanded]="menuOpen()">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <circle cx="5.5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="18.5" cy="12" r="1.9" />
         </svg>
@@ -204,6 +204,13 @@ export class ExportButton {
 
   constructor() {
     if (this.tracking.available) void App.getInfo().then((info) => this.version.set(info.version)).catch(() => undefined);
+  }
+
+  /** Ouvrir le menu vaut un tap en dehors : les fiches ouvertes sur la carte se ferment. */
+  protected toggleMenu(): void {
+    const open = !this.menuOpen();
+    if (open) this.walksUi.closeMapCards.set(true);
+    this.menuOpen.set(open);
   }
 
   protected openWalks(): void {

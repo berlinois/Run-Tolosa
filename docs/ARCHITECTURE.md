@@ -389,6 +389,10 @@ Calques `trim-veil`, `trim-case`, `trim-pieces` (rouge pointillé si choisi), `t
 
 Page `RemovedPage` (« … » › Tronçons retirés) : une carte par rue (même nom, même quartier), « Remettre » pour toute la rue ou par tronçon, et « Voir sur la carte » (`RemovedStore.preview`, dessiné dans `trim-pieces` jusqu'au prochain tap).
 
+### Menu « ⋯ » et fiches de la carte
+
+Le menu « ⋯ » (`ExportButton`, hors de `map.ts`) passait derrière les fiches de la carte. Depuis le 15/12/2026, l'ouvrir pose `WalksUiService.closeMapCards` ; un effet de `map.ts` le consomme et ferme tout comme un tap en dehors (`closeTapCards`, partagé avec `onMapClick`), plus la fiche d'une rue, d'un parc ou d'un trésor. Rien ne se ferme pendant le retrait de tronçons.
+
 ### Mesures de vitesse
 
 Ajoutées le 14/12/2026 pour savoir, sur le vrai téléphone, combien coûtent les calculs refaits à chaque démarrage et à chaque retrait de tronçon, avant de décider d'un cache de l'index des rues. `PerfStore` (`core/perf.store.ts`) garde les 40 dernières durées dans `localStorage` (`run-tolosa.mesures`). `record` est différé d'une microtâche, pour pouvoir être appelé depuis un `computed`.

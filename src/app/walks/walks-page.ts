@@ -3,7 +3,6 @@ import { onBack } from '../core/back.service';
 import type { WalkRecap } from '../recap/recap.model';
 import { RecapStore } from '../recap/recap.store';
 import { CoverageStore } from '../streets/coverage.store';
-import { totalsOf } from '../streets/street-counts';
 import { RemovedStore } from '../streets/removed.store';
 import type { Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
@@ -45,9 +44,10 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
         <div class="scroll">
           <app-city-card (quartier)="showQuartier($event)" />
           <div class="sum">
-            <div><b>{{ km(totals().distanceM) }}</b><span>au total</span></div>
-            <div><b>{{ hm(totals().durationMs) }}</b><span>de marche</span></div>
-            <div><b>{{ totals().streets }}</b><span>rues parcourues</span></div>
+            <!-- 15/12/2026 : icônes ; « rues parcourues » retirée, elle répétait le bloc Toulouse. -->
+            <div><b>📏 {{ km(totals().distanceM) }}</b><span>au total</span></div>
+            <div><b>⏱ {{ hm(totals().durationMs) }}</b><span>de marche</span></div>
+            <div><b>👟 {{ totals().walks }}</b><span>marche{{ totals().walks > 1 ? 's' : '' }}</span></div>
           </div>
           @if (backfilling()) {
             <p class="info">⏳ Calcul des rues gagnées des anciennes marches…</p>
@@ -56,7 +56,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
           @if (rows().length === 0) {
             <p class="info">Pas encore de marche. Lance-toi !</p>
           } @else {
-            <div class="tr th"><span>DATE</span><span>DURÉE</span><span>DISTANCE</span><span>RUES +</span><span></span></div>
+            <div class="tr th"><span></span><span aria-label="Durée">⏱</span><span aria-label="Distance">📏</span><span>✨ rues</span><span></span></div>
             @for (group of groups(); track group.label) {
               <div class="month">{{ group.label }}</div>
               @for (row of group.rows; track row.walk.id) {
@@ -92,16 +92,17 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
               </svg>
             }
           </div>
-          <div class="grid">
-            <div><b>{{ row.walk.steps !== undefined ? row.walk.steps.toLocaleString('fr-FR') : '–' }}</b><span>pas</span></div>
-            <div><b>{{ row.recap?.ascentM !== undefined ? '+' + round(row.recap!.ascentM!) + ' m' : '–' }}</b><span>dénivelé</span></div>
-            <div><b>{{ speed(row) }}</b><span>allure</span></div>
+          <!-- 15/12/2026 : une ligne d'icônes (pas, dénivelé, allure), les gains gardent leurs tuiles. -->
+          <div class="line">
+            <span aria-label="Pas">👣 {{ row.walk.steps !== undefined ? row.walk.steps.toLocaleString('fr-FR') : '–' }} <small>pas</small></span>
+            <span aria-label="Dénivelé">⛰️ {{ row.recap?.ascentM !== undefined ? '+' + round(row.recap!.ascentM!) + ' m' : '–' }}</span>
+            <span aria-label="Allure">⚡ {{ speed(row) }}</span>
           </div>
           @if (row.recap; as r) {
             <div class="tiles">
-              <div class="tile pink"><b>+{{ r.noneToPink }}</b><span>rien → rose</span></div>
-              <div class="tile gold"><b>+{{ r.noneToGold }}</b><span>rien → doré</span></div>
-              <div class="tile up"><b>+{{ r.pinkToGold }}</b><span>rose → doré</span></div>
+              <div class="tile pink" aria-label="rien → rose"><b>+{{ r.noneToPink }}</b><span class="arrow"><i class="dot none"></i>→<i class="dot rose"></i></span></div>
+              <div class="tile gold" aria-label="rien → doré"><b>+{{ r.noneToGold }}</b><span class="arrow"><i class="dot none"></i>→<i class="dot or"></i></span></div>
+              <div class="tile up" aria-label="rose → doré"><b>+{{ r.pinkToGold }}</b><span class="arrow"><i class="dot rose"></i>→<i class="dot or"></i></span></div>
             </div>
             <div class="facts">
               @if (r.quartiers.length) { <div>📍 {{ r.quartiers.slice(0, 4).join(' → ') }}</div> }
@@ -158,7 +159,7 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
     .info { margin: 6px 16px; font-size: 13px; color: #78909c; }
     .month { padding: 12px 16px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #78909c; }
     .tr { display: grid; grid-template-columns: 1.3fr .8fr .8fr .85fr 32px; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid #eceff1; font-size: 14px; }
-    .th { font-size: 11px; color: #78909c; font-weight: 700; letter-spacing: .04em; padding: 8px 16px; }
+    .th { font-size: 13px; color: #78909c; font-weight: 700; letter-spacing: .04em; padding: 8px 16px; }
     .d b { display: block; } .d small { color: #78909c; font-size: 12px; }
     .false { background: #fff8e6; }
     .tag { font-size: 10.5px; background: #ffe9b0; color: #7a5600; border-radius: 8px; padding: 1px 6px; }
@@ -177,9 +178,11 @@ const DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
     .hero .t { font-size: 12px; opacity: .85; text-transform: uppercase; letter-spacing: .04em; }
     .hero .big { font-size: 22px; font-weight: 800; }
     .hero svg { display: block; width: 100%; height: 50px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .grid div { background: #f4f5f7; border-radius: 12px; padding: 8px 10px; }
-    .grid b { display: block; font-size: 16px; } .grid span { font-size: 11px; color: #78909c; }
+    .line { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 2px; font-size: 15px; font-weight: 700; color: #263238; }
+    .line small { font-size: 12px; font-weight: 400; color: #78909c; }
+    .arrow { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 3px; font-size: 13px; }
+    .arrow .dot { width: 11px; height: 11px; }
+    .dot.none { box-sizing: border-box; background: #fff; border: 2px solid #90a4ae; }
     .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .tile { border-radius: 12px; padding: 8px; text-align: center; } .tile b { display: block; font-size: 20px; } .tile span { font-size: 10.5px; }
     .pink { background: #fde7ef; color: #a3305a; } .gold { background: #fff4cf; color: #7a5600; } .up { background: linear-gradient(135deg, #fde7ef, #fff4cf); color: #6d3b12; }
@@ -266,9 +269,9 @@ export class WalksPage {
       durationMs += r.durationMs;
     }
     // Rues colorées aujourd'hui (même racine que le bloc Toulouse), pas la somme des récaps.
-    const ctx = this.coverage.context();
-    const t = ctx ? totalsOf(ctx.byStreet, ctx.index) : null;
-    return { distanceM, durationMs, streets: t ? t.gold + t.pink : 0 };
+    // Marches, sans les faux départs (comme le coin des stats).
+    const walks = this.rows().filter((r) => !r.falseStart).length;
+    return { distanceM, durationMs, walks };
   });
 
   protected readonly tracePath = computed(() => {
