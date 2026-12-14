@@ -373,6 +373,8 @@ export class MapView implements OnDestroy {
   /** Rue (ou parc) cadrée par le mode Focus. */
   private readonly focusTarget = signal<FocusTarget | null>(null);
   private focusState: FocusState = FOCUS_START;
+  /** Points de la marche déjà passés au mode Focus. */
+  private focusDone = 0;
   /** Rue plus longue que l'écran : on suit ma position jusqu'à voir son autre bout. */
   private focusFollowTo: [number, number] | null = null;
   /** Carte déplacée au doigt : plus de mouvement de caméra jusqu'au prochain changement de rue. */
@@ -587,6 +589,13 @@ export class MapView implements OnDestroy {
       untracked(() => {
         const last = this.tracking.status().walk ? this.tracking.liveTrack().at(-1) : undefined;
         if (!last || !this.map || !this.nothingOpen()) return;
+        // Mode Focus : on recadre sa rue (le suivi des points s'en charge si elle a changé).
+        const target = this.focusActive() ? this.focusState.current : null;
+        if (target) {
+          this.focusPaused = false;
+          this.frameFocus(target, [last.lon, last.lat]);
+          return;
+        }
         this.map.jumpTo({ center: [last.lon, last.lat], zoom: 16 });
       });
     });
@@ -691,21 +700,32 @@ export class MapView implements OnDestroy {
     // Mode Focus : à chaque point GPS, la rue sous mes pieds (changement après 20 m) et la caméra.
     effect(() => {
       const active = this.focusActive();
-      const last = active ? this.tracking.liveTrack().at(-1) : undefined;
+      const track = active ? this.tracking.liveTrack() : [];
       const ctx = this.coverage.context();
       const parks = this.focusParks();
       if (!this.styleReady()) return;
       untracked(() => {
         if (!active || !ctx) {
           this.focusState = FOCUS_START;
+          this.focusDone = 0;
           this.focusFollowTo = null;
           this.focusTarget.set(null);
           return;
         }
+        const last = track.at(-1);
         if (!last) return;
         const at: [number, number] = [last.lon, last.lat];
         const before = this.focusState.current?.key;
-        this.focusState = stepFocus(this.focusState, at, focusTargetAt(ctx, at, parks));
+        // Tous les points arrivés depuis le dernier passage, pas seulement le dernier : au retour
+        // dans l'appli, la marche relue d'un coup peut porter des centaines de mètres sur une
+        // autre rue (sinon on restait sur l'ancienne, faute d'avoir compté ses 20 m).
+        if (this.focusDone > track.length) this.focusDone = 0;
+        const from = Math.max(this.focusDone, track.length - FOCUS_CATCH_UP);
+        for (let i = from; i < track.length; i++) {
+          const q: [number, number] = [track[i].lon, track[i].lat];
+          this.focusState = stepFocus(this.focusState, q, focusTargetAt(ctx, q, parks));
+        }
+        this.focusDone = track.length;
         const target = this.focusState.current;
         if (!target) return;
         if (target.key !== before) {
@@ -1799,6 +1819,9 @@ function saveFocusWalk(id: string | null): void {
     /* stockage indisponible : le mode tiendra jusqu'à la fermeture de l'appli */
   }
 }
+
+/** Au plus ce nombre de points rattrapés d'un coup par le mode Focus (environ 15 min de marche). */
+const FOCUS_CATCH_UP = 500;
 
 /** Point dans un polygone (ou multipolygone), trous exclus. */
 function inPolygon([x, y]: [number, number], g: Polygon | MultiPolygon): boolean {
