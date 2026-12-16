@@ -38,6 +38,10 @@ Des lieux à **débloquer** en passant à moins de ~30 m pendant une marche.
 - Un bouton **＋** pendant la marche pour noter un endroit stylé : catégorie (vue, café, street art, architecture, banc, cour cachée…), note courte, photo. Le tout reste stocké sur le téléphone.
 - Un **calque des spots** sur la carte, pour y repasser.
 - **Pas** d'encart « 3 spots à moins de 800 m » à l'ouverture : avec un départ toujours depuis chez soi, ce seraient toujours les mêmes.
+- **Noté le 16/12/2026, important, oublié jusque-là** : je note moi-même mes **points d'intérêt**, pour y revenir. Deux sortes :
+  - un **point** (un endroit stylé) : le mécanisme reste **à définir** (où et comment le poser, ce qu'on y note) ;
+  - une **rue** (parce qu'elle est cool) : un mécanisme **proche du retrait de tronçons** (bouton 🚧 barrière sur la fiche d'une rue, tronçons choisis, liste dans le menu « ⋯ », export / import), mais pour **marquer** la rue au lieu de la retirer.
+  - À voir ensemble avant de faire des maquettes.
 
 ## 4. Balade générée vers des rues nouvelles
 

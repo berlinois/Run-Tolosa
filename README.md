@@ -165,6 +165,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - un trajet par des **rues nouvelles** autour ;
     - plus tard, un 3e trajet qui passe par tes **spots**
   - ⏳ **Carnet de spots** : un bouton ＋ pendant la marche pour noter un endroit stylé (catégorie, note, photo, sur le téléphone), avec son calque sur la carte, pour pouvoir y repasser
+    - 💡 **Mes points d'intérêt** (noté le 16/12/2026, important) : noter moi-même un **point** stylé (mécanisme à définir) ou une **rue** cool, avec un mécanisme proche du retrait de tronçons (bouton sur la fiche d'une rue) mais pour la marquer au lieu de la retirer. À voir ensemble
   - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position (en option par un parc, un spot ou un trésor), selon 2 modes :
     - un **maximum de rues jamais faites** ;
     - **avancer ou finir un quartier** choisi
