@@ -43,8 +43,12 @@ export const GRAZE_M = 50;
 /** Approche pendant une marche : silhouette plus marquée, puis halo doré et bandeau (maquettes B1 / B2 validées). */
 export const APPROACH_FAR_M = 250;
 export const APPROACH_NEAR_M = 80;
-/** On est sorti de la zone d'un trésor au-delà de cette distance : y revenir le refait frôler (07/12/2026). */
-export const GRAZE_EXIT_M = APPROACH_NEAR_M;
+/**
+ * On est sorti de la zone d'un trésor au-delà de cette distance : y revenir le refait frôler (07/12/2026).
+ * 120 m depuis le 16/12/2026 (80 m avant) : longer un trésor en zigzaguant ne compte pas comme plusieurs passages.
+ * Même valeur côté Android (TreasureProximity.EXIT_M), pour la vibration.
+ */
+export const GRAZE_EXIT_M = 120;
 /** Pendant une marche, le 💎 ne montre que les frôlés encore à moins de cette distance (07/12/2026). */
 export const RECENT_GRAZE_M = 200;
 
@@ -110,10 +114,13 @@ export interface Graze { distM: number; at: number; enter?: number }
 /**
  * Trésors frôlés (moins de `radius`) par une trace, avec leur DERNIER passage : entrée dans la zone,
  * sortie au-delà de GRAZE_EXIT_M, puis éventuel retour (nouveau passage).
+ *
+ * `inside` : les zones où l'on se trouve encore. Pendant une marche, les points arrivent un par un :
+ * la carte des zones est GARDÉE d'un appel à l'autre (TreasureStore.live), sinon chaque point
+ * proche passerait pour une nouvelle entrée et la question reviendrait en rafale (bug du 16/12/2026).
  */
-export function grazesOf(points: readonly TrackPoint[], grid: TreasureGrid, radius = GRAZE_M): Map<string, Graze> {
+export function grazesOf(points: readonly TrackPoint[], grid: TreasureGrid, radius = GRAZE_M, inside = new Map<string, Graze>()): Map<string, Graze> {
   const out = new Map<string, Graze>();
-  const inside = new Map<string, Graze>();
   const exit = Math.max(radius, GRAZE_EXIT_M);
   for (const p of points) {
     if (p.acc > MAX_POINT_ACCURACY_M) continue;
@@ -127,9 +134,12 @@ export function grazesOf(points: readonly TrackPoint[], grid: TreasureGrid, radi
         const g = { distM: Math.round(d), at: p.t, enter: p.t };
         inside.set(t.id, g);
         out.set(t.id, g);
-      } else if (d < cur.distM) {
-        cur.distM = Math.round(d);
-        cur.at = p.t;
+      } else {
+        if (d < cur.distM) {
+          cur.distM = Math.round(d);
+          cur.at = p.t;
+        }
+        out.set(t.id, cur); // toujours le même passage (même moment d'entrée)
       }
     }
   }

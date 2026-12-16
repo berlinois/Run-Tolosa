@@ -12,14 +12,14 @@ import java.util.Set;
  * Trésors frôlés pendant une marche, côté service GPS : marche aussi écran éteint ou appli fermée.
  * Même règle que l'appli (src/app/treasures/treasures.ts) : point GPS assez précis (≤ 25 m),
  * trésor à moins de 50 m, pas déjà trouvé. Un trésor n'est signalé qu'une fois par passage :
- * il faut s'en éloigner au-delà de 80 m puis revenir à moins de 50 m pour qu'il vibre à nouveau.
+ * il faut s'en éloigner au-delà de 120 m puis revenir à moins de 50 m pour qu'il vibre à nouveau.
  * Sans dépendance Android, pour être testable avec un simple JDK.
  */
 public final class TreasureProximity {
 
     public static final double GRAZE_M = 50;
     /** Au-delà, on est sorti de la zone du trésor (GRAZE_EXIT_M dans l'appli). */
-    public static final double EXIT_M = 80;
+    public static final double EXIT_M = 120;
     public static final double MAX_ACCURACY_M = 25;
     /** Cases d'environ 550 m × 400 m : seuls les trésors des cases voisines d'un point sont testés. */
     private static final double STEP = 0.005;

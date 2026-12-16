@@ -48,13 +48,28 @@ describe('trésors', () => {
     expect(s.byId['b'].graze?.distM).toBe(35);
   });
 
-  it('retour dans la zone : un nouveau passage commence après une sortie au-delà de 80 m', () => {
-    // A à 22 m (t=1), on s'éloigne à 110 m (t=2), retour à 11 m (t=3).
-    const g = grazesOf([pt(43.6002, 1.45, 1), pt(43.601, 1.45, 2), pt(43.6001, 1.45, 3)], grid);
+  it('retour dans la zone : un nouveau passage commence après une sortie au-delà de 120 m', () => {
+    // A à 22 m (t=1), on s'éloigne à 133 m (t=2), retour à 11 m (t=3).
+    const g = grazesOf([pt(43.6002, 1.45, 1), pt(43.6012, 1.45, 2), pt(43.6001, 1.45, 3)], grid);
     expect(g.get('a')).toEqual({ distM: 11, at: 3, enter: 3 });
-    // À 60 m seulement (pas sorti) : toujours le même passage.
-    const h = grazesOf([pt(43.6002, 1.45, 1), pt(43.60055, 1.45, 2), pt(43.6001, 1.45, 3)], grid);
+    // À 110 m seulement (pas sorti) : toujours le même passage.
+    const h = grazesOf([pt(43.6002, 1.45, 1), pt(43.601, 1.45, 2), pt(43.6001, 1.45, 3)], grid);
     expect(h.get('a')?.enter).toBe(1);
+  });
+
+  it('pendant la marche, point par point : « pas vu » ne revient pas tant qu\'on reste à côté (bug de la rafale)', () => {
+    // Comme TreasureStore.live : un point à la fois, zones gardées d'un appel à l'autre.
+    const inside = new Map();
+    let s: StateFile = { walkIds: [], byId: {} };
+    const step = (lat: number, time: number) => { s = applyGrazes(s, 'w1', grazesOf([pt(lat, 1.45, time)], grid, undefined, inside)); };
+    step(43.6004, 1); // A à 44 m : frôlé
+    expect(s.byId['a'].pending).toBe(true);
+    s = answer(s, A, false, 2); // « pas vu »
+    for (let i = 3; i < 30; i++) step(43.6002 + (i % 3) * 0.0001, i); // on longe le trésor, entre 22 et 44 m
+    expect(s.byId['a'].pending).toBe(false);
+    step(43.6015, 40); // on s'en va (167 m) : sorti de la zone
+    step(43.6003, 50); // on revient sans rien dire
+    expect(s.byId['a'].pending).toBe(true); // dernier passage sans réponse : proposé en fin de marche
   });
 
   it('« pas vu » puis retour dans la zone pendant la même marche : la question revient', () => {

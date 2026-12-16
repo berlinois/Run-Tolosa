@@ -65,7 +65,7 @@ export class TrackingStore {
       this.liveTrack.set(points);
       if (status.walk) {
         const id = status.walk.id;
-        void this.treasures.load().then(() => this.treasures.live(id, this.liveTrack()));
+        void this.treasures.load().then(() => this.treasures.live(id, this.liveTrack(), true));
       }
       // Trésors frôlés d'abord : le récap n'apparaît qu'après la question « vu / pas vu ».
       void this.treasures.sync(walks);

@@ -4,7 +4,7 @@ import type { TrackPoint, Walk } from '../tracking/model';
 import { Tracking } from '../tracking/tracking.plugin';
 import {
   APPROACH_FAR_M, GRAZE_M, TreasureGrid, answer, applyGrazes, grazesOf, mergeStates, toggleLike,
-  type StateFile, type Treasure, type TreasureFamily, type TreasureState, type TreasuresFile,
+  type Graze, type StateFile, type Treasure, type TreasureFamily, type TreasureState, type TreasuresFile,
 } from './treasures';
 
 const STATE_PATH = 'treasures-state.json';
@@ -101,10 +101,18 @@ export class TreasureStore {
     return this.grid?.around(lat, lng, radius) ?? [];
   }
 
-  /** Points reçus en direct pendant une marche : trésors frôlés tout de suite (icône 💎). */
-  live(walkId: string, points: readonly TrackPoint[]): void {
+  /** Zones de trésors où l'on se trouve pendant la marche en cours, gardées d'un point au suivant. */
+  private liveZones: { walkId: string; inside: Map<string, Graze> } | null = null;
+
+  /**
+   * Points reçus en direct pendant une marche : trésors frôlés tout de suite (icône 💎).
+   * `fromStart` : `points` est toute la trace depuis le début (retour dans l'appli) : les zones
+   * sont recalculées depuis zéro. Sinon, ce sont les nouveaux points, à la suite des précédents.
+   */
+  live(walkId: string, points: readonly TrackPoint[], fromStart = false): void {
     if (!this.grid || points.length === 0) return;
-    const g = grazesOf(points, this.grid, GRAZE_M);
+    if (fromStart || this.liveZones?.walkId !== walkId) this.liveZones = { walkId, inside: new Map() };
+    const g = grazesOf(points, this.grid, GRAZE_M, this.liveZones.inside);
     if (g.size === 0) return;
     const before = this.state().byId;
     const next = applyGrazes(this.state(), walkId, g);
