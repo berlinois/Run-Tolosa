@@ -13,6 +13,9 @@ import { Tracking } from './tracking.plugin';
  * TrackingService.java : ce store les relit à l'ouverture et à chaque retour
  * dans l'appli, et écoute les points en direct quand l'appli est visible.
  */
+/** La demande de sortie de l'économie de batterie a déjà été faite (21/12/2026). */
+const BATTERY_ASKED_KEY = 'run-tolosa.batterie-demandee';
+
 @Injectable({ providedIn: 'root' })
 export class TrackingStore {
   readonly available = Capacitor.isNativePlatform();
@@ -88,11 +91,27 @@ export class TrackingStore {
       this.liveTrack.set([]);
       await Tracking.start();
       await this.refresh();
+      this.askBatteryOnce();
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /**
+   * Au démarrage d'une marche, UNE SEULE FOIS : demander de sortir l'appli de l'économie de batterie,
+   * pour qu'Android ne coupe pas l'enregistrement d'une longue marche écran éteint. Refusé : on ne
+   * redemande plus (réglage possible dans Paramètres → Applis → Run Tolosa → Batterie).
+   */
+  private askBatteryOnce(): void {
+    try {
+      if (localStorage.getItem(BATTERY_ASKED_KEY)) return;
+      localStorage.setItem(BATTERY_ASKED_KEY, '1');
+    } catch {
+      return;
+    }
+    void Tracking.requestBatteryExemption().catch(() => undefined);
   }
 
   /** Marche juste arrêtée et trop courte : en attente de la décision de l'utilisateur. */

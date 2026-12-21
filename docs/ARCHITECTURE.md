@@ -525,8 +525,17 @@ Une marche revécue depuis Mes marches suit le même principe, sans persistance 
   plus la notification du foreground service. Avec un foreground service de type
   `location`, il n'y a pas besoin de la permission « Toujours autoriser ».
 - **Économie de batterie** : certains constructeurs (Xiaomi, Samsung, Huawei…)
-  tuent les services. Il faudra peut-être exclure l'appli de l'optimisation de
-  batterie, dans les réglages du téléphone.
+  tuent les services. Depuis le 21/12/2026, au démarrage de la première marche
+  (`TrackingStore.askBatteryOnce`, une seule fois, clé `run-tolosa.batterie-demandee`),
+  `TrackingPlugin.requestBatteryExemption` ouvre la fenêtre système
+  `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (permission
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), sauf si l'appli en est déjà sortie.
+- **Fermer l'appli pendant une marche** : `TrackingService` est déclaré
+  `stopWithTask="false"` (le défaut, écrit pour qu'il ne change pas) : balayer l'appli des
+  applis récentes ferme l'écran, pas l'enregistrement. Si Android tue le service, `START_STICKY`
+  le relance et la marche reprend (`PREF_CURRENT_WALK`). « Forcer l'arrêt » et le bouton
+  « Arrêter » du gestionnaire des applis actives (Android 14+) arrêtent tout : aucune appli ne
+  peut l'empêcher.
 - **Signature** : depuis le 30/11/2026, une clé privée (PKCS12, alias `runtolosa`,
   valable 100 ans) qui n'est pas dans le dépôt, car celui-ci est public. La CI la décode
   depuis le secret `RUN_TOLOSA_KEYSTORE_BASE64`, avec le mot de passe

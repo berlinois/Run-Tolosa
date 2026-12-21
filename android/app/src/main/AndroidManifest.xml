@@ -27,7 +27,10 @@
         <service
             android:name=".tracking.TrackingService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="location" />
+        <!-- stopWithTask="false" (21/12/2026) : balayer l'appli des applis récentes ne ferme que l'écran,
+             la marche continue de s'enregistrer. C'est le comportement par défaut, écrit pour qu'il ne change pas. -->
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -55,6 +58,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Vibration quand un trésor est frôlé pendant une marche (permission sans demande) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Demande (une fois) de sortir l'appli de l'économie de batterie, pour qu'Android ne coupe pas une marche -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Podomètre matériel (pas de la marche) ; le baromètre ne demande pas de permission -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />

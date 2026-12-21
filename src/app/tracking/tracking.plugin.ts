@@ -14,6 +14,8 @@ export interface TrackingPlugin {
   requestPermissions(options?: { permissions: (keyof TrackingPermissions)[] }): Promise<TrackingPermissions>;
   start(): Promise<void>;
   stop(): Promise<void>;
+  /** Ouvre la fenêtre système pour sortir l'appli de l'économie de batterie (rien si c'est déjà fait). */
+  requestBatteryExemption(): Promise<{ exempt: boolean }>;
   getStatus(): Promise<TrackingStatus>;
   listWalks(): Promise<{ walks: Walk[] }>;
   getTrack(options: { walkId: string }): Promise<{ points: TrackPoint[] }>;

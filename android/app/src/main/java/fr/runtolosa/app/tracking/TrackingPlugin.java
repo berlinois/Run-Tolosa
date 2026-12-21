@@ -2,6 +2,9 @@ package fr.runtolosa.app.tracking;
 
 import android.Manifest;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.PowerManager;
+import android.provider.Settings;
 
 import androidx.core.content.ContextCompat;
 
@@ -78,6 +81,32 @@ public class TrackingPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Démarrage de l'enregistrement impossible : " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Économie de batterie (21/12/2026) : si l'appli y est encore soumise, ouvre la fenêtre système
+     * « Autoriser Run Tolosa à toujours s'exécuter en arrière-plan ? ». Réversible dans
+     * Paramètres → Applis → Run Tolosa → Batterie. Rend { exempt } : déjà sortie de l'économie.
+     */
+    @PluginMethod
+    public void requestBatteryExemption(PluginCall call) {
+        JSObject ret = new JSObject();
+        try {
+            PowerManager pm = (PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
+            String pkg = getContext().getPackageName();
+            if (pm != null && pm.isIgnoringBatteryOptimizations(pkg)) {
+                ret.put("exempt", true);
+                call.resolve(ret);
+                return;
+            }
+            Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+        } catch (Exception e) {
+            // Fenêtre indisponible sur ce téléphone : la marche s'enregistre quand même.
+        }
+        ret.put("exempt", false);
+        call.resolve(ret);
     }
 
     @PluginMethod
