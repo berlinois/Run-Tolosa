@@ -107,7 +107,8 @@ import { GRAZE_M } from './treasures';
     }
     .head { display: flex; align-items: flex-start; gap: 8px; font-size: 16px; }
     .head strong { flex: 1; }
-    .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
+    /* 21/12/2026 : ✕ un peu plus grand, zone de tap de 44 × 44 px (invisible, débordante). */
+    .close { border: 0; background: none; font-size: 21px; line-height: 1; color: #607d8b; width: 44px; height: 44px; margin: -10px -12px -10px -6px; padding: 0; display: grid; place-items: center; flex: none; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #f3eef0; color: #6E2333; }
     .badge.mh { background: #B8860B; color: #fff; }

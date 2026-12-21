@@ -126,7 +126,7 @@ import { countersOf } from '../replay/replay-overlay';
       background: radial-gradient(circle at 50% 25%, #C9586D, #6E2333); }
     .full .hero { padding-top: calc(env(safe-area-inset-top) + 14px); }
     .grab { display: block; width: 44px; height: 6px; border: 0; border-radius: 3px; background: #ffffff88; margin: 0 auto 10px; padding: 0; }
-    .x { position: absolute; right: 12px; top: calc(env(safe-area-inset-top) + 8px); border: 0; background: none; color: #fff; font-size: 18px; }
+    .x { position: absolute; right: 2px; top: calc(env(safe-area-inset-top) + 0px); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: #fff; font-size: 22px; line-height: 1; }
     .t { font-size: 12px; letter-spacing: .18em; opacity: .85; text-transform: uppercase; }
     .big { font-size: 28px; font-weight: 800; margin-top: 2px; }
     .sub { font-size: 13px; opacity: .9; margin-top: 2px; }

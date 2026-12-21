@@ -66,7 +66,8 @@ const counts = (s: DistrictStats) => ({ streets: s.streets, gold: s.goldStreets,
     .head { display: flex; align-items: flex-start; gap: 8px; }
     .title { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
     .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #B8505E; color: #fff; }
-    .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
+    /* 21/12/2026 : ✕ un peu plus grand, zone de tap de 44 × 44 px (invisible, débordante). */
+    .close { border: 0; background: none; font-size: 21px; line-height: 1; color: #607d8b; width: 44px; height: 44px; margin: -10px -12px -10px -6px; padding: 0; display: grid; place-items: center; flex: none; }
     .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
     .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; }
     .tile b { display: block; font-size: 22px; line-height: 1.1; }

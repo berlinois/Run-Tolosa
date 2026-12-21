@@ -55,8 +55,12 @@ import { PalierBar } from './palier-bar';
     .badge.gold { background: #F2B705; color: #3e2c00; }
     .badge.todo { background: #B0BEC5; color: #263238; }
     .trim { width: 34px; height: 34px; margin-top: -4px; border: 0; border-radius: 50%; background: #ECEFF1; color: #C62828; display: grid; place-items: center; flex: none; }
+    /* Zone de tap portée à 44 px sans changer le rond visible. */
+    .trim { position: relative; }
+    .trim::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
     .removed { margin-top: 8px; font-size: 12px; color: #78909c; }
-    .close { border: 0; background: none; font-size: 16px; color: #78909c; padding: 2px 4px; }
+    /* 21/12/2026 : ✕ un peu plus grand, zone de tap de 44 × 44 px (invisible, débordante). */
+    .close { border: 0; background: none; font-size: 21px; line-height: 1; color: #607d8b; width: 44px; height: 44px; margin: -10px -12px -10px -6px; padding: 0; display: grid; place-items: center; flex: none; }
     .district { margin-top: 2px; font-size: 11px; color: #78909c; }
     .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
     .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; background: #eef1f3; color: #455a64; }
