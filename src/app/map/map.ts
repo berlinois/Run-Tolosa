@@ -1204,18 +1204,16 @@ export class MapView implements OnDestroy {
     // Tous les contours en pointillés : petits quartiers par défaut, grands en mode « Quartiers ».
     map.addSource('districts', { type: 'geojson', data: empty });
     map.addSource('districts-big-lines', { type: 'geojson', data: empty });
+    // 21/12/2026 : trait fin et sans liseré blanc, sinon une rue qui sert de frontière
+    // (avenue Raymond Naves…) paraissait blanche et pointillée au lieu de dorée.
     const dashed = (id: string, source: string, on: boolean, w: number) => {
       map.addLayer(
-        { id: `${id}-halo`, type: 'line', source, layout: { visibility: vis(on) }, paint: { 'line-color': '#ffffff', 'line-width': w + 3, 'line-opacity': dark ? 0.15 : 0.6 } },
-        beforeLabels,
-      );
-      map.addLayer(
-        { id, type: 'line', source, layout: { visibility: vis(on) }, paint: { 'line-color': border, 'line-width': w, 'line-dasharray': [3, 2] } },
+        { id, type: 'line', source, layout: { visibility: vis(on) }, paint: { 'line-color': border, 'line-width': w, 'line-dasharray': [3, 3] } },
         beforeLabels,
       );
     };
-    dashed('districts', 'districts', !mode, 2.2);
-    dashed('districts-big', 'districts-big-lines', mode, 2.8);
+    dashed('districts', 'districts', !mode, 1.3);
+    dashed('districts-big', 'districts-big-lines', mode, 1.8);
     // Quartier filtré : tout ce qui l'entoure est assombri, bord adouci par un trait flou
     // décalé vers l'extérieur (les anneaux du quartier tournent en sens horaire).
     map.addSource('district-mask', { type: 'geojson', data: empty });
@@ -1473,8 +1471,8 @@ export class MapView implements OnDestroy {
   private applyDistrictModeStyle(mode: boolean): void {
     const map = this.map;
     if (!map?.getLayer('districts')) return;
-    for (const id of ['districts', 'districts-halo']) map.setLayoutProperty(id, 'visibility', mode ? 'none' : 'visible');
-    for (const id of ['districts-big', 'districts-big-halo', 'districts-big-fill']) map.setLayoutProperty(id, 'visibility', mode ? 'visible' : 'none');
+    for (const id of ['districts']) map.setLayoutProperty(id, 'visibility', mode ? 'none' : 'visible');
+    for (const id of ['districts-big', 'districts-big-fill']) map.setLayoutProperty(id, 'visibility', mode ? 'visible' : 'none');
     this.updateDistrictLabels();
   }
 
