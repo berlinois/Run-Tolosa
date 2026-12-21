@@ -24,10 +24,10 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
   margin-top: 4px;
   border-radius: 2px;
   overflow: hidden;
-  background: #ffffff59;
+  background: #00000038; /* 21/12/2026 : rail sombre, sinon le rose ne se voyait pas */
 }
 .district-label .mini i { background: #F2B705; }
-.district-label .mini b { background: #FFB3CF; }
+.district-label .mini b { background: #FF8EC0; }
 .district-label.big { display: none; font-size: 12px; max-width: none; white-space: nowrap; padding: 4px 9px 5px; }
 .district-labels-hidden .district-label.small { display: none; }
 /* Mode Quartiers : seuls les 20 grands quartiers sont nommés. */
