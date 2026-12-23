@@ -34,6 +34,8 @@ const CACHE_PATH = 'docs/tresors-cache.json';
 const OSM_MAX_AGE = 7 * 24 * 3_600_000;
 /** Article trouvé par recherche gardé s'il est géolocalisé à moins de cette distance du trésor (validé le 02/12/2026). */
 const SEARCH_MAX_M = 300;
+/** Deux objets OSM de même nom sont un même lieu (un pont en tronçons) s'ils sont à moins de cette distance. */
+const SAME_PLACE_M = 300;
 /** Tags OSM gardés dans le cache (ceux que les règles de tri utilisent). */
 const KEEP_TAGS = ['name', 'name:fr', 'wikidata', 'wikipedia', 'ref:mhs', 'heritage', 'heritage:operator', 'highway', 'railway', 'amenity', 'historic', 'tourism', 'artwork_type', 'memorial', 'bridge', 'man_made', 'lock', 'waterway', 'place'];
 let cache = { osm: {}, wiki: {}, search: {} };
@@ -329,28 +331,32 @@ if (!OFFLINE) {
       report.push(`${fam.name} : ${old.length} repris de la liste précédente`);
       continue;
     }
-    // Un lieu peut être découpé en plusieurs objets (un pont en tronçons) : regroupement par nom.
-    const byName = new Map();
+    // Un lieu peut être découpé en plusieurs objets (un pont en tronçons) : regroupement par nom,
+    // mais seulement entre objets proches (21/12/2026). Deux lieux homonymes éloignés (les deux
+    // « Église Saint-Joseph », Lespinet et Balma) restent deux lieux : regroupés, ils donnaient un
+    // trésor au milieu, là où il n'y a rien.
+    const groups = [];
     for (const e of osm.elements) {
       const t = e.tags ?? {};
       const name = t.name ?? t['name:fr'];
       if (!name || !(e.fams?.includes(fam.id) || fam.match(t, e.type)) || (fam.keep && !fam.keep({ ...t, name }))) continue;
-      const cur = byName.get(name) ?? { pts: [], wd: null, wp: null, mh: false, id: `osm-${e.type[0]}${e.id}` };
-      cur.pts.push({ lat: e.lat, lng: e.lon });
+      const pt = { lat: e.lat, lng: e.lon };
+      let cur = groups.find((g) => g.name === name && g.pts.some((q) => distM(q, pt) < SAME_PLACE_M));
+      if (!cur) groups.push((cur = { name, pts: [], wd: null, wp: null, mh: false, id: `osm-${e.type[0]}${e.id}` }));
+      cur.pts.push(pt);
       cur.wd ??= t.wikidata ?? null;
       cur.wp ??= t.wikipedia ?? null;
       cur.mh ||= !!(t['ref:mhs'] || t['heritage:operator'] === 'mhs');
-      byName.set(name, cur);
     }
     let n = 0;
-    for (const [name, v] of byName) {
+    for (const { name, ...v } of groups) {
       const lat = v.pts.reduce((s, q) => s + q.lat, 0) / v.pts.length;
       const lng = v.pts.reduce((s, q) => s + q.lng, 0) / v.pts.length;
       const p = { lat, lng };
       // Même lieu déjà rangé dans une autre famille (ex. une église classée) : on ne garde que le badge.
       // Par la distance, seulement pour le patrimoine classé (un monument historique est souvent un objet
       // OSM à part, au même endroit) : sinon une grande place serait absorbée par le monument en son centre.
-      const dup = items.find((x) => x.f !== 'art' && (x.n === name || (fam.id === 'mh' && distM(x, p) < 15)));
+      const dup = items.find((x) => x.f !== 'art' && ((x.n === name && distM(x, p) < SAME_PLACE_M) || (fam.id === 'mh' && distM(x, p) < 15)));
       if (dup) { dup.mh ||= v.mh; continue; }
       items.push({ id: v.id, f: fam.id, n: name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), mh: v.mh || undefined, wd: v.wd, wp: v.wp });
       n++;
@@ -411,7 +417,7 @@ if (!OFFLINE) {
       for (const t of cands) {
         const v = sm.get(t);
         if (!v || v.lat === undefined) continue;
-        hit = { title: t, distM: Math.round(distM({ lat: v.lat, lng: v.lon }, x)), d: v.d, w: v.w, at: Date.now() };
+        hit = { title: t, distM: Math.round(distM({ lat: v.lat, lng: v.lon }, x)), lat: v.lat, lng: v.lon, d: v.d, w: v.w, at: Date.now() };
         break;
       }
     }
@@ -420,7 +426,9 @@ if (!OFFLINE) {
   });
   for (const x of items.filter((y) => !y.d && y.f !== 'art')) {
     const hit = cache.search[`${x.f}|${x.n}`];
-    if (hit?.d && hit.distM <= SEARCH_MAX_M) { x.d = hit.d; x.w = hit.w; }
+    // Distance recalculée pour chaque trésor : deux homonymes partagent la même recherche.
+    const far = hit?.lat !== undefined ? distM({ lat: hit.lat, lng: hit.lng }, x) : hit?.distM;
+    if (hit?.d && far <= SEARCH_MAX_M) { x.d = hit.d; x.w = hit.w; }
   }
   saveCache();
   const found = Object.values(cache.search).filter((h) => h.d);
