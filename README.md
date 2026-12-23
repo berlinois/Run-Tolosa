@@ -171,6 +171,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position (en option par un parc, un spot ou un trésor), selon 2 modes :
     - un **maximum de rues jamais faites** ;
     - **avancer ou finir un quartier** choisi
+  - ⏳ **Périmètre intra-périphérique** (décidé le 23/12/2026, important) : l'appli ne couvre plus que l'**intérieur du périphérique**, et non toute la commune. Ce qui est au-delà (rues, petits quartiers dont certains sans nom, trésors comme l'Oncopole) sort de la carte et des totaux. Les détails restent à voir ensemble (tracé exact de la limite, rues qui longent le périph, marches déjà faites dehors) avant les maquettes et le code
   - 💡 **Gestion des notifications** (noté le 14/12/2026, à voir plus tard) :
     - **vibrations des trésors frôlés** : les régler, car dans un coin très dense (centre-ville) ça vibre sans arrêt. Pistes à étudier : regrouper, limiter la fréquence, réglage on/off ;
     - **retour près du point de départ** : une notification qui propose d'arrêter la marche

@@ -26,7 +26,7 @@ Colonne « fiche » : lieux qui ont une fiche Wikidata ou Wikipédia. C'est la s
 ## Décisions (30/11/2026)
 
 - **Familles retirées** : Marchés, Cimetières.
-- **Mémoriaux** : gardés. Le périmètre de l'appli est la commune entière, pas seulement l'intérieur du périphérique : le Mémorial AZF (Oncopole) en fait partie.
+- **Mémoriaux** : gardés. Jusqu'ici, le périmètre de l'appli était la commune entière, et le Mémorial AZF (Oncopole) en faisait partie. **Décidé le 23/12/2026** : on passe à l'intérieur du périphérique seulement (voir docs/IDEES.md) ; les trésors du dehors en sortiront.
 - **Badge « Monument historique »** : validé.
 - **Street art** : famille **prioritaire**. OSM est trop pauvre, il faut chercher toutes les sources possibles (voir ci-dessous).
 
