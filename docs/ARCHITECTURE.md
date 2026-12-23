@@ -138,7 +138,10 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
      `public/streets/toulouse.json`.
    - Chaque tronçon est rattaché à l'un des **20 quartiers officiels**
      (OSM `admin_level=10`), pour les futures stats par quartier.
-   - Volume : environ 38 760 tronçons, 1 980 km, 4,3 Mo.
+   - Volume : environ 38 760 tronçons, 1 980 km, 4,3 Mo pour la commune ; **23 000 tronçons,
+     1 100 km, 2,5 Mo** une fois coupé au périph (voir « Périmètre intra-périphérique »).
+   - Les règles de tri des voies (`HIGHWAYS`, `keep`) sont dans `scripts/street-rules.mjs`,
+     partagées avec `scripts/extract-hors-jeu.mjs`.
    - Les petits quartiers sont construits à partir des IRIS par
      `scripts/build-neighbourhoods.mjs`, qui produit aussi
      `petits-quartiers-troncons.json` : les tronçons de chaque petit
@@ -299,6 +302,27 @@ Ces « rues » de parc sont exclues de tout ce qui compte des rues : compteurs d
 Les mètres faits d'un parc ont **une seule source** depuis le 15/12/2026 : `cumulativeDoneM` (`street-coverage.ts`), appelée par `computeStreetCoverage` pour l'entrée « parc » de l'index. `parksProgress` (`parks/park-progress.ts`) **lit** cette entrée (longueur, mètres faits, statut, passages, dernière date, tronçons) pour la fiche du parc, ses étiquettes et le mode Parcs ; avant, il refaisait le calcul à part, sur les allées de `parcs.geojson`, sans retirer les tronçons retirés à la main. `parkPaths` dessine les allées de cette même entrée. Le parc est teinté en vert dès qu'il est rose ou doré.
 
 Le cumul entre marches est un choix délibéré : un grand parc (9 km d'allées aux Argoulets) se fait en plusieurs sorties.
+
+### Périmètre intra-périphérique
+
+Décidé le 23/12/2026 : l'appli ne couvre que l'intérieur du périphérique (A620, A61, A62), pas toute la commune. `scripts/periph.py` (Python + shapely, idempotent) l'applique **en place** au référentiel, après les extractions (étape « Périmètre intra-périphérique » du workflow, option `periph` pour la rejouer seule) :
+
+- `periph.geojson` : l'intérieur du périph. Les autoroutes ne se touchent pas aux échangeurs : chaque chaussée est élargie de `CLOSE_DEG` (0,002°), le plus grand trou de leur union est l'intérieur, rélargi d'autant pour revenir au milieu des chaussées. `--trace` redemande les autoroutes à Overpass, `--autoroutes fichier.json` part d'une réponse déjà obtenue ; sinon le fichier existant est repris ;
+- `toulouse.json` : seuls restent les tronçons dont le **milieu** est dedans (une rue qui traverse ne garde que sa partie intérieure). La version prend le suffixe `-periph` : la couverture est recalculée depuis les traces ;
+- `terrains.json`, `petits-quartiers-troncons.json`, `parcs.geojson` (parcs dont le point intérieur est dehors retirés) : alignés sur les tronçons gardés ; `trottoirs.json` : réindexé (les paires désignent un tronçon par son rang) ;
+- petits quartiers : IRIS regroupés, coupés au périph ; ceux qui sont dehors disparaissent, un quartier à moins de `SLIVER_SHARE` (10 %) dedans **rejoint le voisin** avec qui il partage la plus longue frontière (ses IRIS et ses tronçons aussi). Les contours restent des anneaux fermés (`quartierAt`), le nom reste à sa place s'il est bien dedans, sinon au centre visuel (`polylabel`). Grands quartiers coupés de même ; contours (`*-contours.geojson`) sans le bord du périph ;
+- `tresors.json` : trésors du dehors retirés, quartier recalculé sur les contours coupés.
+
+Carte : calque `periph-veil` (monde moins l'intérieur, `districtMask`), `MASK_COLOR` à `PERIPH_VEIL_OPACITY` (0,22), sous les rues colorées.
+
+### Voies hors jeu estompées
+
+Option C, validée le 23/12/2026 : sur le fond de carte, une rue à faire et une voie qui ne compte pas se ressemblent. `outOfPlayLines` (`streets/out-of-play.ts`) assemble, en un seul `MultiLineString` :
+
+- `public/streets/hors-jeu.json` (`scripts/extract-hors-jeu.mjs`, après le périmètre) : les voies que l'extraction écarte (`keep` faux), dans le périph, sauf trottoirs, passages piétons, surfaces et intérieurs (collés aux rues, les estomper effacerait le bord de la rue) ; ~6 700 voies, ~590 Ko ;
+- les entrées `minor` de l'index (terrains fermés, tronçons retirés à la main, petits bouts de chemin), sauf les allées de parc et les voies d'accompagnement (marcher dessus compte pour la rue).
+
+Calques `out-of-play-wash` (couleur du fond de carte, dès le zoom 13) et `out-of-play-dots` (fin pointillé, dès le zoom 15), sous les rues colorées ; masqués sur les fonds Photo et IGN. Recalculé quand l'index change (tronçon retiré ou remis).
 
 ### Terrains fermés au public
 

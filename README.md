@@ -10,6 +10,13 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 
 - ✅ **Carte de Toulouse**
   - Fond de carte OpenFreeMap affiché avec MapLibre, sans clé d'API
+  - 🧪 **Intérieur du périphérique seulement** (23/12/2026) : le jeu s'arrête au périph (A620, A61, A62), et plus à la limite de la commune
+    - au-delà, un **voile gris** léger (comme le filtre d'un quartier) : ni rues, ni frontières, ni noms de quartiers, ni trésors
+    - une rue qui traverse le périph ne compte que pour sa **partie intérieure** (son % et son or se jugent sur cette longueur)
+    - quartiers **coupés au périph** : 82 petits quartiers sur 104 et 16 grands sur 20 ; un petit quartier presque tout dehors (moins de 10 % dedans) rejoint son voisin
+    - environ **1 100 km** de tronçons au lieu de 1 980, 86 parcs sur 117, 688 trésors sur 786
+    - une marche qui sort du périph s'enregistre normalement (trace, km), mais rien ne compte dehors
+  - 🧪 **Voies hors jeu estompées** (23/12/2026) : les voies du fond de carte qui ne comptent pas (accès privés, voies de service sans nom, parkings, allées d'école, tronçons retirés, petits bouts de chemin) sont recouvertes de la couleur du fond, avec un fin pointillé. Une rue à faire reste blanche : on ne les confond plus. Pas sur les fonds Photo et IGN
   - 🧪 **Menu des modes** (03/12/2026) : un seul bouton rond en haut à droite (icône carte pliée) au lieu de cinq. Un tap déplie vers la gauche une rangée **🗺 Quartiers · 🌳 Parcs · 💎 Trésors · Fond**
     - un choix active ou désactive le mode (Trésors ouvre l'album, Fond le choix du fond de carte), puis la rangée se replie ; un tap ailleurs ou le bouton retour la replient aussi
     - le mode allumé est coloré dans la rangée, et le bouton replié prend son icône et sa couleur (Quartiers brique, Parcs vert sapin)
@@ -171,7 +178,6 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
   - ⏳ **Balade générée** : une durée ou une distance, et l'appli trace une boucle depuis ta position (en option par un parc, un spot ou un trésor), selon 2 modes :
     - un **maximum de rues jamais faites** ;
     - **avancer ou finir un quartier** choisi
-  - ⏳ **Périmètre intra-périphérique** (décidé le 23/12/2026, important) : l'appli ne couvre plus que l'**intérieur du périphérique**, et non toute la commune. Ce qui est au-delà (rues, petits quartiers dont certains sans nom, trésors comme l'Oncopole) sort de la carte et des totaux. Les détails restent à voir ensemble (tracé exact de la limite, rues qui longent le périph, marches déjà faites dehors) avant les maquettes et le code
   - 💡 **Gestion des notifications** (noté le 14/12/2026, à voir plus tard) :
     - **vibrations des trésors frôlés** : les régler, car dans un coin très dense (centre-ville) ça vibre sans arrêt. Pistes à étudier : regrouper, limiter la fréquence, réglage on/off ;
     - **retour près du point de départ** : une notification qui propose d'arrêter la marche

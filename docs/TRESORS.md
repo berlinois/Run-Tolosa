@@ -26,8 +26,9 @@ Colonne « fiche » : lieux qui ont une fiche Wikidata ou Wikipédia. C'est la s
 ## Décisions (30/11/2026)
 
 - **Familles retirées** : Marchés, Cimetières.
-- **Mémoriaux** : gardés. Jusqu'ici, le périmètre de l'appli était la commune entière, et le Mémorial AZF (Oncopole) en faisait partie. **Décidé le 23/12/2026** : on passe à l'intérieur du périphérique seulement (voir docs/IDEES.md) ; les trésors du dehors en sortiront.
+- **Mémoriaux** : gardés. Jusqu'ici, le périmètre de l'appli était la commune entière, et le Mémorial AZF (Oncopole) en faisait partie. **Depuis le 23/12/2026**, l'appli ne couvre que l'intérieur du périphérique : `scripts/periph.py` retire les trésors du dehors (le Mémorial AZF en sort).
 - **Badge « Monument historique »** : validé.
+- **Lieux de même nom** (23/12/2026) : deux objets OSM de même nom ne sont regroupés en un trésor (un pont en tronçons) que s'ils sont à moins de **300 m**. Avant, les deux « Église Saint-Joseph » (Lespinet et Balma) donnaient un seul trésor à mi-chemin, là où il n'y a rien ; de même pour les Fontaines Wallace, les Monuments aux morts, etc.
 - **Street art** : famille **prioritaire**. OSM est trop pauvre, il faut chercher toutes les sources possibles (voir ci-dessous).
 
 ## Écartés

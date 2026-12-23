@@ -8,7 +8,7 @@ on:
       what:
         description: "Quoi extraire : tout, rues ou quartiers"
         type: choice
-        options: [tout, rues, quartiers, iris, eau, parcs, tresors, tresors-liste, streetart, sonde, terrains, osm, services]
+        options: [tout, rues, quartiers, iris, eau, parcs, tresors, tresors-liste, streetart, sonde, terrains, osm, services, periph, hors-jeu]
         default: tout
   push:
     paths:
@@ -17,6 +17,7 @@ on:
       - scripts/extract-iris.mjs
       - scripts/build-neighbourhoods.mjs
       - scripts/extract-water.mjs
+      - scripts/street-rules.mjs
 
 concurrency:
   group: extract-streets-${{ github.ref }}
@@ -84,6 +85,19 @@ jobs:
       - name: Terrains fermés au public (après les rues et les parcs)
         if: ${{ inputs.what == 'tout' || inputs.what == 'terrains' }}
         run: node scripts/extract-closed-grounds.mjs
+
+      # Périmètre intra-périph (23/12/2026) : appliqué après toute extraction qui touche aux rues,
+      # aux quartiers, aux parcs, aux terrains ou aux trésors (scripts/periph.py, idempotent).
+      - name: Périmètre intra-périphérique
+        if: ${{ github.event_name == 'push' || contains(fromJSON('["tout","rues","quartiers","iris","parcs","terrains","tresors-liste","periph"]'), inputs.what) }}
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet shapely
+          /tmp/venv/bin/python scripts/periph.py
+
+      - name: Voies hors jeu (estompées sur la carte, après le périmètre)
+        if: ${{ github.event_name == 'push' || inputs.what == 'tout' || inputs.what == 'rues' || inputs.what == 'hors-jeu' }}
+        run: node scripts/extract-hors-jeu.mjs
 
       # Même si une étape a échoué : le cache des trésors (réponses déjà obtenues) est gardé.
       - name: Commit du référentiel

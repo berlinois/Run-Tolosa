@@ -28,6 +28,7 @@ import { RecapStore } from '../recap/recap.store';
 import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
 import { districtMask, orientedRings } from '../streets/district-mask';
+import { outOfPlayLines, type OutOfPlayFile } from '../streets/out-of-play';
 import { TODO_WITH_PINK_SHARE, districtGoldIds, districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { CornerStats } from '../stats/corner-stats';
 import { StreetCard } from '../streets/street-card';
@@ -77,6 +78,11 @@ const TODO_COLOR = '#B0BEC5';
 const TODO_CASING = '#37474F';
 const MASK_COLOR = '#37474F';
 const MASK_OPACITY = 0.45;
+/** Voile au-delà du périph : plus léger que celui d'un quartier filtré (on doit encore lire la carte). */
+const PERIPH_VEIL_OPACITY = 0.22;
+/** Voies hors jeu : recouvertes de la couleur du fond de carte, avec un fin pointillé. */
+const OUT_OF_PLAY_WASH = '#F2F2EF';
+const OUT_OF_PLAY_DOTS = '#B9B5AC';
 const PARK_PATH_DONE = '#43A047';
 /** Vue d'ensemble : seuls les parcs avec au moins 2 km d'allées sont nommés (sinon chevauchements). */
 const PARK_LABEL_MIN_PATH_M = 2000;
@@ -350,6 +356,10 @@ export class MapView implements OnDestroy {
   /** Réseaux de frontières (chaque frontière une seule fois, pour des pointillés réguliers). */
   private readonly smallBorders = signal<FeatureCollection<MultiLineString> | null>(null);
   private readonly bigBorders = signal<FeatureCollection<MultiLineString> | null>(null);
+  /** Dehors du périphérique (voile), depuis periph.geojson : le jeu s'arrête au périph (23/12/2026). */
+  private readonly periphOutside = signal<Feature<Polygon> | null>(null);
+  /** Voies écartées dès l'extraction (hors-jeu.json), estompées avec les voies `minor`. */
+  private readonly outOfPlayFile = signal<OutOfPlayFile | null>(null);
   private districtMarkers: Marker[] = [];
   /** Calques du fond de carte qui écrivent les noms de rues. */
   private baseStreetNames: string[] = [];
@@ -535,6 +545,18 @@ export class MapView implements OnDestroy {
     effect(() => {
       if (!this.styleReady()) return;
       this.source('live')?.setData(this.tracking.liveLine());
+    });
+    // Au-delà du périph : voile gris (le jeu s'arrête au périph, 23/12/2026).
+    effect(() => {
+      if (!this.styleReady()) return;
+      const out = this.periphOutside();
+      if (out) this.source('periph-veil')?.setData(out);
+    });
+    // Voies hors jeu estompées (option C) : recalculées quand l'index change (tronçon retiré ou remis).
+    effect(() => {
+      if (!this.styleReady()) return;
+      const ctx = this.coverage.context();
+      this.source('out-of-play')?.setData(outOfPlayLines(ctx?.index ?? null, ctx?.streets ?? null, this.outOfPlayFile()));
     });
     effect(() => {
       if (!this.styleReady()) return;
@@ -985,6 +1007,19 @@ export class MapView implements OnDestroy {
       this.styleReady.update((n) => n + 1);
     });
     void this.loadDistricts(map);
+    void fetch('streets/periph.geojson')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((fc: FeatureCollection<Polygon | MultiPolygon> | null) => {
+        const g = fc?.features[0]?.geometry;
+        if (!g) return;
+        const rings = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0]);
+        this.periphOutside.set(districtMask(rings));
+      })
+      .catch(() => undefined);
+    void fetch('streets/hors-jeu.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((f: OutOfPlayFile | null) => this.outOfPlayFile.set(f))
+      .catch(() => undefined);
     void fetch('streets/parcs.geojson')
       .then((r) => (r.ok ? r.json() : null))
       .then((fc: { features: ParkFeature[] } | null) => this.parks.set(fc?.features ?? []))
@@ -1069,6 +1104,49 @@ export class MapView implements OnDestroy {
         source: 'parks',
         paint: { 'line-color': ['case', ['get', 'validated'], PARK_DONE, '#2E7D32'], 'line-width': 1.2, 'line-opacity': 0.6 },
       },
+      beforeLabels,
+    );
+    // Voies hors jeu (option C, 23/12/2026) : le fond de carte les dessine comme les rues à faire.
+    // On les recouvre de la couleur du fond (estompées), avec un fin pointillé : présentes, éteintes.
+    // Pas sur les fonds photo et IGN (images) : un trait de couleur unie y ferait une tache.
+    const bm = this.basemap().id;
+    const oop = vis(bm !== 'photo' && bm !== 'ign');
+    const wash = dark ? '#1E2124' : bm === 'plan' ? '#F8F4F0' : OUT_OF_PLAY_WASH;
+    map.addSource('out-of-play', { type: 'geojson', data: empty });
+    map.addLayer(
+      {
+        id: 'out-of-play-wash',
+        type: 'line',
+        source: 'out-of-play',
+        minzoom: 13,
+        layout: { 'line-cap': 'round', 'line-join': 'round', visibility: oop },
+        paint: {
+          'line-color': wash,
+          'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 13, 1.5, 15, 4, 17, 9, 19, 18],
+          'line-opacity': dark ? 0.6 : 0.72,
+        },
+      },
+      beforeLabels,
+    );
+    map.addLayer(
+      {
+        id: 'out-of-play-dots',
+        type: 'line',
+        source: 'out-of-play',
+        minzoom: 15,
+        layout: { visibility: oop },
+        paint: {
+          'line-color': dark ? '#5A6066' : OUT_OF_PLAY_DOTS,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 15, 0.7, 18, 1.3],
+          'line-dasharray': [2, 3],
+        },
+      },
+      beforeLabels,
+    );
+    // Au-delà du périph : voile gris, comme le filtre d'un quartier (option B, 23/12/2026).
+    map.addSource('periph-veil', { type: 'geojson', data: empty });
+    map.addLayer(
+      { id: 'periph-veil', type: 'fill', source: 'periph-veil', paint: { 'fill-color': dark ? '#000000' : MASK_COLOR, 'fill-opacity': dark ? 0.35 : PERIPH_VEIL_OPACITY } },
       beforeLabels,
     );
     // Voile du quartier filtré : grise tout le fond (et les parcs), sous les rues colorées.

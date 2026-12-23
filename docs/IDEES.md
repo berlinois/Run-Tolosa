@@ -51,18 +51,20 @@ Des lieux à **débloquer** en passant à moins de ~30 m pendant une marche.
   - **avancer ou finir un quartier** : on choisit un quartier (petit ou grand), et la boucle y passe par le plus de rues non validées.
 - Le calcul se fait dans l'appli, sur le graphe des ~37 000 tronçons du référentiel, sans service extérieur.
 
-## Périmètre : l'intérieur du périphérique (décidé le 23/12/2026)
+## Périmètre : l'intérieur du périphérique (décidé le 23/12/2026, codé le même jour)
 
 L'appli ne couvre plus que l'**intérieur du périphérique**, et non toute la commune de Toulouse.
 Ce qui est au-delà sort de la carte et des totaux : rues, petits quartiers (dont certains sans nom,
 au sud de l'A620) et trésors (Mémorial AZF, Oncopole…).
 
-À voir ensemble avant les maquettes et le code :
+Tranché le 23/12/2026 :
 
-- le **tracé exact** de la limite (périphérique et rocade, A620, A61, A62…) ;
-- les **rues qui longent** le périph ou le traversent ;
-- ce que deviennent les **marches déjà faites** dehors ;
-- les **petits quartiers** à cheval sur la limite.
+- **tracé** : le périph lui-même (A620, A61, A62), voir `scripts/periph.py` ;
+- **affichage** : un voile gris au-delà (maquette B), sans frontières ni noms ;
+- **quartiers à cheval** : coupés au périph ; moins de 10 % dedans, ils rejoignent leur voisin ;
+- **rues qui traversent** : seule leur partie intérieure compte ;
+- **marche qui sort** : enregistrée normalement, rien ne compte dehors ;
+- **trésors** dehors : retirés.
 
 ## Petites idées
 
