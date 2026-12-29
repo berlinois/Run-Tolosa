@@ -63,9 +63,15 @@ public class TrackingService extends Service {
     private static final String TAG = "RunTolosaTracking";
     public static final String ACTION_START = "fr.runtolosa.app.tracking.START";
     public static final String ACTION_STOP = "fr.runtolosa.app.tracking.STOP";
+    /** Boutons de la notification « Retour au point de départ ». */
+    public static final String ACTION_HOME_STOP = "fr.runtolosa.app.tracking.HOME_STOP";
+    public static final String ACTION_HOME_DISMISS = "fr.runtolosa.app.tracking.HOME_DISMISS";
 
     private static final String CHANNEL_ID = "tracking";
     private static final int NOTIFICATION_ID = 42;
+    /** Notification à part (elle vibre et passe par-dessus tout) : retour au point de départ. */
+    private static final String HOME_CHANNEL_ID = "home-return";
+    private static final int HOME_NOTIFICATION_ID = 43;
     private static final String PREFS = "tracking";
     private static final String PREF_CURRENT_WALK = "currentWalkId";
     /** Trésors déjà signalés (vibration) pendant la marche en cours : pas deux fois, même après un redémarrage du service. */
@@ -93,6 +99,8 @@ public class TrackingService extends Service {
     private Location lastAccepted;
     /** Trésors frôlés : détection ici, pour vibrer même écran éteint ou appli fermée. */
     private TreasureProximity treasures;
+    /** Retour au point de départ : propose d'arrêter la marche (HomeReturn). */
+    private HomeReturn home;
 
     // ---- Capteurs : podomètre matériel et baromètre (données brutes pour de futures features).
     private SensorManager sensors;
@@ -149,7 +157,22 @@ public class TrackingService extends Service {
         String action = intent != null ? intent.getAction() : null;
 
         if (ACTION_STOP.equals(action)) {
+            finalizeIfNotRunning();
             stopWalk();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_HOME_STOP.equals(action)) {
+            // « Oui, arrêter » : la marche s'arrête sans ouvrir l'appli ; le récap attendra l'ouverture.
+            JSONObject m = currentMeta();
+            finalizeIfNotRunning();
+            stopWalk();
+            postStoppedNotice(m);
+            return START_NOT_STICKY;
+        }
+        if (ACTION_HOME_DISMISS.equals(action)) {
+            cancelHomeNotification();
+            if (meta != null) return START_STICKY;
+            stopSelf();
             return START_NOT_STICKY;
         }
         if (meta != null) {
@@ -193,6 +216,8 @@ public class TrackingService extends Service {
                         new FileOutputStream(store.trackFile(walkId), true), StandardCharsets.UTF_8));
             }
             treasures = loadTreasures(meta.optString("id"));
+            home = new HomeReturn(meta.optDouble("homeLat", Double.NaN), meta.optDouble("homeLon", Double.NaN),
+                    meta.optBoolean("homeArmed", false));
             requestLocationUpdates();
             startSensors();
         } catch (Exception e) {
@@ -323,6 +348,7 @@ public class TrackingService extends Service {
         }
         updateNotification();
         checkTreasures(location);
+        checkHome(location);
         Listener l = listener;
         if (l != null) l.onPoint(point, metaCopy);
     }
@@ -398,6 +424,122 @@ public class TrackingService extends Service {
         vibrate();
     }
 
+    /**
+     * Retour au point de départ (HomeReturn) : propose d'arrêter la marche par une notification.
+     * Le départ et l'état « armé » sont gardés dans les métadonnées (reprise après redémarrage).
+     */
+    private void checkHome(Location location) {
+        HomeReturn h = home;
+        JSONObject m = meta;
+        if (h == null || m == null) return;
+        boolean hadHome = h.hasHome(), wasArmed = h.armed();
+        long elapsed = location.getTime() - m.optLong("startedAt", location.getTime());
+        HomeReturn.Event e = h.check(location.getLatitude(), location.getLongitude(), location.getAccuracy(), elapsed);
+        if (h.hasHome() != hadHome || h.armed() != wasArmed) {
+            synchronized (this) {
+                if (meta == null) return;
+                try {
+                    meta.put("homeLat", round(h.homeLat(), 7));
+                    meta.put("homeLon", round(h.homeLon(), 7));
+                    meta.put("homeArmed", h.armed());
+                    store.writeMeta(meta);
+                } catch (Exception ex) {
+                    Log.w(TAG, "Départ de la marche non enregistré", ex);
+                }
+            }
+        }
+        if (e == HomeReturn.Event.BACK_HOME) postHomePrompt();
+        else if (e == HomeReturn.Event.LEFT_AGAIN) cancelHomeNotification(); // proposition restée sans réponse
+    }
+
+    private boolean canNotify() {
+        return Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this,
+                Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void createHomeChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    HOME_CHANNEL_ID, "Retour au point de départ", NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("Propose d'arrêter la marche quand tu reviens là où tu l'as commencée.");
+            channel.enableVibration(true);
+            channel.setVibrationPattern(new long[]{0, 250, 200, 250});
+            getSystemService(NotificationManager.class).createNotificationChannel(channel);
+        }
+    }
+
+    private PendingIntent openAppIntent() {
+        Intent open = new Intent(this, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** « 5,2 km · 1 h 04 » : distance et durée de la marche. */
+    static String walkSummary(JSONObject m) {
+        if (m == null) return "";
+        double km = m.optDouble("distanceM", 0) / 1000.0;
+        long min = Math.max(0, (System.currentTimeMillis() - m.optLong("startedAt", System.currentTimeMillis())) / 60_000L);
+        String time = min >= 60 ? String.format(Locale.FRANCE, "%d h %02d", min / 60, min % 60) : min + " min";
+        return String.format(Locale.FRANCE, "%.1f km · %s", km, time);
+    }
+
+    /** « Retour au point de départ » : vibre, passe par-dessus tout, avec « Oui, arrêter » / « Non, je continue ». */
+    private void postHomePrompt() {
+        if (!canNotify()) return;
+        createHomeChannel();
+        PendingIntent yes = PendingIntent.getService(this, 2,
+                new Intent(this, TrackingService.class).setAction(ACTION_HOME_STOP),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent no = PendingIntent.getService(this, 3,
+                new Intent(this, TrackingService.class).setAction(ACTION_HOME_DISMISS),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String text = "Tu es revenu là où tu as commencé (" + walkSummary(meta) + "). On arrête la marche ?";
+        Notification n = new NotificationCompat.Builder(this, HOME_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                .setContentTitle("🏁 Retour au point de départ")
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setVibrate(new long[]{0, 250, 200, 250})
+                .setContentIntent(openAppIntent())
+                .addAction(0, "Oui, arrêter", yes)
+                .addAction(0, "Non, je continue", no)
+                .setAutoCancel(true)
+                .build();
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(HOME_NOTIFICATION_ID, n);
+    }
+
+    /** Après « Oui, arrêter » : confirmation discrète ; un tap ouvre l'appli et son récap pas encore vu. */
+    private void postStoppedNotice(JSONObject m) {
+        if (!canNotify()) return;
+        createHomeChannel();
+        Notification n = new NotificationCompat.Builder(this, HOME_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                .setContentTitle("✓ Marche arrêtée")
+                .setContentText(walkSummary(m) + ". Touche pour voir ton récap.")
+                .setSilent(true)
+                .setContentIntent(openAppIntent())
+                .setAutoCancel(true)
+                .build();
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(HOME_NOTIFICATION_ID, n);
+    }
+
+    private void cancelHomeNotification() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(HOME_NOTIFICATION_ID);
+    }
+
+    /** Arrêt demandé alors que le service ne tourne plus (tué puis relancé) : on clôt la marche restée ouverte. */
+    private void finalizeIfNotRunning() {
+        if (meta != null) return;
+        String walkId = currentWalkIdFromPrefs(this);
+        if (walkId != null) finalizeOrphan(walkId);
+    }
+
     /** Trésors connus de l'utilisateur (treasures-state.json, écrit par l'appli), ou null. */
     private JSONObject readTreasureState() {
         File state = new File(getFilesDir(), "treasures-state.json");
@@ -461,7 +603,9 @@ public class TrackingService extends Service {
             meta = null;
             lastAccepted = null;
             treasures = null;
+            home = null;
         }
+        cancelHomeNotification(); // une proposition « Retour au départ » n'a plus lieu d'être
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(PREF_CURRENT_WALK).apply();
         running = null;
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);

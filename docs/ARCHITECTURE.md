@@ -560,6 +560,17 @@ Une marche revécue depuis Mes marches suit le même principe, sans persistance 
   le relance et la marche reprend (`PREF_CURRENT_WALK`). « Forcer l'arrêt » et le bouton
   « Arrêter » du gestionnaire des applis actives (Android 14+) arrêtent tout : aucune appli ne
   peut l'empêcher.
+- **Retour au point de départ** (29/12/2026) : `HomeReturn` (Java pur, testé par
+  `HomeReturnTest`) tourne dans `TrackingService.onLocation`, donc même écran éteint ou
+  appli fermée. Le départ est le premier point précis à 25 m ; s'en éloigner de 300 m
+  « arme » la détection ; armé, revenir à moins de 30 m après 10 min de marche déclenche, une
+  fois, la notification du canal `home-return` (importance haute, vibration) avec
+  « Oui, arrêter » (`ACTION_HOME_STOP`) et « Non, je continue » (`ACTION_HOME_DISMISS`).
+  Repartir à 300 m réarme et retire une proposition restée sans réponse. Le départ et l'état
+  armé sont gardés dans le meta (`homeLat`, `homeLon`, `homeArmed`) pour survivre à un
+  redémarrage du service. « Oui » arrête la marche comme le bouton « Arrêter » et laisse
+  « ✓ Marche arrêtée » ; le récap, pas encore vu, s'affiche à la prochaine ouverture
+  (`CoverageStore` le crée pour toute marche finie depuis moins de 24 h).
 - **Signature** : depuis le 30/11/2026, une clé privée (PKCS12, alias `runtolosa`,
   valable 100 ans) qui n'est pas dans le dépôt, car celui-ci est public. La CI la décode
   depuis le secret `RUN_TOLOSA_KEYSTORE_BASE64`, avec le mot de passe

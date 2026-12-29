@@ -44,6 +44,11 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - au **retour dans l'appli**, tous les points reçus entre-temps sont pris en compte : la nouvelle rue prend le halo, et la carte la recadre (au lieu du zoom du bouton 📍)
   - 🧪 **Retour dans l'appli pendant une marche** (déverrouillage, autre appli) : la carte se **recentre sur ta position**, au zoom du bouton 📍. Rien ne bouge si quelque chose est ouvert (fiche, récap, animation, fin de marche, menu, Mes marches). Hors marche, la carte reste où elle était
   - **Confirmation d'arrêt** : le tap sur « Arrêter » ouvre « Terminer la marche ? », avec la durée et la distance. Le bouton vert **Oui, arrêter la marche** arrête, le bouton **Continuer à marcher** ne coupe rien
+  - 🧪 **Retour au point de départ** (29/12/2026) : revenu là où la marche a commencé, le téléphone vibre et une notification propose de l'arrêter, même écran éteint ou appli fermée
+    - elle part quand tu es à **moins de 30 m** du départ, après t'en être éloigné d'au moins **300 m**, et après au moins **10 min** de marche (GPS précis à 25 m) ;
+    - **Oui, arrêter** : la marche s'arrête sans ouvrir l'appli, la notification devient « ✓ Marche arrêtée », un tap ouvre le récap ;
+    - **Non, je continue** : elle disparaît, et ne revient qu'après t'être à nouveau éloigné de 300 m (boucle en huit) ;
+    - le récap pas encore vu s'affiche à la prochaine ouverture, même si l'appli a été fermée entre-temps
   - **Récap de fin de marche** (style « trophée ») :
     - le bandeau montre ta trace dorée, la durée, la distance et les quartiers traversés ;
     - 3 tuiles : rues passées **de rien à rose**, **de rien à doré**, **de rose à doré** ;
@@ -180,7 +185,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - **avancer ou finir un quartier** choisi
   - 💡 **Gestion des notifications** (noté le 14/12/2026, à voir plus tard) :
     - **vibrations des trésors frôlés** : les régler, car dans un coin très dense (centre-ville) ça vibre sans arrêt. Pistes à étudier : regrouper, limiter la fréquence, réglage on/off ;
-    - **retour près du point de départ** : une notification qui propose d'arrêter la marche
+    - ~~retour près du point de départ~~ : fait le 29/12/2026 (« Retour au point de départ »)
   - 💡 **Petites idées** :
     - **carte de chaleur**, ou « brouillard » sur les zones jamais vues, à activer depuis le menu « ⋯ » (pas besoin de l'avoir sous la main) ;
     - bilan « Ton année à Toulouse » (gardé, pas prioritaire)
