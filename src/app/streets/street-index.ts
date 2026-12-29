@@ -1,5 +1,6 @@
 import { SIDE_PATH_DEFAULTS, findSidePaths, type SideMap, type SidePathOptions } from './side-paths';
 import type { Streets } from './streets';
+import { findTwins } from './twins';
 
 /** Une rue = tronçons de même nom, voisins (extrémités proches), ou un chemin sans nom d'un seul tenant. */
 export interface StreetInfo {
@@ -32,6 +33,8 @@ export interface StreetIndex {
   streetOf: Map<string, number>;
   /** Voies d'accompagnement (trottoirs, pistes le long d'une rue) : échantillon → échantillon de la rue. */
   sides: SideMap;
+  /** Chaussées jumelles (twins.ts) : échantillon d'une chaussée → échantillon de l'autre. */
+  twins: SideMap;
 }
 
 export interface StreetIndexOptions {
@@ -206,5 +209,6 @@ export function buildStreetIndex(
     if (st.park) continue;
     st.minor = st.segmentIds.some((id) => closed.has(id) || servicePiece.has(id)) || (!st.name && st.lengthM < opts.minPathM) || st.segmentIds.every((id) => sides.has(id));
   }
-  return { streets: out, streetOf, sides };
+  const twins = findTwins(streets, new Set([...closed, ...parkOf.keys()]));
+  return { streets: out, streetOf, sides, twins };
 }

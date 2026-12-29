@@ -68,6 +68,11 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
 - ✅ **Rues parcourues**
   - Chaque **rue entière** (tronçons voisins de même nom) est jugée sur ta **meilleure marche**, sans cumul entre marches
   - **Trottoirs et pistes le long d'une rue** : un trottoir ou une piste qui longe une rue (parallèle, à 30 m au plus, sans nom ou du même nom) n'est plus une rue à part ni coloré ; le marcher compte comme marcher la rue. Le tour du Grand Rond par le trottoir extérieur valide le Boulingrin, sans arcs dorés à trous. Précalculé une fois pour toutes (`public/streets/trottoirs.json`)
+  - 🧪 **Boulevards à deux chaussées** (29/12/2026) : un grand axe dessiné avec une chaussée par sens (boulevard Lazare Carnot, de la Gare, de Strasbourg…) se fait par **un seul trottoir**, comme une rue ordinaire
+    - chaque morceau marché d'une chaussée compte pour la chaussée d'en face ;
+    - ces chaussées ont **18 m** de tolérance GPS au lieu de 12, pour les trottoirs larges ;
+    - seulement les grands axes (primary, secondary, tertiary), chaussées parallèles à 30° près et écartées de 6 à 25 m : une petite rue en L ou en U n'est pas concernée ;
+    - toutes les marches sont recalculées à la première ouverture (sur tes 20 marches : Lazare Carnot 45 % → doré, boulevard de la Gare 87 % → doré, un morceau de Port Saint-Étienne → doré)
   - **Petits trous bouchés** : pendant une même marche, un morceau non compté de 20 m au plus, avec du fait juste avant et juste après (GPS un peu à côté, trottoir éloigné, détour de travaux), compte comme fait, y compris à cheval sur une jonction ou un petit tronçon entier coincé entre deux tronçons faits
   - 🧪 **Terrains fermés au public** (02/12/2026) : les voies où l'on n'entre pas ne sont plus des rues (ni colorées, ni comptées). Calcul fait une fois pour toutes (`scripts/extract-closed-grounds.mjs` → `public/streets/terrains.json`) ; une voie est dans un terrain si son milieu est dans le contour :
     - **sites fermés** (on retire les chemins **et** les rues internes ; une rue qui ressort du terrain, ou une grande route, reste) : écoles, maternelles et crèches, **grandes écoles** (INSA, ENVT, ISAE-Supaéro, ENAC…), sites militaires, prisons, **sites d'entreprises** (CNES, Thales, Airbus…), aéroport, zones marquées « accès privé » ;
@@ -187,6 +192,7 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - **vibrations des trésors frôlés** : les régler, car dans un coin très dense (centre-ville) ça vibre sans arrêt. Pistes à étudier : regrouper, limiter la fréquence, réglage on/off ;
     - ~~retour près du point de départ~~ : fait le 29/12/2026 (« Retour au point de départ »)
   - 💡 **Petites idées** :
+    - **un boulevard, une fiche** : les deux chaussées d'un boulevard qui ne se touchent nulle part (boulevard de Strasbourg) sont encore deux rues du même nom ; les fusionner en une seule ;
     - **carte de chaleur**, ou « brouillard » sur les zones jamais vues, à activer depuis le menu « ⋯ » (pas besoin de l'avoir sous la main) ;
     - bilan « Ton année à Toulouse » (gardé, pas prioritaire)
   - ⏳ **Stats globales** (Phase 4) : % de Toulouse parcouru, couleurs selon l'ancienneté

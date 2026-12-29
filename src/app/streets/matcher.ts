@@ -11,9 +11,11 @@ import type { StreetSegment } from './streets';
  *  - sinon rien.
  * Changer un paramètre = changer MATCHER_ID : tout est recalculé depuis les traces.
  */
-export const MATCHER_ID = 'matcher-v4';
+export const MATCHER_ID = 'matcher-v5';
 export const MAX_POINT_ACCURACY_M = 25;
 export const MATCH_RADIUS_M = 12;
+/** Chaussées jumelles (twins.ts) : boulevards à trottoirs larges, tolérance élargie (validé le 29/12/2026). */
+export const TWIN_MATCH_RADIUS_M = 18;
 export const PINK_MIN_RATIO = 0.3;
 /** Plancher pour les longues rues : 300 m parcourus suffisent pour le rose. */
 export const PINK_MIN_METERS = 300;
@@ -130,12 +132,13 @@ class PointGrid {
 }
 
 /** Tronçons touchés par une marche (au moins un échantillon couvert), avec leur couverture. */
-export function matchWalk(points: readonly TrackPoint[], segments: readonly StreetSegment[]): SegmentMatch[] {
+export function matchWalk(points: readonly TrackPoint[], segments: readonly StreetSegment[], wide: ReadonlySet<string> = new Set()): SegmentMatch[] {
   const good = points.filter((p) => p.acc <= MAX_POINT_ACCURACY_M);
   if (good.length < 2) return [];
 
   const proj = new LocalProjection(good[0].lat);
-  const grid = new PointGrid(MATCH_RADIUS_M);
+  const reach = wide.size ? Math.max(MATCH_RADIUS_M, TWIN_MATCH_RADIUS_M) : MATCH_RADIUS_M;
+  const grid = new PointGrid(reach);
   let minLon = Infinity, minLat = Infinity, maxLon = -Infinity, maxLat = -Infinity;
 
   // Trace densifiée : points intermédiaires tous les ~3 m quand le trou est raisonnable.
@@ -156,14 +159,14 @@ export function matchWalk(points: readonly TrackPoint[], segments: readonly Stre
   }
 
   // Marge en degrés autour de la trace pour présélectionner les tronçons.
-  const mLat = MATCH_RADIUS_M / M_PER_DEG_LAT;
-  const mLon = MATCH_RADIUS_M / (111_320 * Math.cos((good[0].lat * Math.PI) / 180));
+  const mLat = reach / M_PER_DEG_LAT;
+  const mLon = reach / (111_320 * Math.cos((good[0].lat * Math.PI) / 180));
 
   const matched: SegmentMatch[] = [];
   for (const s of segments) {
     const [a, b, c, d] = s.bbox;
     if (c < minLon - mLon || a > maxLon + mLon || d < minLat - mLat || b > maxLat + mLat) continue;
-    const { ratio, mask } = coverage(s, proj, grid);
+    const { ratio, mask } = coverage(s, proj, grid, wide.has(s.id) ? TWIN_MATCH_RADIUS_M : MATCH_RADIUS_M);
     if (mask.includes('1')) matched.push({ id: s.id, ratio: Math.round(ratio * 1000) / 1000, mask });
   }
   return matched;
@@ -205,7 +208,7 @@ export function coveredParts(coords: readonly [number, number][], mask: string):
 }
 
 /** Part de la longueur du tronçon à moins de MATCH_RADIUS_M de la trace. */
-function coverage(s: StreetSegment, proj: LocalProjection, grid: PointGrid): { ratio: number; mask: string } {
+function coverage(s: StreetSegment, proj: LocalProjection, grid: PointGrid, radius: number): { ratio: number; mask: string } {
   let total = 0, covered = 0, mask = '';
   const counts = sampleCounts(s.coords);
   for (let i = 1; i < s.coords.length; i++) {
@@ -219,7 +222,7 @@ function coverage(s: StreetSegment, proj: LocalProjection, grid: PointGrid): { r
     for (let k = 0; k < n; k++) {
       const t = (k + 0.5) / n;
       const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
-      const hit = grid.hasNear(x, y, ux, uy, MATCH_RADIUS_M, ALONG_TOLERANCE_M);
+      const hit = grid.hasNear(x, y, ux, uy, radius, ALONG_TOLERANCE_M);
       if (hit) covered += len / n;
       mask += hit ? '1' : '0';
     }

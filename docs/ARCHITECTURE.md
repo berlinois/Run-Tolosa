@@ -181,6 +181,17 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
    `public/streets/trottoirs.json` (paires [tronçon de la rue, échantillon] par trottoir, ~660 Ko) ;
    si le fichier ne correspond pas à la version de `toulouse.json` ou aux réglages, l'appli le
    recalcule (~1 s). À relancer après chaque nouvelle extraction des rues.
+   **Chaussées jumelles** (validé le 29/12/2026, `twins.ts`, `MATCHER_ID` `matcher-v5`) : deux voies
+   OSM différentes de même nom, grands axes (primary, secondary, tertiary et leurs _link),
+   parallèles à 30° près et écartées de 6 à 25 m sur le côté, sont les deux chaussées d'un même
+   boulevard. Un tronçon dont au moins 50 % des échantillons ont une jumelle est jumeau
+   (`index.twins`, même format que `sides`, recalculé avec l'index, ~100 ms). Deux effets :
+   le matcher lui applique `TWIN_MATCH_RADIUS_M` = 18 m au lieu de 12 (trottoirs larges), et
+   `fillGaps` (étape 0 bis, après les trottoirs) recopie chaque échantillon parcouru sur
+   l'échantillon le plus proche de la jumelle, à partir des masques propres à chaque chaussée.
+   Limité aux grands axes : avec les rues résidentielles, des rues en L ou en U (Riguepels,
+   Sainte-Anne…) passaient pour des chaussées doubles. Deux chaussées qui ne se touchent nulle
+   part restent deux rues du même nom (boulevard de Strasbourg) ; les fusionner est une idée.
    **Voies de service nommées** (validé le 04/12/2026, `street-index.ts`) : une voie de service
    dont le nom n'est porté par aucune autre voie est une rue ordinaire. Si le nom est celui d'une
    rue existante, c'est un morceau de cette rue (`isServicePiece`) : isolé, jamais regroupé, et

@@ -80,6 +80,11 @@ export class CoverageStore {
     return buildStreetIndex(streets, STREET_INDEX_DEFAULTS, sides, allees, new Set([...this.closed, ...removed]));
   }
 
+  /** Tronçons des chaussées jumelles : tolérance GPS élargie (TWIN_MATCH_RADIUS_M). */
+  private wideIds(): ReadonlySet<string> {
+    return new Set(this.index()?.twins.keys() ?? []);
+  }
+
   /** Mesures de vitesse : « Démarrage » jusqu'aux premières rues colorées, ensuite « Recalcul ». */
   private colored = false;
   private phase(): string {
@@ -113,7 +118,7 @@ export class CoverageStore {
     const streets = this.streets(), index = this.index(), raw = this.file();
     if (!streets || !index || !raw) return null;
     const segments: RawCoverage['segments'] = { ...raw.segments };
-    for (const { id, ratio, mask } of matchWalk(points, streets.segments)) {
+    for (const { id, ratio, mask } of matchWalk(points, streets.segments, this.wideIds())) {
       segments[id] = { ...(segments[id] ?? {}), [walkId]: [ratio, mask] };
     }
     const filled = fillGaps({ walkDates: { ...raw.walkDates, [walkId]: Date.now() }, segments }, index, streets);
@@ -174,7 +179,7 @@ export class CoverageStore {
       const at = walk.endedAt ?? walk.startedAt;
       const before = cov;
       const segments: RawCoverage['segments'] = { ...cov.segments };
-      for (const { id, ratio, mask } of matchWalk(points, streets.segments)) {
+      for (const { id, ratio, mask } of matchWalk(points, streets.segments, this.wideIds())) {
         segments[id] = { ...(segments[id] ?? {}), [walk.id]: [ratio, mask] };
       }
       cov = { processedWith, walkIds: [...cov.walkIds, walk.id], walkDates: { ...cov.walkDates, [walk.id]: at }, segments };

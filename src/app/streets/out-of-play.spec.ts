@@ -24,6 +24,7 @@ const index: StreetIndex = {
   ],
   streetOf: new Map(),
   sides: new Map([['w3:0', []]]),
+  twins: new Map(),
 };
 
 describe('out-of-play', () => {

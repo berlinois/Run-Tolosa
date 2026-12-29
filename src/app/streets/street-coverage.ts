@@ -71,6 +71,26 @@ export function fillGaps(raw: RawCoverage, index: StreetIndex, streets: Streets,
     }
   }
 
+  // 0 bis) Chaussées jumelles (twins.ts) : chaque échantillon parcouru d'une chaussée compte pour
+  // l'échantillon le plus proche de l'autre (après les trottoirs, qui marquent déjà la chaussée).
+  // Masques d'avant cette étape : ce qu'une chaussée reçoit de sa jumelle n'est pas renvoyé.
+  const own = new Map([...(index.twins ?? []).keys()].map((id) => [id, { ...(segments[id] ?? {}) }]));
+  for (const [id, map] of index.twins ?? []) {
+    for (const [walk, [, mask]] of Object.entries(own.get(id) ?? {})) {
+      const add = new Map<string, Set<number>>();
+      for (let i = 0; i < mask.length; i++) {
+        const target = mask[i] === '1' ? map[i] : null;
+        if (target) (add.get(target[0]) ?? add.set(target[0], new Set()).get(target[0])!).add(target[1]);
+      }
+      for (const [twinId, idxs] of add) {
+        const arr = [...(maskOf(twinId, walk) ?? '0'.repeat(samples(twinId)))];
+        let changed = false;
+        for (const i of idxs) if (i < arr.length && arr[i] !== '1') { arr[i] = '1'; changed = true; }
+        if (changed) setMask(twinId, walk, arr.join(''));
+      }
+    }
+  }
+
   // 1) Trous à l'intérieur d'un tronçon.
   for (const [id, walks] of Object.entries(segments)) {
     for (const [walk, [, mask]] of Object.entries(walks)) {

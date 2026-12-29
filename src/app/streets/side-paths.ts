@@ -29,10 +29,10 @@ const ROADS = new Set(['primary', 'primary_link', 'secondary', 'secondary_link',
 const M_LAT = 111_320;
 const M_LON = 80_500; // à la latitude de Toulouse
 
-interface Sample { x: number; y: number; dx: number; dy: number }
+export interface Sample { x: number; y: number; dx: number; dy: number }
 
 /** Échantillons (mêmes positions que les masques du matcher : milieu de chaque pas) et direction locale. */
-function samplesOf(s: StreetSegment): Sample[] {
+export function samplesOf(s: StreetSegment): Sample[] {
   const counts = sampleCounts(s.coords);
   const out: Sample[] = [];
   for (let i = 1; i < s.coords.length; i++) {
