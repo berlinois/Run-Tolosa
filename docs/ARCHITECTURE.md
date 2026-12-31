@@ -554,6 +554,19 @@ Une marche revécue depuis Mes marches suit le même principe, sans persistance 
 | **3. Hors ligne** ❌ abandonnée | Fond de carte embarqué | Inutile : il y a toujours du réseau à Toulouse, et l'appli prendrait 20 à 50 Mo de plus |
 | **4. Plaisir** | Stats (% de Toulouse, km), couleurs par ancienneté, filtres par quartier, export et sauvegarde | — |
 
+## Fiche de rue pendant une marche
+
+Validé le 31/12/2026. `MapComponent.streetView` remplace la sélection figée au tap :
+- pendant l'enregistrement, un effet recalcule `CoverageStore.withLive` (marche en cours comptée)
+  quand une fiche de rue est ouverte, au plus tous les `LIVE_STREET_REFRESH_M` (20 m), à chaque
+  changement de rue ouverte et au retour dans l'appli ; rien écran éteint ;
+- `selectStreet(…, walkId)` ajoute `today` : mètres de la rue faits par la marche du jour et
+  meilleur des autres marches (`perWalkM`). Hors marche, `walkId` est celui de la fin de marche
+  (`WalkEndService.walkId`) : la marche est déjà comptée, seule la part gagnée s'affiche ;
+- « EN DIRECT » : seulement si `focusTargetAt` (20 m) place la dernière position dans la rue ouverte ;
+- `PalierBar.beforeM` : niveau d'avant, la suite jusqu'au % est hachurée, avec « +X % aujourd'hui ».
+  Seulement quand la marche du jour est la meilleure ; sinon la tuile dit « aujourd'hui : X % ».
+
 ## Points d'attention Android
 
 - **Permissions de localisation** : il faut « Pendant l'utilisation de l'appli »

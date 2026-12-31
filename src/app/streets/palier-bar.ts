@@ -12,7 +12,13 @@ import { nextPalier, type Paliers, type StreetStatus } from './matcher';
   template: `
     @let v = view();
     <div class="pal" [class]="v.tone">
-      <span class="fill" [style.width.%]="v.pct"></span>
+      @if (v.gainFrom !== null) {
+        <!-- 31/12/2026 : part gagnée par la marche du jour, hachurée au-dessus de l'ancien niveau. -->
+        <span class="fill before" [style.width.%]="v.gainFrom"></span>
+        <span class="gain-fill" [style.left.%]="v.gainFrom" [style.width.%]="v.pct - v.gainFrom"></span>
+      } @else {
+        <span class="fill" [style.width.%]="v.pct"></span>
+      }
       <!-- Le % reste dans la fiche aux deux bouts ; la flèche, elle, pointe la vraie position. -->
       <span class="now" [style.left.%]="v.labelAt">{{ v.pctLabel }}</span>
       <i class="caret" [style.left.%]="v.pct"></i>
@@ -27,12 +33,22 @@ import { nextPalier, type Paliers, type StreetStatus } from './matcher';
         ✓ <small>Validé{{ feminine() ? 'e' : '' }}</small>
       }
     </p>
+    @if (v.gainLabel; as g) {
+      <p class="gain">{{ g }}</p>
+    }
   `,
   styles: `
     :host { display: block; }
     .pal { position: relative; margin-top: 26px; height: 10px; border-radius: 5px; background: var(--palier-track, #eceff1); }
     .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: #B0BEC5; }
     .pink .fill { background: #EC6A9C; } .gold .fill { background: #F2B705; }
+    .fill.before { border-radius: 5px 0 0 5px; }
+    .gain-fill { position: absolute; top: 0; bottom: 0; border-radius: 0 5px 5px 0;
+      background: repeating-linear-gradient(135deg, #CFD8DC 0 4px, #B0BEC5 4px 8px); }
+    .pink .gain-fill { background: repeating-linear-gradient(135deg, #F7A8C8 0 4px, #F49BC0 4px 8px); }
+    .gold .gain-fill { background: repeating-linear-gradient(135deg, #F9DA7A 0 4px, #F6D065 4px 8px); }
+    .gain { margin: 4px 0 0; text-align: right; font-size: 12px; font-weight: 700; color: #607d8b; }
+    .pink ~ .gain { color: #c2457a; } .gold ~ .gain { color: #8a6500; }
     .now { position: absolute; top: -21px; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; color: #455a64; }
     .caret { position: absolute; top: -6px; margin-left: -4px; border: 4px solid transparent; border-top-color: #455a64; }
     .pink .now { color: #8e2f55; } .gold .now { color: #6b4e00; }
@@ -52,6 +68,8 @@ export class PalierBar {
   readonly lengthM = input.required<number>();
   readonly status = input<StreetStatus | null>(null);
   readonly paliers = input.required<Paliers>();
+  /** Niveau d'avant la marche du jour (m) : la suite, jusqu'à doneM, est hachurée. null = rien. */
+  readonly beforeM = input<number | null>(null);
   /** « Validée » (rue) ou « Validé » (parc). */
   readonly feminine = input(true);
 
@@ -59,7 +77,12 @@ export class PalierBar {
     const L = this.lengthM(), done = Math.min(this.doneM(), L), p = this.paliers();
     const at = (v: number) => (L > 0 ? Math.min(100, (v / L) * 100) : 0);
     const pct = at(done);
+    const before = this.beforeM();
+    const gainFrom = before !== null && before < done ? at(Math.max(0, before)) : null;
+    const gain = gainFrom === null ? 0 : Math.round(pct) - Math.round(gainFrom);
     return {
+      gainFrom,
+      gainLabel: gain > 0 ? `+${gain} % aujourd'hui` : null,
       tone: this.status() ?? 'none',
       pct,
       pctLabel: `${Math.round(pct)} %`,

@@ -20,7 +20,7 @@ import { LocationService } from '../core/location.service';
 import type { Position } from '@capacitor/geolocation';
 import { SplashService } from '../core/splash.service';
 import { BASEMAPS, LABEL_FONT, basemapById, overlayInsertionPoint, streetNameLayers, loadBasemapChoice, saveBasemapChoice, type Basemap, type BasemapId } from './basemaps';
-import { CoverageStore } from '../streets/coverage.store';
+import { CoverageStore, type CoverageContext } from '../streets/coverage.store';
 import { RecapCard } from '../recap/recap-card';
 import { WalksUiService } from '../walks/walks-ui.service';
 import { WalkEndService } from '../recap/walk-end.service';
@@ -38,7 +38,7 @@ import { pickWay } from '../streets/street-pick';
 import { streetPieces, type StreetPiece } from '../streets/removed';
 import { RemovedStore } from '../streets/removed.store';
 import { PerfStore } from '../core/perf.store';
-import { FOCUS_MIN_ZOOM, FOCUS_START, farEnd, focusTargetAt, stepFocus, type FocusPark, type FocusState, type FocusTarget } from '../streets/focus';
+import { FOCUS_MIN_ZOOM, FOCUS_START, distM, farEnd, focusTargetAt, stepFocus, type FocusPark, type FocusState, type FocusTarget } from '../streets/focus';
 import { TrackingStore } from '../tracking/tracking.store';
 import { ReplayOverlay, SHADOW_DY } from '../replay/replay-overlay';
 import { ParkCard } from '../parks/park-card';
@@ -86,6 +86,9 @@ const OUT_OF_PLAY_DOTS = '#B9B5AC';
 const PARK_PATH_DONE = '#43A047';
 /** Vue d'ensemble : seuls les parcs avec au moins 2 km d'allées sont nommés (sinon chevauchements). */
 const PARK_LABEL_MIN_PATH_M = 2000;
+
+/** Fiche de rue ouverte pendant une marche : recalcul avec la marche en cours tous les ~20 m. */
+const LIVE_STREET_REFRESH_M = 20;
 
 @Component({
   selector: 'app-map',
@@ -169,8 +172,8 @@ const PARK_LABEL_MIN_PATH_M = 2000;
       {{ locating() ? '…' : '📍' }}
     </button>
 
-    @if (selection(); as sel) {
-      <app-street-card [selection]="sel" [removable]="true" [removedCount]="selectionRemoved()" (remove)="startTrim()" (closed)="selection.set(null)" />
+    @if (streetView(); as v) {
+      <app-street-card [selection]="v.sel" [live]="v.live" [removable]="true" [removedCount]="selectionRemoved()" (remove)="startTrim()" (closed)="selection.set(null)" />
     }
     @if (trim(); as t) {
       <!-- Retirer des tronçons : un tap choisit un tronçon, un autre l'enlève du choix. -->
@@ -396,6 +399,25 @@ export class MapView implements OnDestroy {
   protected readonly districtMode = signal(false);
   /** Rue sélectionnée par un tap (feature « détail d'une rue »). */
   protected readonly selection = signal<StreetSelection | null>(null);
+  /**
+   * Fiche de rue pendant une marche (validé le 31/12/2026) : la couverture compte la marche en
+   * cours (recalculée tous les LIVE_STREET_REFRESH_M quand une fiche est ouverte), la part gagnée
+   * aujourd'hui est hachurée, et « EN DIRECT » seulement si l'on marche dans cette rue.
+   * En fin de marche (jusqu'à « Terminer »), la marche est déjà comptée : seule la part gagnée reste.
+   */
+  private readonly liveStreet = signal<{ ctx: CoverageContext; here: number | null } | null>(null);
+  private liveStreetLast: { walkId: string; ctx: CoverageContext; key: string; resumed: number; at: [number, number] } | null = null;
+  protected readonly streetView = computed(() => {
+    const sel = this.selection();
+    if (!sel) return null;
+    const st = this.tracking.status();
+    const walkId = st.recording ? (st.walk?.id ?? null) : this.walkEnd.walkId();
+    const live = st.recording ? this.liveStreet() : null;
+    const ctx = live?.ctx ?? this.coverage.context();
+    const view = (ctx && selectStreet(sel.segmentIds[0], ctx, walkId)) || sel;
+    const street = ctx?.index.streetOf.get(sel.segmentIds[0]);
+    return { sel: view, live: !!live && street !== undefined && live.here === street };
+  });
   protected readonly removedStore = inject(RemovedStore);
   private readonly perf = inject(PerfStore);
   /** Retirer des tronçons (depuis la fiche d'une rue) : la rue découpée, et les tronçons choisis. */
@@ -567,10 +589,33 @@ export class MapView implements OnDestroy {
       const b = this.bigDistricts();
       if (b) this.source('districts-big')?.setData(b);
     });
+    // Fiche de rue ouverte pendant une marche : couverture avec la marche en cours, tous les ~20 m.
+    effect(() => {
+      const sel = this.selection(), st = this.tracking.status(), ctx = this.coverage.context();
+      const points = this.tracking.liveTrack(), resumed = this.tracking.resumed();
+      const walk = st.recording ? st.walk : null;
+      if (!sel || !walk || !ctx || points.length === 0) {
+        this.liveStreetLast = null;
+        this.liveStreet.set(null);
+        return;
+      }
+      // Écran éteint ou appli en fond : rien ; le retour dans l'appli relit la marche et recalcule.
+      if (document.visibilityState === 'hidden') return;
+      untracked(() => {
+        const p = points[points.length - 1];
+        const at: [number, number] = [p.lon, p.lat];
+        const key = sel.segmentIds[0], l = this.liveStreetLast;
+        if (l && l.walkId === walk.id && l.ctx === ctx && l.key === key && l.resumed === resumed && distM(l.at, at) < LIVE_STREET_REFRESH_M) return;
+        this.liveStreetLast = { walkId: walk.id, ctx, key, resumed, at };
+        const liveCtx = this.coverage.withLive(walk.id, points);
+        const here = focusTargetAt(ctx, at, [])?.key;
+        this.liveStreet.set(liveCtx ? { ctx: liveCtx, here: here?.startsWith('rue:') ? Number(here.slice(4)) : null } : null);
+      });
+    });
     // Rue sélectionnée : halo bleu sur toute la rue, couleur seulement sur les mètres parcourus.
     effect(() => {
       if (!this.styleReady()) return;
-      const sel = this.selection();
+      const sel = this.streetView()?.sel ?? null;
       const empty = { type: 'FeatureCollection' as const, features: [] };
       this.source('selection-halo')?.setData(sel ? sel.halo : empty);
       this.source('selection-parts')?.setData(sel ? sel.parts : empty);

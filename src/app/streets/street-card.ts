@@ -15,6 +15,10 @@ import { PalierBar } from './palier-bar';
         <div class="title">
           <strong>{{ s.name }}</strong>
           <span class="badge" [class.gold]="s.status === 'gold'" [class.todo]="!s.status">{{ s.status === 'gold' ? 'Validée' : s.status ? 'En cours' : 'À découvrir' }}</span>
+          @if (live()) {
+            <!-- 31/12/2026 : la rue où l'on marche en ce moment, fiche mise à jour tous les ~20 m. -->
+            <span class="live"><i></i>EN DIRECT</span>
+          }
         </div>
         @if (removable()) {
           <!-- Retirer des tronçons (voie fermée par une barrière, parking privé…). -->
@@ -31,12 +35,16 @@ import { PalierBar } from './palier-bar';
       }
       <!-- 15/12/2026 : version « tuiles », comme la fiche quartier. -->
       <div class="tiles" [class]="tone(s)">
-        <div class="tile main"><b>{{ pct(s.bestM / s.lengthM) }}</b><span>meilleure marche</span></div>
+        <div class="tile main"><b>{{ pct(s.bestM / s.lengthM) }}</b><span>meilleure marche</span>
+          @if (s.today; as t) {
+            <em>{{ t.walkM >= s.bestM && t.walkM > t.beforeM ? "c'est celle-ci" : "aujourd'hui : " + pct(t.walkM / s.lengthM) }}</em>
+          }
+        </div>
         <div class="tile"><b>{{ s.passages }}</b><span>👣 passage{{ s.passages > 1 ? 's' : '' }}</span></div>
-        <div class="tile"><b>{{ s.lastAt ? date(s.lastAt) : '–' }}</b><span>🕒 dernière fois</span></div>
+        <div class="tile"><b [class.sm]="s.lastAt && isToday(s.lastAt)">{{ s.lastAt ? date(s.lastAt) : '–' }}</b><span>🕒 dernière fois</span></div>
       </div>
       <!-- Paliers rose / doré de la rue. -->
-      <app-palier-bar [doneM]="s.bestM" [lengthM]="s.lengthM" [status]="s.status" [paliers]="paliers(s)" />
+      <app-palier-bar [doneM]="s.bestM" [lengthM]="s.lengthM" [status]="s.status" [paliers]="paliers(s)" [beforeM]="gainFrom(s)" />
       @if (removedCount(); as n) {
         <div class="removed">🚧 {{ n }} tronçon{{ n > 1 ? 's' : '' }} retiré{{ n > 1 ? 's' : '' }} de cette rue</div>
       }
@@ -66,6 +74,10 @@ import { PalierBar } from './palier-bar';
     .tile { border-radius: 12px; padding: 7px 4px 5px; text-align: center; background: #eef1f3; color: #455a64; }
     .tile b { display: block; font-size: 20px; line-height: 1.15; }
     .tile span { font-size: 11px; }
+    .tile b.sm { font-size: 15px; line-height: 1.55; }
+    .tile em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; margin-top: 1px; }
+    .live { font-size: 10.5px; font-weight: 700; color: #1E88E5; letter-spacing: .04em; display: inline-flex; align-items: center; gap: 4px; }
+    .live i { width: 7px; height: 7px; border-radius: 50%; background: #1E88E5; box-shadow: 0 0 0 3px #1E88E533; }
     .gold .main { background: #FFF4CC; color: #6b4e00; }
     .pink .main { background: #FDE3EE; color: #8e2f55; }
     small { font-weight: 400; color: #78909c; }
@@ -78,6 +90,8 @@ export class StreetCard {
   readonly removable = input(false);
   /** Tronçons de cette rue déjà retirés à la main. */
   readonly removedCount = input(0);
+  /** La rue où l'on marche en ce moment (marche en cours) : « EN DIRECT ». */
+  readonly live = input(false);
   readonly remove = output<void>();
 
   protected pct(r: number): string {
@@ -90,7 +104,15 @@ export class StreetCard {
   protected paliers(s: StreetSelection): Paliers {
     return streetPaliers(s.lengthM);
   }
+  /** Marche du jour plus haute que les autres : sa part est hachurée sur la barre. */
+  protected gainFrom(s: StreetSelection): number | null {
+    return s.today && s.today.walkM >= s.bestM && s.today.walkM > s.today.beforeM ? s.today.beforeM : null;
+  }
+  protected isToday(t: number): boolean {
+    return new Date(t).toDateString() === new Date().toDateString();
+  }
   protected date(t: number): string {
+    if (this.isToday(t)) return "aujourd'hui";
     const d = new Date(t);
     const year = d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {};
     return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...year });

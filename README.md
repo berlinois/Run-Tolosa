@@ -103,6 +103,12 @@ Légende : ✅ fait · 🧪 en test · ⏳ prévu · 💡 idée
     - les noms des rues colorées s'affichent aussi sur les fonds **IGN** et **Photo** (dès le zoom 14)
   - Bords de Garonne et canal du Midi compris. Parkings, allées privées, voies de service sans nom, voies rapides et trottoirs exclus
   - **Détail d'une rue** : un tap sur une rue rose ou dorée sélectionne **toute la rue**, avec un **halo bleu** continu. La couleur ne reste que sur les **mètres réellement parcourus**. Une frontière de quartier qui suit la rue s'efface presque sous la sélection. Une carte en bas affiche, 🧪 en **tuiles** comme la fiche quartier (15/12/2026), le % parcouru lors de la meilleure marche (tuile à la couleur de la rue), 👣 les passages et 🕒 le dernier passage, puis la **barre à paliers** : une pastille rose et une dorée là où la rue change de couleur (rose à 30 % ou 300 m, doré quand il manque au plus 10 m + 3 %), ton % au-dessus, et 🎯 « encore X m pour passer à l'or » (ou au rose). Les tronçons ne sont plus affichés. La carte se recadre pour montrer toute la rue entre le coin des stats et la carte de stats. Un tap ailleurs ferme tout
+    - 🧪 **Pendant une marche** (31/12/2026) : la fiche compte la marche en cours
+      - la rue où tu marches en ce moment porte **« EN DIRECT »** : sa fiche ouverte se met à jour tous les ~20 m (%, barre, « encore X m ») ;
+      - une rue marchée plus tôt dans la marche : pas de « EN DIRECT », mais ses chiffres comptent la marche du jour ;
+      - la grande tuile reste la **meilleure marche** : si celle du jour est en dessous, « aujourd'hui : X % » s'affiche en petit ; au-dessus, la tuile monte avec toi (« c'est celle-ci ») ;
+      - la part gagnée aujourd'hui est **hachurée** sur la barre, au-dessus de l'ancien niveau, avec « +X % aujourd'hui » ;
+      - pareil en fin de marche, jusqu'à ✓ Terminer ; « dernière fois » affiche « aujourd'hui »
   - 🧪 **Tap sur n'importe quelle voie** (14/12/2026), sans mode à allumer : remplace l'ancien mode « 🔍 Rues »
     - un tap sur **une voie qui compte**, même jamais parcourue, la montre **en entier** avec le halo bleu et sa fiche (badge gris « À découvrir », 0 m sur la longueur totale). La carte se recadre sur la rue
     - 🧪 dans un parc (15/12/2026), un tap sur une allée ouvre **le parc entier**, même hors mode Parcs : sa fiche, ses allées en vert (faites) et gris (à faire), et la carte cadre tout le parc. Une allée prend la couleur de tout son parc, son % seul (presque toujours 0 ou 100 %) ne voulait rien dire

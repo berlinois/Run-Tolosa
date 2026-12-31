@@ -16,6 +16,11 @@ export interface StreetSelection {
   segmentsDone: number;
   passages: number;
   lastAt: number | null;
+  /**
+   * Marche du jour (en cours, ou en fin de marche jusqu'à « Terminer ») si elle a touché la rue :
+   * mètres faits par elle, et meilleur résultat des autres marches (la part gagnée aujourd'hui).
+   */
+  today?: { walkM: number; beforeM: number };
   /** Halo : la rue entière, en traits continus. */
   halo: Feature<MultiLineString>;
   /** Morceaux parcourus lors de la meilleure marche, colorés selon le statut de la rue. */
@@ -52,7 +57,8 @@ export function mergeLines(lines: readonly Line[]): Line[] {
   return out;
 }
 
-export function selectStreet(segmentId: string, ctx: CoverageContext): StreetSelection | null {
+/** `walkId` : marche du jour (en cours ou en fin de marche), pour montrer ce qu'elle a apporté. */
+export function selectStreet(segmentId: string, ctx: CoverageContext, walkId: string | null = null): StreetSelection | null {
   const street = ctx.index.streetOf.get(segmentId);
   const first = ctx.streets.byId.get(segmentId);
   if (street === undefined || !first) return null;
@@ -70,7 +76,11 @@ export function selectStreet(segmentId: string, ctx: CoverageContext): StreetSel
       if (line.length > 1) parts.push({ type: 'Feature', properties: { status: cov!.status }, geometry: { type: 'LineString', coordinates: line } });
     }
   }
+  const walkM = walkId && !info.park ? cov?.perWalkM.get(walkId) : undefined;
+  let beforeM = 0;
+  for (const [id, m] of cov?.perWalkM ?? []) if (id !== walkId) beforeM = Math.max(beforeM, m);
   return {
+    ...(walkM !== undefined && walkM > 0 ? { today: { walkM, beforeM } } : {}),
     name: first.name || 'Voie sans nom',
     district: shortBigDistrict(first.district),
     status: cov?.status ?? null,

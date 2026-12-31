@@ -35,4 +35,19 @@ describe('street-selection', () => {
     expect(sel.halo.geometry.coordinates).toHaveLength(1);
     expect(sel.parts.features.length).toBe(2);
   });
+
+  it('marche du jour : ce qu\'elle a fait et le meilleur des autres marches (part gagnée)', () => {
+    const index = buildStreetIndex(streets);
+    const raw: RawCoverage = {
+      walkDates: { old: 10, today: 20 },
+      segments: { a1: { old: [0.6, '1'.repeat(15) + '0'.repeat(10)], today: [1, '1'.repeat(25)] }, a2: { today: [0.74, '1'.repeat(18) + '0'.repeat(7)] } },
+    };
+    const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
+    const sel = selectStreet('a1', ctx, 'today')!;
+    expect(sel.today).toEqual({ walkM: 174, beforeM: 60 });
+    expect(sel.bestM).toBe(174);
+    // Sans marche du jour, ou si elle n'a pas touché la rue : rien.
+    expect(selectStreet('a1', ctx)!.today).toBeUndefined();
+    expect(selectStreet('a1', ctx, 'autre')!.today).toBeUndefined();
+  });
 });
