@@ -32,6 +32,23 @@ describe('districtStats', () => {
     expect(s.lastAt).toBe(30);
   });
 
+  it('quartier fini : date de la marche qui a doré la dernière rue', () => {
+    const index = buildStreetIndex(streets);
+    const raw: RawCoverage = {
+      walkDates: { w1: 10, w2: 30, w3: 50 },
+      segments: {
+        a1: { w1: [1, '1'], w3: [1, '1'] }, a2: { w1: [1, '1'], w3: [1, '1'] }, // A dorée dès w1 (repassée en w3)
+        b1: { w2: [1, '1'] }, c1: { w2: [0.5, '1'] },
+      },
+    };
+    const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
+    const ids = segs.map((x) => x.id);
+    expect(districtStats('Q', 'small', ids, ctx).finishedAt).toBeNull(); // Rue C seulement rose
+    raw.segments['c1'] = { w2: [1, '1'] };
+    const done: CoverageContext = { ...ctx, byStreet: computeStreetCoverage(raw, index, streets) };
+    expect(districtStats('Q', 'small', ids, done).finishedAt).toBe(30);
+  });
+
   it('« À faire » : les tronçons dont la rue n\'est ni dorée ni rose', () => {
     const index = buildStreetIndex(streets);
     const raw: RawCoverage = { walkDates: { w1: 10 }, segments: { a1: { w1: [1, '1'] }, a2: { w1: [0.95, '1'] } } };

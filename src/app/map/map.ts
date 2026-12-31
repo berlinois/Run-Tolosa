@@ -29,7 +29,7 @@ import type { WalkRecap } from '../recap/recap.model';
 import { DistrictCard } from '../streets/district-card';
 import { districtMask, orientedRings } from '../streets/district-mask';
 import { outOfPlayLines, type OutOfPlayFile } from '../streets/out-of-play';
-import { TODO_WITH_PINK_SHARE, districtGoldIds, districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
+import { TODO_WITH_PINK_SHARE, districtFinished, districtGoldIds, districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { CornerStats } from '../stats/corner-stats';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
@@ -367,7 +367,7 @@ export class MapView implements OnDestroy {
   /** Calques du fond de carte qui écrivent les noms de rues. */
   private baseStreetNames: string[] = [];
   /** Mini-barres des étiquettes de quartiers, mises à jour quand la couverture change. */
-  private labelBars: { name: string; kind: DistrictKind; feature: Feature; gold: HTMLElement; pink: HTMLElement }[] = [];
+  private labelBars: { name: string; kind: DistrictKind; feature: Feature; el: HTMLElement; gold: HTMLElement; pink: HTMLElement }[] = [];
   private readonly labelsReady = signal(false);
   /** Mode « Parcs » : tous les parcs en évidence, avec leur nom. */
   protected readonly parkMode = signal(false);
@@ -639,6 +639,7 @@ export class MapView implements OnDestroy {
         const shown = (v: number) => (v > 0 ? Math.max(v, 4) : 0);
         l.gold.style.width = `${shown(pct(st.goldStreets))}%`;
         l.pink.style.width = `${shown(pct(st.pinkStreets))}%`;
+        l.el.classList.toggle('finished', districtFinished(st));
       }
     });
     // « Quartier le plus avancé » (bloc Toulouse de Mes marches) : sa fiche, comme un tap sur son nom.
@@ -1557,8 +1558,12 @@ export class MapView implements OnDestroy {
         const gold = document.createElement('i');
         const pink = document.createElement('b');
         bar.append(gold, pink);
-        el.append(nm, bar);
-        this.labelBars.push({ name, kind, feature: f, gold, pink });
+        // Quartier fini (31/12/2026) : étiquette « médaille », « QUARTIER FINI » à la place de la barre.
+        const cap = document.createElement('span');
+        cap.className = 'cap';
+        cap.textContent = 'QUARTIER FINI';
+        el.append(nm, bar, cap);
+        this.labelBars.push({ name, kind, feature: f, el, gold, pink });
         // Tap sur le nom → stats du quartier (le tap ne descend pas jusqu'à la carte).
         el.addEventListener('click', (ev) => {
           ev.stopPropagation();

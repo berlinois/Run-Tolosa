@@ -28,6 +28,12 @@ html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
 }
 .district-label .mini i { background: #F2B705; }
 .district-label .mini b { background: #FF8EC0; }
+/* 31/12/2026 : quartier fini, étiquette « médaille » : le foncé ressort sur les rues dorées. */
+.district-label .cap { display: none; margin-top: 1px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; opacity: .85; }
+.district-label.finished { background: #3A2A06; color: #FFD54F; border: 2px solid #F2B705; padding: 2px 8px 3px; }
+.district-label.finished .nm::before { content: "★ "; font-size: .9em; }
+.district-label.finished .mini { display: none; }
+.district-label.finished .cap { display: block; }
 .district-label.big { display: none; font-size: 12px; max-width: none; white-space: nowrap; padding: 4px 9px 5px; }
 .district-labels-hidden .district-label.small { display: none; }
 /* Mode Quartiers : seuls les 20 grands quartiers sont nommés. */

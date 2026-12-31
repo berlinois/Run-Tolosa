@@ -5,7 +5,7 @@ import type { DistrictStats } from './district-stats';
 const stats: DistrictStats = {
   name: 'Guilheméry', kind: 'small', totalM: 12_000, goldM: 1_500, doneM: 2_000,
   streets: 40, goldStreets: 6, pinkStreets: 3, segments: { gold: 20, pink: 5, none: 94 },
-  walks: 4, lastAt: new Date(2026, 10, 27).getTime(),
+  walks: 4, lastAt: new Date(2026, 10, 27).getTime(), finishedAt: null,
 };
 
 describe('DistrictCard', () => {
@@ -37,5 +37,14 @@ describe('DistrictCard', () => {
     expect(buttons[2].classList).toContain('on');
     expect(buttons[2].getAttribute('aria-pressed')).toBe('true');
     expect(buttons[0].classList).not.toContain('on');
+  });
+
+  it('quartier fini : « ★ Quartier fini le … » à la place de la barre', async () => {
+    const fixture = TestBed.createComponent(DistrictCard);
+    fixture.componentRef.setInput('stats', { ...stats, goldStreets: 40, pinkStreets: 0, finishedAt: new Date(2026, 11, 31).getTime() });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.finished')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('★ Quartier fini le 31 déc. · 40 rues');
+    expect(el.querySelector('.bar')).toBeNull();
   });
 });

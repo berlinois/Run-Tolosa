@@ -25,11 +25,16 @@ const counts = (s: DistrictStats) => ({ streets: s.streets, gold: s.goldStreets,
         <div class="tile pink"><b>{{ s.pinkStreets }}</b><span>● rose{{ s.pinkStreets > 1 ? 's' : '' }}</span></div>
         <div class="tile none"><b>{{ left(s) }}</b><span>○ à faire</span></div>
       </div>
-      <div class="bar" aria-hidden="true">
-        <span class="gold" [style.width.%]="w(s.goldStreets)"></span>
-        <span class="pink" [style.width.%]="w(s.pinkStreets)"></span>
-      </div>
-      <p class="share"><b>{{ pct(s) }} %</b>&nbsp;<span class="muted">des {{ s.streets }} rue{{ s.streets > 1 ? 's' : '' }}</span></p>
+      @if (s.finishedAt; as at) {
+        <!-- 31/12/2026 : quartier fini (toutes ses rues dorées), à la place de la barre à 100 %. -->
+        <p class="finished"><span class="star">★</span> Quartier fini le {{ date(at) }}<span class="muted"> · {{ s.streets }} rue{{ s.streets > 1 ? 's' : '' }}</span></p>
+      } @else {
+        <div class="bar" aria-hidden="true">
+          <span class="gold" [style.width.%]="w(s.goldStreets)"></span>
+          <span class="pink" [style.width.%]="w(s.pinkStreets)"></span>
+        </div>
+        <p class="share"><b>{{ pct(s) }} %</b>&nbsp;<span class="muted">des {{ s.streets }} rue{{ s.streets > 1 ? 's' : '' }}</span></p>
+      }
 
       <div class="seg" role="group" aria-label="Rues mises en valeur">
         @for (f of filters; track f.id) {
@@ -80,6 +85,9 @@ const counts = (s: DistrictStats) => ({ streets: s.streets, gold: s.goldStreets,
     .bar .gold { background: #F2B705; }
     .bar .pink { background: #EC6A9C; }
     .muted { color: #78909c; }
+    .finished { margin: 10px 0 0; padding: 7px 12px; border-radius: 12px; background: #3A2A06; color: #FFD54F; font-size: 14px; font-weight: 700; }
+    .finished .star { margin-right: 2px; }
+    .finished .muted { color: #E6C766; font-weight: 400; }
     .seg { display: flex; gap: 3px; margin-top: 10px; padding: 3px; border-radius: 20px; background: #eceff1; }
     .seg button {
       flex: 1; border: 0; padding: 7px 0; border-radius: 17px; background: none;

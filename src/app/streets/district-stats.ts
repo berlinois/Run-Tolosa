@@ -1,6 +1,7 @@
 import type { FeatureCollection, LineString } from 'geojson';
 import type { CoverageContext } from './coverage.store';
 import { isRoadWay, isStreet } from './street-counts';
+import { statusFor } from './matcher';
 
 export type DistrictKind = 'small' | 'big';
 /** Rues mises en valeur dans un quartier sélectionné. */
@@ -23,13 +24,24 @@ export interface DistrictStats {
   /** Marches différentes passées dans le quartier. */
   walks: number;
   lastAt: number | null;
+  /**
+   * Quartier fini (toutes ses rues dorées, 31/12/2026) : date de la marche qui a doré la dernière
+   * (pour chaque rue, la première marche qui l'a dorée à elle seule). null tant qu'il en manque.
+   */
+  finishedAt: number | null;
+}
+
+/** Quartier fini : toutes ses rues dorées (même règle que « 100 % des N rues » de sa fiche). */
+export function districtFinished(s: Pick<DistrictStats, 'streets' | 'goldStreets'>): boolean {
+  return s.streets > 0 && s.goldStreets === s.streets;
 }
 
 export function districtStats(name: string, kind: DistrictKind, segmentIds: readonly string[], ctx: CoverageContext): DistrictStats {
   const stats: DistrictStats = {
     name, kind, totalM: 0, goldM: 0, doneM: 0, streets: 0, goldStreets: 0, pinkStreets: 0,
-    segments: { gold: 0, pink: 0, none: 0 }, walks: 0, lastAt: null,
+    segments: { gold: 0, pink: 0, none: 0 }, walks: 0, lastAt: null, finishedAt: null,
   };
+  let goldAt = 0;
   const streetsSeen = new Set<number>();
   const walks = new Set<string>();
   for (const id of segmentIds) {
@@ -50,12 +62,21 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
     }
     if (isStreet(ctx.index.streets[street]) && !streetsSeen.has(street)) {
       streetsSeen.add(street);
-      if (status === 'gold') stats.goldStreets++;
-      else if (status === 'pink') stats.pinkStreets++;
+      if (status === 'gold') {
+        stats.goldStreets++;
+        // Première marche qui a dorée la rue à elle seule (le statut vient de la meilleure marche).
+        const info = ctx.index.streets[street];
+        let first = Infinity;
+        for (const [w, m] of cov?.perWalkM ?? []) {
+          if (statusFor(m, info.lengthM) === 'gold') first = Math.min(first, ctx.raw.walkDates[w] ?? Infinity);
+        }
+        if (first !== Infinity) goldAt = Math.max(goldAt, first);
+      } else if (status === 'pink') stats.pinkStreets++;
     }
   }
   stats.streets = streetsSeen.size;
   stats.walks = walks.size;
+  if (districtFinished(stats) && goldAt > 0) stats.finishedAt = goldAt;
   return stats;
 }
 

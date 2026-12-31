@@ -554,6 +554,15 @@ Une marche revécue depuis Mes marches suit le même principe, sans persistance 
 | **3. Hors ligne** ❌ abandonnée | Fond de carte embarqué | Inutile : il y a toujours du réseau à Toulouse, et l'appli prendrait 20 à 50 Mo de plus |
 | **4. Plaisir** | Stats (% de Toulouse, km), couleurs par ancienneté, filtres par quartier, export et sauvegarde | — |
 
+## Quartier fini
+
+Validé le 31/12/2026. `districtFinished` (`district-stats.ts`) : toutes les rues du quartier
+dorées, même règle que « 100 % des N rues » de sa fiche. `DistrictStats.finishedAt` : pour chaque
+rue, la première marche qui l'a dorée à elle seule (`statusFor` sur `perWalkM`) ; le quartier est
+fini à la plus tardive de ces dates. La carte ajoute la classe `finished` à l'étiquette (style
+« médaille » dans `styles.scss`, « QUARTIER FINI » à la place de la mini-barre) ; la fiche remplace
+la barre par « ★ Quartier fini le … ».
+
 ## Fiche de rue pendant une marche
 
 Validé le 31/12/2026. `MapComponent.streetView` remplace la sélection figée au tap :
