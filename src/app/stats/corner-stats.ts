@@ -176,7 +176,7 @@ export class CornerStats {
       const walk = this.tracking.status().walk;
       const points = this.tracking.liveTrack();
       const ctx = this.coverage.context();
-      const shapes = this.quartiers.shapes(), segments = this.quartiers.segments();
+      const shapes = this.quartiers.shapes(), segments = ctx ? this.quartiers.small(ctx.streets)?.ids : null;
       const resumed = this.tracking.resumed();
       if (!walk || !ctx || !shapes || !segments || points.length === 0) {
         this.last = undefined;

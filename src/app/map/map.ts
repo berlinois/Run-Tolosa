@@ -31,6 +31,7 @@ import { districtMask, orientedRings } from '../streets/district-mask';
 import { outOfPlayLines, type OutOfPlayFile } from '../streets/out-of-play';
 import { TODO_WITH_PINK_SHARE, districtFinished, districtGoldIds, districtStats, districtTodoLines, type DistrictFilter, type DistrictKind, type DistrictStats } from '../streets/district-stats';
 import { CornerStats } from '../stats/corner-stats';
+import { QuartiersStore } from '../stats/quartiers.store';
 import { StreetCard } from '../streets/street-card';
 import { bigDistrictLabel } from '../streets/big-district-names';
 import { selectStreet, type StreetSelection } from '../streets/street-selection';
@@ -345,6 +346,7 @@ export class MapView implements OnDestroy {
   protected readonly recaps = inject(RecapStore);
   private readonly walksUi = inject(WalksUiService);
   private readonly walkEnd = inject(WalkEndService);
+  private readonly quartiers = inject(QuartiersStore);
   private readonly injector = inject(Injector);
   private readonly splash = inject(SplashService);
   /** Position demandée dès le lancement (le GPS travaille pendant l'animation d'accueil). */
@@ -475,8 +477,6 @@ export class MapView implements OnDestroy {
   });
   /** Rues mises en valeur dans le quartier sélectionné (boutons de sa carte de stats). */
   protected readonly districtFilter = signal<DistrictFilter>('all');
-  /** Tronçons de chaque petit quartier (petits-quartiers-troncons.json). */
-  private smallSegments?: Record<string, string[]>;
   private smallOutlines = new Map<string, Feature<MultiLineString>>();
 
   protected readonly coverage = inject(CoverageStore);
@@ -626,12 +626,11 @@ export class MapView implements OnDestroy {
     effect(() => {
       const ctx = this.coverage.context();
       if (!this.labelsReady() || !ctx) return;
-      const bigIds = new Map<string, string[]>();
-      for (const s of ctx.streets.segments) {
-        if (s.district) (bigIds.get(s.district) ?? bigIds.set(s.district, []).get(s.district)!).push(s.id);
-      }
+      // Tronçons de chaque quartier : règle unique (district-membership.ts).
+      const small = this.quartiers.small(ctx.streets), big = this.quartiers.big(ctx.streets);
+      if (!small || !big) return;
       for (const l of this.labelBars) {
-        const ids = l.kind === 'small' ? this.smallSegments?.[l.name] ?? [] : bigIds.get(l.name) ?? [];
+        const ids = (l.kind === 'small' ? small : big).ids[l.name] ?? [];
         const st = districtStats(l.name, l.kind, ids, ctx);
         // En rues (14/12/2026), comme la fiche du quartier et le coin des stats.
         const pct = (n: number) => (st.streets > 0 ? (n / st.streets) * 100 : 0);
@@ -1522,25 +1521,23 @@ export class MapView implements OnDestroy {
 
   private async loadDistricts(map: MlMap): Promise<void> {
     try {
-      const [big, small, smallBorders, bigBorders, smallSegs] = (await Promise.all(
+      void this.quartiers.load();
+      const [big, small, smallBorders, bigBorders] = (await Promise.all(
         [
           'streets/grands-quartiers.geojson',
           'streets/petits-quartiers.geojson',
           'streets/petits-quartiers-contours.geojson',
           'streets/grands-quartiers-contours.geojson',
-          'streets/petits-quartiers-troncons.json',
         ].map((url) => fetch(url).then((r) => (r.ok ? r.json() : null))),
       )) as [
         FeatureCollection<Polygon | MultiPolygon> | null,
         FeatureCollection<MultiLineString> | null,
         FeatureCollection<MultiLineString> | null,
         FeatureCollection<MultiLineString> | null,
-        { quartiers: Record<string, string[]> } | null,
       ];
       if (big) this.bigDistricts.set(withColors(big));
       if (smallBorders) this.smallBorders.set(smallBorders);
       if (bigBorders) this.bigBorders.set(bigBorders);
-      this.smallSegments = smallSegs?.quartiers;
       for (const f of small?.features ?? []) this.smallOutlines.set(String(f.properties?.['name']), f);
       // Noms : marqueurs HTML (indépendants des polices du fond de carte), au centre visuel.
       const label = (f: Feature, kind: DistrictKind) => {
@@ -1718,9 +1715,8 @@ export class MapView implements OnDestroy {
   private selectDistrict(name: string, kind: DistrictKind, feature: Feature): void {
     const ctx = this.coverage.context();
     if (!ctx) return;
-    const ids = kind === 'small'
-      ? this.smallSegments?.[name] ?? []
-      : ctx.streets.segments.filter((s) => s.district === name).map((s) => s.id);
+    // Règle unique (district-membership.ts) : milieu du tronçon dans le contour affiché.
+    const ids = (kind === 'small' ? this.quartiers.small(ctx.streets) : this.quartiers.big(ctx.streets))?.ids[name] ?? [];
     const stats = { ...districtStats(name, kind, ids, ctx), name: kind === 'big' ? bigDistrictLabel(feature.properties) : name };
     let outline: Feature<MultiLineString>;
     if (kind === 'small') {

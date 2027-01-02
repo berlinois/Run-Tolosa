@@ -191,7 +191,6 @@ def main():
     # ---- Petits quartiers (IRIS regroupés), coupés au périph
     iris = {f['properties']['code']: shape(f['geometry']) for f in load(S + 'iris.geojson')['features']}
     small = load(S + 'petits-quartiers.geojson')
-    seg_by = load(S + 'petits-quartiers-troncons.json')
     entries = []
     for f in small['features']:
         full = unary_union([iris[c] for c in f['properties']['iris'] if c in iris])
@@ -206,14 +205,12 @@ def main():
         name = e['f']['properties']['name']
         if e['cut'].is_empty:
             gone.append(name)
-            seg_by['quartiers'].pop(name, None)
             continue
         # Rejoint le voisin avec qui il partage la plus longue frontière.
         nb = max(kept, key=lambda k: k['cut'].boundary.intersection(e['cut'].buffer(0.0002)).length)
         nb['cut'] = polys(unary_union([nb['cut'], e['cut']]))
         nb['f']['properties']['iris'] = sorted(set(nb['f']['properties']['iris']) | set(e['f']['properties']['iris']))
         nbn = nb['f']['properties']['name']
-        seg_by['quartiers'][nbn] = seg_by['quartiers'].get(nbn, []) + seg_by['quartiers'].pop(name, [])
         merged.append(f'{name} → {nbn}')
     for e in kept:
         p = e['f']['properties']
@@ -222,9 +219,6 @@ def main():
         e['f']['geometry'] = {'type': 'MultiLineString', 'coordinates': [[[round(x, 6), round(y, 6)] for x, y in r] for r in rings(e['cut'])]}
     small['features'] = [e['f'] for e in kept]
     save(S + 'petits-quartiers.geojson', small)
-    seg_by['quartiers'] = {k: [i for i in v if i in kept_ids] for k, v in seg_by['quartiers'].items()}
-    seg_by['streetsVersion'] = version
-    save(S + 'petits-quartiers-troncons.json', seg_by)
     save(S + 'petits-quartiers-contours.geojson', {
         'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {},
                                                    'geometry': {'type': 'MultiLineString', 'coordinates': contour_lines([e['cut'] for e in kept], P)}}]})

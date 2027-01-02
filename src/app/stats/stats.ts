@@ -127,7 +127,7 @@ export function citySummary(ctx: CoverageContext, quartiers: Record<string, read
   return out;
 }
 
-type Ring = readonly (readonly number[])[];
+export type Ring = readonly (readonly number[])[];
 
 function inRing(at: readonly [number, number], ring: Ring): boolean {
   let inside = false;
@@ -144,10 +144,15 @@ export interface QuartierShape {
   rings: Ring[];
 }
 
-/** Petit quartier sous un point (null hors Toulouse). */
+/** Le point est-il dans ce quartier ? (dans un nombre impair de ses contours : les trous comptent). */
+export function shapeContains(shape: QuartierShape, at: readonly [number, number]): boolean {
+  return shape.rings.filter((r) => inRing(at, r)).length % 2 === 1;
+}
+
+/** Quartier sous un point (null hors Toulouse). Même test que l'appartenance des tronçons (district-membership.ts). */
 export function quartierAt(shapes: readonly QuartierShape[], at: readonly [number, number]): string | null {
   for (const s of shapes) {
-    if (s.rings.filter((r) => inRing(at, r)).length % 2 === 1) return s.name;
+    if (shapeContains(s, at)) return s.name;
   }
   return null;
 }

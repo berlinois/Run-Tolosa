@@ -41,10 +41,10 @@ describe('DistrictCard', () => {
 
   it('quartier fini : « ★ Quartier fini le … » à la place de la barre', async () => {
     const fixture = TestBed.createComponent(DistrictCard);
-    fixture.componentRef.setInput('stats', { ...stats, goldStreets: 40, pinkStreets: 0, finishedAt: new Date(2026, 11, 31).getTime() });
+    fixture.componentRef.setInput('stats', { ...stats, goldStreets: 40, pinkStreets: 0, finishedAt: new Date(new Date().getFullYear(), 0, 2).getTime() });
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.finished')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('★ Quartier fini le 31 déc. · 40 rues');
+    expect(el.querySelector('.finished')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('★ Quartier fini le 2 janv. · 40 rues');
     expect(el.querySelector('.bar')).toBeNull();
   });
 });

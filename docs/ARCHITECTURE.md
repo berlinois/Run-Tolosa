@@ -143,9 +143,19 @@ réglés sur une vraie marche : un point par seconde, précision médiane de 4,5
    - Les règles de tri des voies (`HIGHWAYS`, `keep`) sont dans `scripts/street-rules.mjs`,
      partagées avec `scripts/extract-hors-jeu.mjs`.
    - Les petits quartiers sont construits à partir des IRIS par
-     `scripts/build-neighbourhoods.mjs`, qui produit aussi
-     `petits-quartiers-troncons.json` : les tronçons de chaque petit
-     quartier, rattachés par le milieu du tronçon.
+     `scripts/build-neighbourhoods.mjs`.
+   - **Appartenance des tronçons aux quartiers : règle unique** (02/01/2027,
+     `src/app/streets/district-membership.ts`) : un tronçon appartient au quartier dont le
+     contour affiché contient son milieu (sommet central, ou milieu des deux sommets centraux),
+     avec le même test que « le quartier sous mes pieds » (`shapeContains` / `quartierAt`).
+     Petits et grands quartiers, calculé dans l'appli au chargement (`QuartiersStore.small` /
+     `.big`, ~60 ms chacun, une fois par référentiel) et utilisé partout : stats et fiche du
+     quartier, filtres Faites / À faire, mini-barres, médaille, coin des stats, carte Toulouse,
+     quartiers traversés du récap. Il n'y a plus de liste précalculée
+     (`petits-quartiers-troncons.json`, supprimé) : elle datait du référentiel du 27/11, n'avait
+     pas été refaite avec celui du 04/12, et 673 tronçons (34 km) n'étaient dans aucun quartier.
+     Le champ `district` de `toulouse.json` ne sert plus qu'à nommer le grand quartier dans la
+     fiche d'une rue et à reconnaître les tronçons retirés.
    - L'extraction tourne dans GitHub Actions (workflow « Extraction des rues
      OSM », lancé à la main), qui commite le fichier.
 2. **Les points de la trace** : on garde les points dont la précision est
@@ -320,7 +330,7 @@ Décidé le 23/12/2026 : l'appli ne couvre que l'intérieur du périphérique (A
 
 - `periph.geojson` : l'intérieur du périph. Les autoroutes ne se touchent pas aux échangeurs : chaque chaussée est élargie de `CLOSE_DEG` (0,002°), le plus grand trou de leur union est l'intérieur, rélargi d'autant pour revenir au milieu des chaussées. `--trace` redemande les autoroutes à Overpass, `--autoroutes fichier.json` part d'une réponse déjà obtenue ; sinon le fichier existant est repris ;
 - `toulouse.json` : seuls restent les tronçons dont le **milieu** est dedans (une rue qui traverse ne garde que sa partie intérieure). La version prend le suffixe `-periph` : la couverture est recalculée depuis les traces ;
-- `terrains.json`, `petits-quartiers-troncons.json`, `parcs.geojson` (parcs dont le point intérieur est dehors retirés) : alignés sur les tronçons gardés ; `trottoirs.json` : réindexé (les paires désignent un tronçon par son rang) ;
+- `terrains.json`, `parcs.geojson` (parcs dont le point intérieur est dehors retirés) : alignés sur les tronçons gardés ; `trottoirs.json` : réindexé (les paires désignent un tronçon par son rang) ;
 - petits quartiers : IRIS regroupés, coupés au périph ; ceux qui sont dehors disparaissent, un quartier à moins de `SLIVER_SHARE` (10 %) dedans **rejoint le voisin** avec qui il partage la plus longue frontière (ses IRIS et ses tronçons aussi). Les contours restent des anneaux fermés (`quartierAt`), le nom reste à sa place s'il est bien dedans, sinon au centre visuel (`polylabel`). Grands quartiers coupés de même ; contours (`*-contours.geojson`) sans le bord du périph ;
 - `tresors.json` : trésors du dehors retirés, quartier recalculé sur les contours coupés.
 

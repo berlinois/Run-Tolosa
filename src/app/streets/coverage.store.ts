@@ -17,6 +17,7 @@ import { RemovedStore } from './removed.store';
 import { PerfStore } from '../core/perf.store';
 import { decodeSidePaths, type SidePathsFile } from './side-paths';
 import { parseStreets, type Streets, type StreetsFile } from './streets';
+import { QuartiersStore } from '../stats/quartiers.store';
 
 /** terrains.json (scripts/extract-closed-grounds.mjs) : tronçon → indice de sa catégorie de terrain. */
 interface ClosedGroundsFile {
@@ -58,7 +59,7 @@ export class CoverageStore {
   private readonly recaps = inject(RecapStore);
   private readonly removed = inject(RemovedStore);
   private readonly perf = inject(PerfStore);
-  private quartierOf?: Promise<Map<string, string>>;
+  private readonly quartiers = inject(QuartiersStore);
 
   readonly error = signal<string | null>(null);
 
@@ -191,7 +192,7 @@ export class CoverageStore {
           try {
             await this.recaps.add(buildRecap({
               walk, points, before, after: cov, streets, index,
-              quartierOf: await this.loadQuartiers(),
+              quartierOf: await this.loadQuartiers(streets),
               walks, history: await this.recaps.history(), removedKey: this.removed.key(),
             }));
           } catch (e) {
@@ -246,7 +247,7 @@ export class CoverageStore {
     // seuls leurs compteurs sont recalculés (stat rigolote et record gardés).
     const stale = new Map((await this.recaps.history()).filter((r) => r.countV !== COUNT_VERSION || (r.removedKey ?? '') !== key).map((r) => [r.walkId, r]));
     if (missing.size === 0 && stale.size === 0) return 0;
-    const quartierOf = await this.loadQuartiers();
+    const quartierOf = await this.loadQuartiers(streets);
     // On rejoue jusqu'à la dernière marche à traiter ; l'état d'avant une marche est celui d'après la précédente.
     let last = finished.length - 1;
     while (last >= 0 && !missing.has(finished[last].id) && !stale.has(finished[last].id)) last--;
@@ -288,17 +289,10 @@ export class CoverageStore {
     await Filesystem.deleteFile({ path: COVERAGE_PATH, directory: Directory.Data }).catch(() => undefined);
   }
 
-  /** Tronçon → petit quartier (pour les quartiers traversés du récap). */
-  private loadQuartiers(): Promise<Map<string, string>> {
-    this.quartierOf ??= fetch('streets/petits-quartiers-troncons.json')
-      .then((r) => (r.ok ? r.json() : { quartiers: {} }))
-      .then((f: { quartiers: Record<string, string[]> }) => {
-        const m = new Map<string, string>();
-        for (const [q, ids] of Object.entries(f.quartiers ?? {})) for (const id of ids) m.set(id, q);
-        return m;
-      })
-      .catch(() => new Map());
-    return this.quartierOf;
+  /** Tronçon → petit quartier (quartiers traversés du récap) : règle unique de district-membership.ts. */
+  private async loadQuartiers(streets: Streets): Promise<Map<string, string>> {
+    await this.quartiers.load();
+    return this.quartiers.small(streets)?.of ?? new Map();
   }
 
   private loadStreets(): Promise<Streets> {

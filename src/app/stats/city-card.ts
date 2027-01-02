@@ -70,7 +70,7 @@ export class CityCard {
 
   protected readonly treasureTotal = computed(() => this.treasures.all().filter((t) => !t.erased).length);
   protected readonly city = computed(() => {
-    const ctx = this.coverage.context(), segments = this.quartiers.segments();
+    const ctx = this.coverage.context(), segments = ctx ? this.quartiers.small(ctx.streets)?.ids : null;
     return ctx && segments ? citySummary(ctx, segments) : null;
   });
 
