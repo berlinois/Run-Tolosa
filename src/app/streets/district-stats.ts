@@ -80,15 +80,12 @@ export function districtStats(name: string, kind: DistrictKind, segmentIds: read
   return stats;
 }
 
-/** Tronçons du quartier dont la rue n'est ni dorée ni rose (« À faire »). */
-/** À partir de cette part parcourue (doré + rose), « À faire » montre aussi les rues roses à finir (07/12/2026). */
-export const TODO_WITH_PINK_SHARE = 0.6;
-
 /**
- * Tronçons « à faire » du quartier : ceux dont la rue n'est ni dorée ni rose (`status` none) et,
- * avec `withPink`, ceux des rues roses et des allées des parcs roses, encore à finir (`status` pink).
+ * Tronçons « à faire » du quartier (règle du 02/01/2027, quel que soit l'avancement) : ceux des rues
+ * pas encore parcourues (`status` none) et ceux des rues roses et des allées des parcs roses, encore à
+ * finir (`status` pink). Les dorés n'en font pas partie : la carte les affine (`districtGoldIds`).
  */
-export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageContext, withPink = false): FeatureCollection<LineString> {
+export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageContext): FeatureCollection<LineString> {
   const features: FeatureCollection<LineString>['features'] = [];
   for (const id of segmentIds) {
     const s = ctx.streets.byId.get(id);
@@ -96,8 +93,8 @@ export function districtTodoLines(segmentIds: readonly string[], ctx: CoverageCo
     if (!s || street === undefined) continue;
     const info = ctx.index.streets[street];
     const st = ctx.byStreet.get(street)?.status ?? null;
-    if (st === 'gold' || (st === 'pink' && !withPink)) continue;
-    // Allées de parc : seulement celles d'un parc rose (à finir), avec `withPink`.
+    if (st === 'gold') continue;
+    // Allées de parc : seulement celles d'un parc rose (à finir).
     if (info.park ? st !== 'pink' : !isRoadWay(info)) continue;
     features.push({ type: 'Feature', properties: { id, status: st ?? 'none' }, geometry: { type: 'LineString', coordinates: s.coords } });
   }

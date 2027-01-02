@@ -49,23 +49,14 @@ describe('districtStats', () => {
     expect(districtStats('Q', 'small', ids, done).finishedAt).toBe(30);
   });
 
-  it('« À faire » : les tronçons dont la rue n\'est ni dorée ni rose', () => {
-    const index = buildStreetIndex(streets);
-    const raw: RawCoverage = { walkDates: { w1: 10 }, segments: { a1: { w1: [1, '1'] }, a2: { w1: [0.95, '1'] } } };
-    const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
-    const todo = districtTodoLines(['a1', 'a2', 'b1', 'x', 'inconnu'], ctx);
-    expect(todo.features.map((f) => f.properties!['id'])).toEqual(['b1', 'x']);
-    expect(todo.features[0].geometry.coordinates).toEqual([[5, 5], [6, 5]]);
-  });
-
-  it('« À faire » au-delà de 60 % : les rues roses aussi, les dorées à part', () => {
+  it('« À faire » : rues pas parcourues et rues roses, quel que soit l\'avancement ; les dorées à part', () => {
     const index = buildStreetIndex(streets);
     const raw: RawCoverage = { walkDates: { w1: 10, w2: 30 }, segments: { a1: { w1: [1, '1'] }, a2: { w1: [0.95, '1'] }, b1: { w2: [0.5, '1'] } } };
     const ctx: CoverageContext = { streets, index, raw, byStreet: computeStreetCoverage(raw, index, streets) };
-    const ids = segs.map((x) => x.id);
-    const todo = districtTodoLines(ids, ctx, true);
+    const ids = [...segs.map((x) => x.id), 'inconnu'];
+    const todo = districtTodoLines(ids, ctx);
     expect(todo.features.map((f) => [f.properties!['id'], f.properties!['status']])).toEqual([['b1', 'pink'], ['c1', 'none'], ['x', 'none']]);
-    expect(districtTodoLines(ids, ctx).features.map((f) => f.properties!['id'])).toEqual(['c1', 'x']);
+    expect(todo.features[1].geometry.coordinates).toEqual(segs.find((x) => x.id === 'c1')!.coords);
     expect(districtGoldIds(ids, ctx)).toEqual(['a1', 'a2']);
   });
 });
